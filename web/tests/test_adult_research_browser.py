@@ -1,0 +1,105 @@
+"""Adult research results: real UI and real local Range reads; --bridge in restricted sandboxes."""
+import json, re, sys, threading, urllib.error, urllib.parse, urllib.request
+from pathlib import Path
+from functools import partial
+from http.server import ThreadingHTTPServer
+from playwright.sync_api import sync_playwright, expect
+from test_adult_visual_browser import launch
+ROOT=Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(ROOT/'tools'))
+from serve import Handler
+from model import sow,terminal,INITIAL
+from webdata import Reader
+OUT=ROOT/'evidence/adult_r4'
+BRIDGE='--bridge' in sys.argv
+
+class Quiet(Handler):
+    def log_message(self,*args):pass
+
+def expected_ring(board,turn,goals):
+    return list(board[:6])+[goals[turn]]+list(board[6:])+[goals[1-turn]]
+
+def run():
+    OUT.mkdir(parents=True,exist_ok=True)
+    server=ThreadingHTTPServer(('127.0.0.1',0),partial(Quiet,directory=str(ROOT/'site')))
+    worker=threading.Thread(target=server.serve_forever,daemon=True);worker.start()
+    url=f'http://127.0.0.1:{server.server_port}/'; errors=[]; reads=[]
+    data=json.loads((ROOT/'site/content/research.json').read_text(encoding='utf-8'))
+    q=json.loads((ROOT/'site/content/puzzles.json').read_text(encoding='utf-8'))['puzzles'][0]
+    fixture=Reader(ROOT/'site/data')
+    def boot(p,tab='learn',complete=False):
+        p.on('pageerror',lambda e:errors.append(str(e)))
+        if not BRIDGE:
+            p.on('request',lambda r:reads.append(r.url))
+            if complete:
+                def confirmed(route):
+                    response=route.fetch();d=response.json();d['verification']={'status':'complete','manifest_sha256':d['manifest'],'positions':d['positions'],'evidence':'試験用の確認済み記録'};route.fulfill(response=response,json=d)
+                p.route('**/research.json',confirmed)
+            p.goto(url+'adult.html#'+tab);return
+        def http(path,headers):
+            target=urllib.parse.urljoin(url,path);assert target.startswith(url),target;reads.append(target)
+            try:r=urllib.request.urlopen(urllib.request.Request(target,headers=headers),timeout=5)
+            except urllib.error.HTTPError as e:r=e
+            with r:
+                body=r.read()
+                if complete and path.endswith('/research.json'):
+                    d=json.loads(body);d['verification']={'status':'complete','manifest_sha256':d['manifest'],'positions':d['positions'],'evidence':'試験用の確認済み記録'};body=json.dumps(d).encode()
+                return dict(status=r.status,headers=dict(r.headers.items()),body=list(body))
+        p.expose_function('__http',http)
+        html=(ROOT/'site/adult.html').read_text(encoding='utf-8').replace('<link rel="stylesheet" href="style.css">','<style>'+(ROOT/'site/style.css').read_text(encoding='utf-8')+'</style>').replace('<script type="module" src="app.mjs"></script>','')
+        p.set_content(html);p.evaluate(r'''tab=>{location.hash=tab;window.fetch=async(path,opt={})=>{const r=await window.__http(path,opt.headers||{});return new Response(Uint8Array.from(r.body),{status:r.status,headers:r.headers})}}''',tab)
+        code='\n'.join(re.sub(r'^import .*?;\s*$', '',(ROOT/'site'/n).read_text(encoding='utf-8'),flags=re.M).replace('export ','') for n in ('model.mjs','data.mjs','ai.mjs','config.mjs','app.mjs'))
+        p.add_script_tag(content=code)
+    def go(p,t):p.locator(f'nav [data-tab={t}]').click();expect(p.locator(f'nav [data-tab={t}]')).to_have_attribute('aria-current','page')
+    def snap(board):return board.locator('[data-slot]').evaluate_all('xs=>xs.sort((a,b)=>+a.dataset.slot-+b.dataset.slot).map(x=>+x.dataset.count)')
+    def assert_path(p,path):
+        board=INITIAL;turn=0;goals=[0,0]
+        for h in path:
+            board,same,_,g=sow(board,int(h)-1);goals[turn]+=g[0];goals[1-turn]+=g[1];turn=turn if same else 1-turn
+        expect(p.locator('#result-opening .result-path')).to_contain_text(f'{len(path)} / 5着手')
+        assert snap(p.locator('#result-opening .board'))==expected_ring(board,turn,goals)
+        return board,turn,goals
+    def no_overflow(p):assert p.evaluate('document.documentElement.scrollWidth<=innerWidth'),p.evaluate('document.documentElement.scrollWidth')
+    def shot(p,selector,name):
+        p.locator(selector).evaluate('e=>e.scrollIntoView({block:"start"})');p.screenshot(path=str(OUT/(name+'.png')),animations='disabled')
+    try:
+        with sync_playwright() as pw:
+            b=launch(pw);p=b.new_page(viewport={'width':1366,'height':900},reduced_motion='reduce');boot(p)
+            expect(p.locator('#coverage')).to_contain_text('225,792,840');assert not any(u.endswith('/research.json') for u in reads)
+            go(p,'results');expect(p.locator('#result-first h2')).to_have_text('初期局面は先手の勝ち');expect(p.locator('.result-first-choice')).to_have_count(10);expect(p.locator('.result-first-choice.is-win')).to_have_count(2);assert sum(u.endswith('/research.json') for u in reads)==1
+            first=p.locator('#result-first');opening=p.locator('#result-opening');assert_path(p,'');first.get_by_role('button',name='③ → ⑤ 先手 勝ち').click();board,turn,goals=assert_path(p,'35');expect(opening.locator('.status')).to_contain_text('先手が勝つ');assert opening.get_by_label('木の範囲').input_value()=='all';assert opening.locator('.result-branch:enabled').count()==6
+            first.get_by_role('button',name='③ → ⑥ 先手 勝ち').click();assert_path(p,'36');expect(opening.get_by_label('木の範囲')).to_have_value('strategy');expect(opening.locator('.result-branch:enabled')).to_have_count(6)
+            opening.get_by_role('button',name='1手戻る').click();assert_path(p,'3');expect(opening.locator('.result-branch:enabled')).to_have_count(1);opening.locator('.result-branch:enabled').click();assert_path(p,'36');opening.locator('.result-branch:enabled').first.click();assert_path(p,'361');opening.locator('.result-branch:enabled').click();assert_path(p,'3615');opening.locator('.result-branch:enabled').first.click();assert_path(p,'36151');expect(opening.locator('.result-branch:enabled')).to_have_count(0)
+            print('PASS lazy load, first-turn outcomes, exact boards, all replies and depth boundary')
+            first.get_by_role('button',name='③ → ⑤ 先手 勝ち').click();assert_path(p,'35');opening.get_by_role('button',name='先手側で続きを体験').click();expect(p.locator('.puzzle-stage .meta strong')).to_contain_text('研究：③ → ⑤');expect(p.locator('.puzzle-evaluation')).to_contain_text('あなたが勝てる');assert snap(p.locator('.puzzle-stage .board'))==expected_ring(board,turn,goals);p.get_by_role('button',name='1手進む').click();expect(p.locator('.puzzle-history span')).to_have_count(1);expect(p.locator('.puzzle-unavailable')).to_be_visible();expect(p.locator('.puzzle-evaluation')).to_contain_text('未確認');expect(p.get_by_role('button',name='最後まで自動で進める')).to_be_disabled();p.get_by_role('button',name='1手戻る').click();expect(p.locator('.puzzle-evaluation')).to_contain_text('あなたが勝てる');p.get_by_role('button',name='研究結果へ戻る').click();expect(first).to_be_visible();assert sum(u.endswith('/research.json') for u in reads)==1;print('PASS start from known losing side, exact root, missing larger table pauses without guessing, return')
+            heur=p.locator('#result-heuristics');expect(heur.locator('.result-rate-row')).to_have_count(9)
+            for source,rows in data['accuracy'].items():
+                heur.get_by_label('出所').select_option(source);n=rows[0][0];heur.get_by_label('盤上の石数').select_option(str(n));row=rows[0]
+                assert heur.locator('.result-rate-label strong:last-child').all_text_contents()==[f'{x[1]*100:.1f}%' if x[1] is not None else '—' for x in row[4:-1]]+[f'{row[-1][0]*100:.1f}%' if row[-1][0] is not None else '—']
+                expect(heur.locator('tbody tr')).to_have_count(len(rows));expect(heur.locator('.result-sample')).to_contain_text(f'{row[3]:,}件')
+            end=p.locator('#result-endgame');patterns=data['patterns'];last=patterns[-1];end.get_by_label('自陣の穴1〜6').select_option(last[1]);end.get_by_label('相手の総石数').select_option(str(last[2]));expect(end.locator('.result-pattern-view .status')).to_contain_text(f'{last[5]:,} / {last[4]:,}');pop=p.locator('#result-population');pop.get_by_label('偏りを見る石数').select_option('8');expect(pop.locator('.result-population-view tbody tr')).to_have_count(9);expect(p.locator('#result-verification .result-checklist article').last).to_contain_text('済み' if data['verification']['status']=='complete' else '確認中');no_overflow(p);print('PASS 4 independent populations, exact rates, pattern lookup, bias and verification')
+            traps=p.locator('#result-mistakes');i=next(i for i,r in enumerate(data['examples']) if r[1]<=8);example=data['examples'][i];traps.get_by_label('例題').select_option(str(i));traps.get_by_role('button',name='答えを見る').click();expect(traps.locator('.status')).to_contain_text(f'穴{example[3]}は負け');assert [a['hole'] for a in fixture.actions(example[2]) if a['value']]==example[4];traps.get_by_role('button',name='次の一手として試す').click();expect(p.locator('.puzzle-stage .meta strong')).to_contain_text('誤答例');p.locator(f'.board [data-slot="{example[3]-1}"]').click();expect(p.locator('.puzzle-host .status').first).to_contain_text('不正解');
+            # Let the exact opponent finish its reply; if nonterminal, auto-play the rest.
+            p.wait_for_function("()=>document.querySelector('.puzzle-stage.finished')||!document.querySelector('.puzzle-stage .game-event.thinking')&&document.querySelector('.puzzle-navigation .primary:not(:disabled)')",timeout=20000)
+            if not p.locator('.puzzle-stage.finished').count():p.get_by_role('button',name='最後まで自動で進める').click()
+            expect(p.locator('.puzzle-stage.finished')).to_be_visible(timeout=30000);expect(p.locator('.puzzle-stage.finished .event-text')).to_have_text('相手の勝ち');print('PASS mistake: source agrees with local table; wrong move leads to loss')
+            p.get_by_role('button',name='研究結果へ戻る').click();expect(first).to_be_visible()
+            # Viewport-sized evidence for each part, with local board values and numeric graphs.
+            heur.get_by_label('出所').select_option('walk_mixed');heur.get_by_label('盤上の石数').select_option('20');pop.get_by_label('偏りを見る石数').select_option('48')
+            for width,height,label in [(1366,900,'pc'),(390,844,'phone')]:
+                p.set_viewport_size({'width':width,'height':height});first.get_by_role('button',name='③ → ⑥ 先手 勝ち').click();expect(opening).to_be_visible();no_overflow(p)
+                for id in ['first','opening','heuristics','endgame','mistakes','population','verification']:
+                    shot(p,'#result-'+id,f'{label}_{id}')
+                shot(p,'#result-heuristics .result-rate-chart',f'{label}_heuristics_rates');shot(p,'#result-heuristics .result-rate-row:nth-child(6)',f'{label}_heuristics_baseline');shot(p,'#result-heuristics .result-trend',f'{label}_heuristics_layers');shot(p,'#result-endgame .result-pattern-view',f'{label}_endgame_patterns');shot(p,'#result-population .result-population-view',f'{label}_population_bias');shot(p,'#result-opening .result-branch-grid',f'{label}_opening_branches')
+                if width==390:
+                    dims=opening.locator('.board .pit').evaluate_all('xs=>xs.map(x=>({w:x.getBoundingClientRect().width,h:x.getBoundingClientRect().height}))');assert min(x['w'] for x in dims)>=44 and min(x['h'] for x in dims)>=44,dims
+            # Original puzzle: after terminal, hint text must have inset and remain within viewport.
+            go(p,'puzzles');expect(p.locator('.puzzle-stage .meta strong')).to_contain_text(q['id']);p.locator(f'.board [data-slot="{q["winning"][0]-1}"]').click();p.wait_for_function("()=>document.querySelector('.puzzle-stage.finished')||!document.querySelector('.puzzle-stage .game-event.thinking')&&document.querySelector('.puzzle-navigation .primary:not(:disabled)')",timeout=20000)
+            if not p.locator('.puzzle-stage.finished').count():p.get_by_role('button',name='最後まで自動で進める').click()
+            expect(p.locator('.puzzle-stage.finished')).to_be_visible(timeout=30000);note=p.locator('.puzzle-hints > p.small');expect(note).to_contain_text('ヒントを表示すると');r=note.evaluate('e=>{let a=e.getBoundingClientRect(),b=e.parentElement.getBoundingClientRect();return {left:a.left,right:a.right,inset:a.left-b.left,vw:innerWidth}}');assert r['inset']>=10 and r['left']>=10 and r['right']<=r['vw']-10,r;no_overflow(p);shot(p,'.puzzle-hints','phone_puzzle_hint_after_terminal');print('PASS desktop/phone sections, 44px board, terminal hint inset',r)
+            # Synthetic complete record only in the test route; not in shipped data.
+            x=b.new_page(viewport={'width':390,'height':844});boot(x,'results',complete=True);expect(x.locator('#result-verification .result-checklist article').last).to_contain_text('済み');expect(x.locator('#result-verification')).to_contain_text('試験用の確認済み記録');x.close();print('PASS completed verification UI via test-only fixture')
+            assert all(u.startswith(url) for u in reads),reads;assert not errors,errors;b.close();print('RESEARCH BROWSER PASS')
+    finally:server.shutdown();server.server_close();worker.join()
+
+if __name__=='__main__':run()

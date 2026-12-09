@@ -1,0 +1,158 @@
+{
+  "n": 1,
+  "moves": [
+    {
+      "hole": 1,
+      "turn": 0
+    },
+    {
+      "hole": 1,
+      "turn": 1
+    },
+    {
+      "hole": 0,
+      "turn": 0
+    },
+    {
+      "hole": 0,
+      "turn": 1
+    },
+    {
+      "hole": 4,
+      "turn": 0
+    },
+    {
+      "hole": 1,
+      "turn": 1
+    },
+    {
+      "hole": 2,
+      "turn": 0
+    },
+    {
+      "hole": 2,
+      "turn": 1
+    },
+    {
+      "hole": 1,
+      "turn": 0
+    },
+    {
+      "hole": 3,
+      "turn": 1
+    },
+    {
+      "hole": 2,
+      "turn": 0
+    },
+    {
+      "hole": 4,
+      "turn": 1
+    },
+    {
+      "hole": 3,
+      "turn": 0
+    },
+    {
+      "hole": 5,
+      "turn": 0
+    },
+    {
+      "hole": 0,
+      "turn": 1
+    },
+    {
+      "hole": 0,
+      "turn": 0
+    },
+    {
+      "hole": 1,
+      "turn": 1
+    },
+    {
+      "hole": 1,
+      "turn": 0
+    },
+    {
+      "hole": 2,
+      "turn": 1
+    },
+    {
+      "hole": 2,
+      "turn": 0
+    },
+    {
+      "hole": 3,
+      "turn": 1
+    },
+    {
+      "hole": 3,
+      "turn": 0
+    },
+    {
+      "hole": 4,
+      "turn": 1
+    },
+    {
+      "hole": 4,
+      "turn": 0
+    },
+    {
+      "hole": 0,
+      "turn": 1
+    },
+    {
+      "hole": 5,
+      "turn": 0
+    }
+  ],
+  "proofs": [
+    {
+      "index": 0,
+      "board": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "turn": 0,
+      "hole": 1,
+      "wins": [
+        0,
+        4
+      ]
+    },
+    {
+      "index": 1,
+      "board": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0,
+        2,
+        1,
+        1,
+        1
+      ],
+      "turn": 1,
+      "hole": 1,
+      "wins": [
+        0,
+        4
+      ]
+    }
+  ],
+  "winner": 0
+}

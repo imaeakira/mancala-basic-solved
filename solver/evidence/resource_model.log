@@ -1,0 +1,28 @@
+max matrix bytes,A,B= (1763274240, 24, 24) max raw= (1762843754, 24, 24) max row count= 2869685
+all raw bytes= 174919855854
+cache_GiB=4 N=20 cache misses=361 hits=784 decompressed_bytes=35134984 transposed_raw_bytes=17517016
+cache_GiB=4 N=27 cache misses=676 hits=1985 decompressed_bytes=676090166 transposed_raw_bytes=337768974
+cache_GiB=4 N=32 cache misses=961 hits=3330 decompressed_bytes=3832627716 transposed_raw_bytes=1915583432
+cache_GiB=4 N=40 cache misses=2444 hits=5647 decompressed_bytes=105726789487 transposed_raw_bytes=55264151069
+cache_GiB=4 N=48 cache misses=7640 hits=5994 decompressed_bytes=1976142305051 transposed_raw_bytes=1519174487721
+layer=41 misses=416 raw_read_bytes=65227558404 transposed_bytes=46834220500 hits=178
+layer=42 misses=517 raw_read_bytes=98628477796 transposed_bytes=74848677404 hits=104
+layer=43 misses=596 raw_read_bytes=136305768091 transposed_bytes=105748387267 hits=52
+layer=44 misses=663 raw_read_bytes=183201942127 transposed_bytes=143983741800 hits=13
+layer=45 misses=705 raw_read_bytes=236276994047 transposed_bytes=186227644393 hits=0
+layer=46 misses=735 raw_read_bytes=299265384411 transposed_bytes=235739953881 hits=0
+layer=47 misses=766 raw_read_bytes=377434243084 transposed_bytes=297223928569 hits=0
+layer=48 misses=798 raw_read_bytes=474075147604 transposed_bytes=373303782838 hits=0
+cache_GiB=8 N=20 cache misses=361 hits=784 decompressed_bytes=35134984 transposed_raw_bytes=17517016
+cache_GiB=8 N=27 cache misses=676 hits=1985 decompressed_bytes=676090166 transposed_raw_bytes=337768974
+cache_GiB=8 N=32 cache misses=961 hits=3330 decompressed_bytes=3832627716 transposed_raw_bytes=1915583432
+cache_GiB=8 N=40 cache misses=2103 hits=5988 decompressed_bytes=86980215727 transposed_raw_bytes=42470262841
+cache_GiB=8 N=48 cache misses=6243 hits=7391 decompressed_bytes=1710415397573 transposed_raw_bytes=1259400265775
+layer=41 misses=264 raw_read_bytes=36545354595 transposed_bytes=18152016691 hits=330
+layer=42 misses=276 raw_read_bytes=47271161291 transposed_bytes=23491360899 hits=345
+layer=43 misses=342 raw_read_bytes=76442542341 transposed_bytes=45885161517 hits=306
+layer=44 misses=478 raw_read_bytes=139376049513 transposed_bytes=100157849186 hits=198
+layer=45 misses=578 raw_read_bytes=203605586650 transposed_bytes=153556236996 hits=127
+layer=46 misses=659 raw_read_bytes=277163399822 transposed_bytes=213637969292 hits=76
+layer=47 misses=746 raw_read_bytes=370293328390 transposed_bytes=290083013875 hits=20
+layer=48 misses=797 raw_read_bytes=472737759244 transposed_bytes=371966394478 hits=1

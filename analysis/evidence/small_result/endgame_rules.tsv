@@ -1,0 +1,10 @@
+n	positions	wins	immediate_win_positions	finish_this_turn_positions	all_moves_pass_to_opponent_finish_positions	undecided_by_two_certificates
+0	0	0	0	0	0	0
+1	0	0	0	0	0	0
+2	36	21	6	6	5	25
+3	252	147	27	33	24	195
+4	1113	655	83	110	67	936
+5	3864	2308	209	298	150	3416
+6	11452	6831	461	697	284	10471
+7	30240	17896	923	1473	479	28288
+8	73008	42788	1715	2874	733	69401

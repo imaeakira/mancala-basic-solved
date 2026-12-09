@@ -1,0 +1,34 @@
+reach_skip n=48 count=12
+reach_skip n=47 count=343
+reach_skip n=46 count=12635
+reach_skip n=45 count=548625
+reach_skip n=44 count=15524858
+reach_pair n=43 A=0 B=43 layer_count=262 seconds=0.611977
+reach_pair n=43 A=1 B=42 layer_count=6294 seconds=0.720446
+reach_pair n=43 A=2 B=41 layer_count=55166 seconds=0.747214
+reach_pair n=43 A=3 B=40 layer_count=234008 seconds=0.779661
+reach_pair n=43 A=4 B=39 layer_count=632022 seconds=0.831803
+reach_pair n=43 A=5 B=38 layer_count=1306667 seconds=0.901029
+reach_pair n=43 A=6 B=37 layer_count=2252740 seconds=1.0006
+reach_pair n=43 A=7 B=36 layer_count=3430396 seconds=1.11687
+reach_pair n=43 A=8 B=35 layer_count=4836505 seconds=1.24968
+reach_pair n=43 A=9 B=34 layer_count=6712295 seconds=1.44735
+reach_pair n=43 A=10 B=33 layer_count=9744794 seconds=1.66277
+reach_pair n=43 A=11 B=32 layer_count=14807629 seconds=2.02146
+reach_pair n=43 A=12 B=31 layer_count=22543833 seconds=2.59056
+reach_pair n=43 A=13 B=30 layer_count=33534867 seconds=3.3476
+reach_pair n=43 A=14 B=29 layer_count=47914497 seconds=4.51898
+reach_pair n=43 A=15 B=28 layer_count=65246096 seconds=5.81327
+reach_pair n=43 A=16 B=27 layer_count=85030576 seconds=7.43866
+reach_pair n=43 A=17 B=26 layer_count=106271671 seconds=9.18281
+reach_pair n=43 A=18 B=25 layer_count=128223414 seconds=10.6228
+reach_pair n=43 A=19 B=24 layer_count=150135041 seconds=12.2115
+reach_pair n=43 A=20 B=23 layer_count=171656526 seconds=13.7891
+reach_pair n=43 A=21 B=22 layer_count=192894462 seconds=15.244
+reach_layer n=43 count=192894462 terminal=262 seeds=25307947 seconds=15.2477
+reach_count n=43 count=192894462 terminal=262 expected=192894462 expected_terminal=262 MATCH
+reach_count n=44 count=15524858 terminal=0 expected=15524858 expected_terminal=0 MATCH
+reach_count n=45 count=548625 terminal=0 expected=548625 expected_terminal=0 MATCH
+reach_count n=46 count=12635 terminal=0 expected=12635 expected_terminal=0 MATCH
+reach_count n=47 count=343 terminal=0 expected=343 expected_terminal=0 MATCH
+reach_count n=48 count=12 terminal=0 expected=12 expected_terminal=0 MATCH

@@ -1,0 +1,1 @@
+verified_blocks=1225 positions=1399358844975 (committed blocks only)

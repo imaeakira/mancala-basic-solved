@@ -1,0 +1,3 @@
+source	n	rule	A_row	B_row	chosen_losing_move	winning_moves	legal_moves	extra_moves	finish_turn_moves	unsafe_pass_moves	seat	game
+endgame_all	6	finish_safe_extra_own	1,1,0,1,1,1	0,0,0,0,1,0	6	5	1,2,4,5,6	6	-	-	NA	NA
+endgame_all	6	finish_safe_extra_own	1,1,1,0,1,1	0,0,0,0,1,0	6	5	1,2,3,5,6	6	-	-	NA	NA

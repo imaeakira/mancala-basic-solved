@@ -1,0 +1,22 @@
+PASS rank/unrank exhaustive row compositions=25827165
+PASS format examples (root and 6 children)
+PASS matrix shapes=121
+PASS all 288 origin/count moves including wraps
+PASS SHA-256 3 known vectors
+PASS opening report root/prefix/10 paths and perspective (mock values, independently generated boards)
+PASS 1-thread raw/no-cache vs 16-thread zlib/cache: identical 120-row manifest
+PASS independent Python format/SHA/wins/padding/cat blocks=120 positions=9657700
+PASS exhaustive independent memo N=14 positions=9657700 wins=5203250 oracle_moves=19079768 compared_sow=31201800
+PASS stop-after=9 (half pair), orphan/partial record/stale manifest recovery; completed block bytes/inode/mtime unchanged
+PASS real SIGKILL after >=15 commits; resumed manifest identical (observed 15 records)
+PASS real SIGTERM (rc=75) and resume
+PASS legacy fixture positions=9657700 bytes=2414425
+PASS legacy_checked=9657700 mismatches=0 invalid_codes=0
+PASS legacy comparator detects injected mismatch
+position=(0,0,0,0,0,1) (1,0,0,0,0,0) value=WIN
+move=6 same=1 child=(0,0,0,0,0,0) (1,0,0,0,0,0) child_value=WIN mover_value=WIN
+PASS corrupted block rejected, query succeeds, unavailable 48-stone root rejected
+PASS published manifest with missing journal record refuses resume without deleting published block
+PASS compressed streaming budget refusal without committing a block
+PASS raw disk budget refusal
+ALL TEST GROUPS PASS

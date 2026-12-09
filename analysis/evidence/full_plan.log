@@ -1,0 +1,30 @@
+reach n=48 nonterminal=12 sampled=12
+reach n=47 nonterminal=343 sampled=343
+reach n=46 nonterminal=12635 sampled=10000
+reach n=45 nonterminal=548625 sampled=10000
+reach n=44 nonterminal=15524858 sampled=10000
+reach n=43 nonterminal=192894200 sampled=10000
+opening_nodes=5958 first_turn_complete_paths=10 samples=576817 planned_positions=582786 queries=2835418 blocks=1073 uncompressed_bytes=123192927424 plan_seconds=6.76869 max_rss_kib=100088
+	Command being timed: "/mnt/data/analysis_work/plan_probe /mnt/data/analysis_work/fullreach"
+	User time (seconds): 6.43
+	System time (seconds): 0.32
+	Percent of CPU this job got: 99%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:06.77
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 100088
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 36577
+	Voluntary context switches: 6
+	Involuntary context switches: 117
+	Swaps: 0
+	File system inputs: 9216
+	File system outputs: 8
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

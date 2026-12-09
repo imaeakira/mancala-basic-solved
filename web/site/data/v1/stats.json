@@ -1,0 +1,219 @@
+{
+  "version": 1,
+  "positions": 646646,
+  "wins": 371881,
+  "complete": false,
+  "layers": [
+    {
+      "n": 0,
+      "positions": 1,
+      "wins": 1,
+      "expected_positions": 1,
+      "complete": true
+    },
+    {
+      "n": 1,
+      "positions": 12,
+      "wins": 6,
+      "expected_positions": 12,
+      "complete": true
+    },
+    {
+      "n": 2,
+      "positions": 78,
+      "wins": 42,
+      "expected_positions": 78,
+      "complete": true
+    },
+    {
+      "n": 3,
+      "positions": 364,
+      "wins": 203,
+      "expected_positions": 364,
+      "complete": true
+    },
+    {
+      "n": 4,
+      "positions": 1365,
+      "wins": 781,
+      "expected_positions": 1365,
+      "complete": true
+    },
+    {
+      "n": 5,
+      "positions": 4368,
+      "wins": 2560,
+      "expected_positions": 4368,
+      "complete": true
+    },
+    {
+      "n": 6,
+      "positions": 12376,
+      "wins": 7293,
+      "expected_positions": 12376,
+      "complete": true
+    },
+    {
+      "n": 7,
+      "positions": 31824,
+      "wins": 18688,
+      "expected_positions": 31824,
+      "complete": true
+    },
+    {
+      "n": 8,
+      "positions": 75582,
+      "wins": 44075,
+      "expected_positions": 75582,
+      "complete": true
+    },
+    {
+      "n": 9,
+      "positions": 167960,
+      "wins": 97618,
+      "expected_positions": 167960,
+      "complete": true
+    },
+    {
+      "n": 10,
+      "positions": 352716,
+      "wins": 200614,
+      "expected_positions": 352716,
+      "complete": true
+    }
+  ],
+  "initial": {
+    "board": [
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4
+    ],
+    "value": null,
+    "moves": [
+      {
+        "hole": 1,
+        "board": [
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          0,
+          5,
+          5,
+          5,
+          5,
+          4
+        ],
+        "same": false,
+        "value": null
+      },
+      {
+        "hole": 2,
+        "board": [
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          0,
+          5,
+          5,
+          5,
+          5
+        ],
+        "same": false,
+        "value": null
+      },
+      {
+        "hole": 3,
+        "board": [
+          4,
+          4,
+          0,
+          5,
+          5,
+          5,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4
+        ],
+        "same": true,
+        "value": null
+      },
+      {
+        "hole": 4,
+        "board": [
+          5,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          0,
+          5,
+          5
+        ],
+        "same": false,
+        "value": null
+      },
+      {
+        "hole": 5,
+        "board": [
+          5,
+          5,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          0,
+          5
+        ],
+        "same": false,
+        "value": null
+      },
+      {
+        "hole": 6,
+        "board": [
+          5,
+          5,
+          5,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          4,
+          0
+        ],
+        "same": false,
+        "value": null
+      }
+    ]
+  },
+  "verification": "全塊を再展開し、元目録の区画SHA-256・勝ち数・バイト数と照合（変換検証）"
+}

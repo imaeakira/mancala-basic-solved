@@ -1,0 +1,201 @@
+reach_pair n=24 A=12 B=12 layer_count=5926 seconds=0.0116234
+reach_layer n=24 count=5926 terminal=0 seeds=1 seconds=0.0146016
+reach_pair n=23 A=5 B=18 layer_count=2635 seconds=0.00597222
+reach_pair n=23 A=6 B=17 layer_count=15258 seconds=0.00958092
+reach_pair n=23 A=7 B=16 layer_count=59359 seconds=0.0159831
+reach_pair n=23 A=8 B=15 layer_count=143122 seconds=0.0269641
+reach_pair n=23 A=9 B=14 layer_count=247785 seconds=0.0429846
+reach_pair n=23 A=10 B=13 layer_count=306963 seconds=0.0511213
+reach_pair n=23 A=11 B=12 layer_count=339885 seconds=0.0572765
+reach_layer n=23 count=339885 terminal=0 seeds=14204 seconds=0.0619744
+reach_pair n=22 A=0 B=22 layer_count=663 seconds=0.0213164
+reach_pair n=22 A=1 B=21 layer_count=24204 seconds=0.0262906
+reach_pair n=22 A=2 B=20 layer_count=102071 seconds=0.035975
+reach_pair n=22 A=3 B=19 layer_count=253543 seconds=0.0482454
+reach_pair n=22 A=4 B=18 layer_count=489944 seconds=0.0644308
+reach_pair n=22 A=5 B=17 layer_count=779742 seconds=0.106395
+reach_pair n=22 A=6 B=16 layer_count=1103365 seconds=0.150396
+reach_pair n=22 A=7 B=15 layer_count=1496869 seconds=0.183783
+reach_pair n=22 A=8 B=14 layer_count=2100863 seconds=0.250814
+reach_pair n=22 A=9 B=13 layer_count=3067873 seconds=0.331542
+reach_pair n=22 A=10 B=12 layer_count=4371328 seconds=0.439546
+reach_pair n=22 A=11 B=11 layer_count=5094877 seconds=0.504329
+reach_layer n=22 count=5094877 terminal=663 seeds=681424 seconds=0.510351
+reach_pair n=21 A=0 B=21 layer_count=8255 seconds=0.29286
+reach_pair n=21 A=1 B=20 layer_count=131172 seconds=0.306333
+reach_pair n=21 A=2 B=19 layer_count=552387 seconds=0.342473
+reach_pair n=21 A=3 B=18 layer_count=1489327 seconds=0.432955
+reach_pair n=21 A=4 B=17 layer_count=3173465 seconds=0.550725
+reach_pair n=21 A=5 B=16 layer_count=5711643 seconds=0.737839
+reach_pair n=21 A=6 B=15 layer_count=9044673 seconds=0.957974
+reach_pair n=21 A=7 B=14 layer_count=12958620 seconds=1.23921
+reach_pair n=21 A=8 B=13 layer_count=17119370 seconds=1.64957
+reach_pair n=21 A=9 B=12 layer_count=21223663 seconds=1.93272
+reach_pair n=21 A=10 B=11 layer_count=25183539 seconds=2.29053
+reach_layer n=21 count=25183539 terminal=8255 seeds=8898763 seconds=2.29689
+reach_pair n=20 A=0 B=20 layer_count=27914 seconds=1.09379
+reach_pair n=20 A=1 B=19 layer_count=244987 seconds=1.11507
+reach_pair n=20 A=2 B=18 layer_count=879578 seconds=1.16253
+reach_pair n=20 A=3 B=17 layer_count=2257386 seconds=1.25328
+reach_pair n=20 A=4 B=16 layer_count=4749518 seconds=1.4101
+reach_pair n=20 A=5 B=15 layer_count=8684198 seconds=1.66259
+reach_pair n=20 A=6 B=14 layer_count=14243774 seconds=2.15716
+reach_pair n=20 A=7 B=13 layer_count=21459570 seconds=2.74447
+reach_pair n=20 A=8 B=12 layer_count=30169291 seconds=3.47652
+reach_pair n=20 A=9 B=11 layer_count=39914088 seconds=4.25876
+reach_pair n=20 A=10 B=10 layer_count=44965261 seconds=4.67242
+reach_layer n=20 count=44965261 terminal=27914 seeds=41621398 seconds=4.67736
+reach_pair n=19 A=0 B=19 layer_count=36983 seconds=1.74155
+reach_pair n=19 A=1 B=18 layer_count=280673 seconds=1.75966
+reach_pair n=19 A=2 B=17 layer_count=994861 seconds=1.81468
+reach_pair n=19 A=3 B=16 layer_count=2553877 seconds=1.97273
+reach_pair n=19 A=4 B=15 layer_count=5371486 seconds=2.19306
+reach_pair n=19 A=5 B=14 layer_count=9795669 seconds=2.56079
+reach_pair n=19 A=6 B=13 layer_count=16006826 seconds=3.09041
+reach_pair n=19 A=7 B=12 layer_count=23946086 seconds=3.72586
+reach_pair n=19 A=8 B=11 layer_count=33253719 seconds=4.51962
+reach_pair n=19 A=9 B=10 layer_count=43304857 seconds=5.31065
+reach_layer n=19 count=43304857 terminal=36983 seeds=75062559 seconds=5.316
+reach_pair n=18 A=0 B=18 layer_count=40300 seconds=1.64201
+reach_pair n=18 A=1 B=17 layer_count=281430 seconds=1.66065
+reach_pair n=18 A=2 B=16 layer_count=968654 seconds=1.72183
+reach_pair n=18 A=3 B=15 layer_count=2423830 seconds=1.82059
+reach_pair n=18 A=4 B=14 layer_count=4964991 seconds=2.01962
+reach_pair n=18 A=5 B=13 layer_count=8814161 seconds=2.33881
+reach_pair n=18 A=6 B=12 layer_count=14014536 seconds=2.82526
+reach_pair n=18 A=7 B=11 layer_count=20409787 seconds=3.4331
+reach_pair n=18 A=8 B=10 layer_count=27626520 seconds=4.12969
+reach_pair n=18 A=9 B=9 layer_count=31382631 seconds=4.47612
+reach_layer n=18 count=31382631 terminal=40300 seeds=68258866 seconds=4.48133
+reach_pair n=17 A=0 B=17 layer_count=37068 seconds=1.31059
+reach_pair n=17 A=1 B=16 layer_count=247018 seconds=1.32661
+reach_pair n=17 A=2 B=15 layer_count=827149 seconds=1.37068
+reach_pair n=17 A=3 B=14 layer_count=2016059 seconds=1.45543
+reach_pair n=17 A=4 B=13 layer_count=4025296 seconds=1.58944
+reach_pair n=17 A=5 B=12 layer_count=6970636 seconds=1.78692
+reach_pair n=17 A=6 B=11 layer_count=10822014 seconds=2.11773
+reach_pair n=17 A=7 B=10 layer_count=15393415 seconds=2.51767
+reach_pair n=17 A=8 B=9 layer_count=20361606 seconds=2.91059
+reach_layer n=17 count=20361606 terminal=37068 seeds=46677317 seconds=2.91539
+reach_pair n=16 A=0 B=16 layer_count=30815 seconds=1.00808
+reach_pair n=16 A=1 B=15 layer_count=200264 seconds=1.02092
+reach_pair n=16 A=2 B=14 layer_count=655761 seconds=1.05847
+reach_pair n=16 A=3 B=13 layer_count=1564764 seconds=1.12131
+reach_pair n=16 A=4 B=12 layer_count=3058482 seconds=1.22819
+reach_pair n=16 A=5 B=11 layer_count=5183860 seconds=1.36359
+reach_pair n=16 A=6 B=10 layer_count=7874118 seconds=1.54717
+reach_pair n=16 A=7 B=9 layer_count=10959831 seconds=1.8017
+reach_pair n=16 A=8 B=8 layer_count=12572825 seconds=1.9315
+reach_layer n=16 count=12572825 terminal=30815 seeds=28598533 seconds=1.93672
+reach_pair n=15 A=0 B=15 layer_count=24307 seconds=0.89044
+reach_pair n=15 A=1 B=14 layer_count=155094 seconds=0.90154
+reach_pair n=15 A=2 B=13 layer_count=497665 seconds=0.926129
+reach_pair n=15 A=3 B=12 layer_count=1163838 seconds=0.971303
+reach_pair n=15 A=4 B=11 layer_count=2229470 seconds=1.05276
+reach_pair n=15 A=5 B=10 layer_count=3701922 seconds=1.2091
+reach_pair n=15 A=6 B=9 layer_count=5506291 seconds=1.38159
+reach_pair n=15 A=7 B=8 layer_count=7499628 seconds=1.53022
+reach_layer n=15 count=7499628 terminal=24307 seeds=16636887 seconds=1.5357
+reach_pair n=14 A=0 B=14 layer_count=18503 seconds=0.976595
+reach_pair n=14 A=1 B=13 layer_count=116091 seconds=0.987019
+reach_pair n=14 A=2 B=12 layer_count=365536 seconds=1.00668
+reach_pair n=14 A=3 B=11 layer_count=838727 seconds=1.05852
+reach_pair n=14 A=4 B=10 layer_count=1575431 seconds=1.11259
+reach_pair n=14 A=5 B=9 layer_count=2562210 seconds=1.20075
+reach_pair n=14 A=6 B=8 layer_count=3727491 seconds=1.29175
+reach_pair n=14 A=7 B=7 layer_count=4343226 seconds=1.3368
+reach_layer n=14 count=4343226 terminal=18503 seeds=9315263 seconds=1.34154
+reach_pair n=13 A=0 B=13 layer_count=13653 seconds=0.735686
+reach_pair n=13 A=1 B=12 layer_count=84570 seconds=0.746023
+reach_pair n=13 A=2 B=11 layer_count=261456 seconds=0.762642
+reach_pair n=13 A=3 B=10 layer_count=588049 seconds=0.790073
+reach_pair n=13 A=4 B=9 layer_count=1080858 seconds=0.835109
+reach_pair n=13 A=5 B=8 layer_count=1717243 seconds=0.885244
+reach_pair n=13 A=6 B=7 layer_count=2436311 seconds=0.949006
+reach_layer n=13 count=2436311 terminal=13653 seeds=5036521 seconds=0.953322
+reach_pair n=12 A=0 B=12 layer_count=9820 seconds=0.544542
+reach_pair n=12 A=1 B=11 layer_count=60065 seconds=0.54943
+reach_pair n=12 A=2 B=10 layer_count=182150 seconds=0.559826
+reach_pair n=12 A=3 B=9 layer_count=400855 seconds=0.576963
+reach_pair n=12 A=4 B=8 layer_count=719157 seconds=0.600287
+reach_pair n=12 A=5 B=7 layer_count=1112565 seconds=0.632067
+reach_pair n=12 A=6 B=6 layer_count=1322888 seconds=0.648552
+reach_layer n=12 count=1322888 terminal=9820 seeds=2624512 seconds=0.653587
+reach_pair n=11 A=0 B=11 layer_count=6891 seconds=0.323898
+reach_pair n=11 A=1 B=10 layer_count=41553 seconds=0.328068
+reach_pair n=11 A=2 B=9 layer_count=123194 seconds=0.335178
+reach_pair n=11 A=3 B=8 layer_count=264240 seconds=0.34626
+reach_pair n=11 A=4 B=7 layer_count=460741 seconds=0.36102
+reach_pair n=11 A=5 B=6 layer_count=690586 seconds=0.378196
+reach_layer n=11 count=690586 terminal=6891 seeds=1313052 seconds=0.381617
+reach_pair n=10 A=0 B=10 layer_count=4703 seconds=0.205542
+reach_pair n=10 A=1 B=9 layer_count=27878 seconds=0.210426
+reach_pair n=10 A=2 B=8 layer_count=80553 seconds=0.21573
+reach_pair n=10 A=3 B=7 layer_count=167711 seconds=0.224141
+reach_pair n=10 A=4 B=6 layer_count=282633 seconds=0.233198
+reach_pair n=10 A=5 B=5 layer_count=345506 seconds=0.238006
+reach_layer n=10 count=345506 terminal=4703 seeds=627368 seconds=0.242404
+reach_pair n=9 A=0 B=9 layer_count=3103 seconds=0.149023
+reach_pair n=9 A=1 B=8 layer_count=18040 seconds=0.158885
+reach_pair n=9 A=2 B=7 layer_count=50580 seconds=0.179899
+reach_pair n=9 A=3 B=6 layer_count=101578 seconds=0.188561
+reach_pair n=9 A=4 B=5 layer_count=164525 seconds=0.196809
+reach_layer n=9 count=164525 terminal=3103 seeds=284382 seconds=0.200897
+reach_pair n=8 A=0 B=8 layer_count=1973 seconds=0.086987
+reach_pair n=8 A=1 B=7 layer_count=11233 seconds=0.0901518
+reach_pair n=8 A=2 B=6 layer_count=30329 seconds=0.0941036
+reach_pair n=8 A=3 B=5 layer_count=58305 seconds=0.0974986
+reach_pair n=8 A=4 B=4 layer_count=74068 seconds=0.100833
+reach_layer n=8 count=74068 terminal=1973 seeds=121382 seconds=0.105053
+reach_pair n=7 A=0 B=7 layer_count=1196 seconds=0.0452174
+reach_pair n=7 A=1 B=6 layer_count=6619 seconds=0.0481278
+reach_pair n=7 A=2 B=5 layer_count=17102 seconds=0.0508866
+reach_pair n=7 A=3 B=4 layer_count=31147 seconds=0.0541299
+reach_layer n=7 count=31147 terminal=1196 seeds=48169 seconds=0.0586114
+reach_pair n=6 A=0 B=6 layer_count=692 seconds=0.0311214
+reach_pair n=6 A=1 B=5 layer_count=3681 seconds=0.0335286
+reach_pair n=6 A=2 B=4 layer_count=8944 seconds=0.0360575
+reach_pair n=6 A=3 B=3 layer_count=12068 seconds=0.0375302
+reach_layer n=6 count=12068 terminal=692 seeds=17542 seconds=0.0413271
+reach_pair n=5 A=0 B=5 layer_count=378 seconds=0.0183117
+reach_pair n=5 A=1 B=4 layer_count=1890 seconds=0.0205499
+reach_pair n=5 A=2 B=3 layer_count=4242 seconds=0.0230608
+reach_layer n=5 count=4242 terminal=378 seeds=5726 seconds=0.0269446
+reach_pair n=4 A=0 B=4 layer_count=182 seconds=0.0123706
+reach_pair n=4 A=1 B=3 layer_count=854 seconds=0.014537
+reach_pair n=4 A=2 B=2 layer_count=1295 seconds=0.0161752
+reach_layer n=4 count=1295 terminal=182 seeds=1610 seconds=0.0209581
+reach_pair n=3 A=0 B=3 layer_count=77 seconds=0.0096418
+reach_pair n=3 A=1 B=2 layer_count=329 seconds=0.0124085
+reach_layer n=3 count=329 terminal=77 seeds=371 seconds=0.0163951
+reach_pair n=2 A=0 B=2 layer_count=27 seconds=0.00640012
+reach_pair n=2 A=1 B=1 layer_count=63 seconds=0.00776538
+reach_layer n=2 count=63 terminal=27 seeds=63 seconds=0.0117651
+reach_pair n=1 A=0 B=1 layer_count=6 seconds=0.0041642
+reach_layer n=1 count=6 terminal=6 seeds=6 seconds=0.00810718
+reach_layer n=0 count=0 terminal=0 seeds=0 seconds=0.00568763
+reach_count n=0 count=0 terminal=0
+reach_count n=1 count=6 terminal=6
+reach_count n=2 count=63 terminal=27
+reach_count n=3 count=329 terminal=77
+reach_count n=4 count=1295 terminal=182
+reach_count n=5 count=4242 terminal=378
+reach_count n=6 count=12068 terminal=692
+reach_count n=7 count=31147 terminal=1196
+reach_count n=8 count=74068 terminal=1973
+reach_count n=9 count=164525 terminal=3103
+reach_count n=10 count=345506 terminal=4703
+reach_count n=11 count=690586 terminal=6891
+reach_count n=12 count=1322888 terminal=9820
+reach_count n=13 count=2436311 terminal=13653
+reach_count n=14 count=4343226 terminal=18503
+reach_count n=15 count=7499628 terminal=24307
+reach_count n=16 count=12572825 terminal=30815
+reach_count n=17 count=20361606 terminal=37068
+reach_count n=18 count=31382631 terminal=40300
+reach_count n=19 count=43304857 terminal=36983
+reach_count n=20 count=44965261 terminal=27914
+reach_count n=21 count=25183539 terminal=8255
+reach_count n=22 count=5094877 terminal=663
+reach_count n=23 count=339885 terminal=0
+reach_count n=24 count=5926 terminal=0

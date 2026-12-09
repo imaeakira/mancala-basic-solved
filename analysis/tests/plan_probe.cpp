@@ -1,0 +1,6 @@
+// Optional full-size workload probe. Reads reach IDs but no win table.
+// Compile: g++ -O3 -march=native -std=c++17 -pthread -Ivendor tests/plan_probe.cpp -lz -o plan_probe
+#define main analysis_cli_main
+#include "../src/analysis.cpp"
+#undef main
+int main(int argc,char**argv){try{require(argc==2,"usage: plan_probe REACH_DIR");init();init_moves();endian_check();Config c;c.reach=argv[1];c.rmin=43;auto t=Clock::now();Plan p;Opening op;Board root;root.a.fill(4);root.b=root.a;op.grow(p,root,c.depth,"",-1,0);op.turn(p,root,"");require(op.turn_end.size()==10,"full initial turn count mismatch");std::vector<Sample> samples;std::map<std::pair<int,int>,bool> exact;std::map<int,U> pops;Finish f;reach_samples(c,p,samples,exact,pops);walks(c,1,p,samples,f);walks(c,2,p,samples,f);endgames(c,p,samples);U raw=0;for(auto& [k,q]:p.q)raw+=nbytes(positions(k.first,k.second));struct rusage ru{};getrusage(RUSAGE_SELF,&ru);std::cout<<"opening_nodes="<<op.tree.size()<<" first_turn_complete_paths="<<op.turn_end.size()<<" samples="<<samples.size()<<" planned_positions="<<p.p.size()<<" queries="<<p.queries<<" blocks="<<p.q.size()<<" uncompressed_bytes="<<raw<<" plan_seconds="<<seconds(t)<<" max_rss_kib="<<ru.ru_maxrss<<'\n';return 0;}catch(const std::exception&e){std::cerr<<e.what()<<'\n';return 2;}}

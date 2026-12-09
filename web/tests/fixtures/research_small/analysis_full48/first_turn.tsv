@@ -1,0 +1,12 @@
+path	status	seat_after	A_row	B_row	first_player_win_if_optimal_after	winning_next_moves_for_seat_after
+1	completed	2	1,1,1,1,1,1	0,2,1,1,1,1	1	-
+2	completed	2	1,1,1,1,1,1	1,0,2,1,1,1	0	1,5
+3	completed	2	1,1,1,1,1,1	1,1,0,2,1,1	0	1,5
+4	completed	2	1,1,1,1,1,1	1,1,1,0,2,1	0	1,2,3,4,5,6
+5	completed	2	1,1,1,1,1,1	1,1,1,1,0,2	1	-
+6	continued	1	1,1,1,1,1,0	1,1,1,1,1,1	0	-
+61	completed	2	1,1,1,1,1,1	0,2,1,1,1,0	0	1,5
+62	completed	2	1,1,1,1,1,1	1,0,2,1,1,0	0	1,2,3,5,6
+63	completed	2	1,1,1,1,1,1	1,1,0,2,1,0	0	1,2,3,4,5,6
+64	completed	2	1,1,1,1,1,1	1,1,1,0,2,0	0	1,2,3,4,5,6
+65	completed	2	1,1,1,1,1,1	1,1,1,1,0,1	0	1,5

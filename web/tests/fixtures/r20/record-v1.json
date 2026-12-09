@@ -1,0 +1,96 @@
+{
+  "format": "mancala-kids-record",
+  "version": 1,
+  "progress": {
+    "wins": [
+      23,
+      4,
+      7,
+      2
+    ],
+    "sideWins": [
+      11,
+      6
+    ],
+    "challengeWins": [
+      2,
+      1
+    ],
+    "challengeGames": [
+      4,
+      3
+    ],
+    "badges": [
+      "lesson",
+      "puzzle:r17-001",
+      "daily:2026-12-09",
+      "tip:two",
+      "tip48:trap",
+      "opening4:1"
+    ],
+    "bonusStars": 600,
+    "owned": [
+      "ribbon",
+      "mintCandy",
+      "apron",
+      "lagoon"
+    ],
+    "paid": {
+      "ribbon": 2,
+      "mintCandy": 2,
+      "apron": 24,
+      "lagoon": 45
+    },
+    "food": {
+      "cakeFood": 2,
+      "berryFood": 3
+    },
+    "foodSpent": 45,
+    "growth": {
+      "petal": 2,
+      "shell": 8,
+      "gem": 50,
+      "berry": 3,
+      "lagoon": 16
+    },
+    "memories": {
+      "gem": {
+        "games": 7,
+        "wins": 3,
+        "practice": 9,
+        "fed": 4
+      }
+    },
+    "teacherWin": true,
+    "teacherLongWin": true,
+    "avatar": "gem",
+    "clothes": "apron",
+    "accessory": "ribbon",
+    "background": "none",
+    "boardTheme": "melonBoard",
+    "stoneTheme": "mintCandy",
+    "sound": false,
+    "speed": "slow",
+    "speedVersion": 2,
+    "layout": "side",
+    "notes": [
+      {
+        "board": [
+          0,
+          0,
+          1,
+          0,
+          1,
+          2,
+          0,
+          0,
+          0,
+          2,
+          0,
+          2
+        ],
+        "hole": 2
+      }
+    ]
+  }
+}

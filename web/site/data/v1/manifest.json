@@ -1,0 +1,602 @@
+{
+  "version": 1,
+  "rules": "mancala-basic-48",
+  "chunk_positions": 524288,
+  "compression": "deflate-raw",
+  "blocks": [
+    {
+      "n": 0,
+      "A": 0,
+      "B": 0,
+      "positions": 1,
+      "chunks": 1,
+      "dat_bytes": 3,
+      "wins": 1
+    },
+    {
+      "n": 1,
+      "A": 0,
+      "B": 1,
+      "positions": 6,
+      "chunks": 1,
+      "dat_bytes": 3,
+      "wins": 6
+    },
+    {
+      "n": 1,
+      "A": 1,
+      "B": 0,
+      "positions": 6,
+      "chunks": 1,
+      "dat_bytes": 3,
+      "wins": 0
+    },
+    {
+      "n": 2,
+      "A": 0,
+      "B": 2,
+      "positions": 21,
+      "chunks": 1,
+      "dat_bytes": 5,
+      "wins": 21
+    },
+    {
+      "n": 2,
+      "A": 1,
+      "B": 1,
+      "positions": 36,
+      "chunks": 1,
+      "dat_bytes": 7,
+      "wins": 21
+    },
+    {
+      "n": 2,
+      "A": 2,
+      "B": 0,
+      "positions": 21,
+      "chunks": 1,
+      "dat_bytes": 5,
+      "wins": 0
+    },
+    {
+      "n": 3,
+      "A": 0,
+      "B": 3,
+      "positions": 56,
+      "chunks": 1,
+      "dat_bytes": 5,
+      "wins": 56
+    },
+    {
+      "n": 3,
+      "A": 1,
+      "B": 2,
+      "positions": 126,
+      "chunks": 1,
+      "dat_bytes": 19,
+      "wins": 82
+    },
+    {
+      "n": 3,
+      "A": 2,
+      "B": 1,
+      "positions": 126,
+      "chunks": 1,
+      "dat_bytes": 18,
+      "wins": 65
+    },
+    {
+      "n": 3,
+      "A": 3,
+      "B": 0,
+      "positions": 56,
+      "chunks": 1,
+      "dat_bytes": 5,
+      "wins": 0
+    },
+    {
+      "n": 4,
+      "A": 0,
+      "B": 4,
+      "positions": 126,
+      "chunks": 1,
+      "dat_bytes": 7,
+      "wins": 126
+    },
+    {
+      "n": 4,
+      "A": 1,
+      "B": 3,
+      "positions": 336,
+      "chunks": 1,
+      "dat_bytes": 31,
+      "wins": 193
+    },
+    {
+      "n": 4,
+      "A": 2,
+      "B": 2,
+      "positions": 441,
+      "chunks": 1,
+      "dat_bytes": 59,
+      "wins": 263
+    },
+    {
+      "n": 4,
+      "A": 3,
+      "B": 1,
+      "positions": 336,
+      "chunks": 1,
+      "dat_bytes": 36,
+      "wins": 199
+    },
+    {
+      "n": 4,
+      "A": 4,
+      "B": 0,
+      "positions": 126,
+      "chunks": 1,
+      "dat_bytes": 5,
+      "wins": 0
+    },
+    {
+      "n": 5,
+      "A": 0,
+      "B": 5,
+      "positions": 252,
+      "chunks": 1,
+      "dat_bytes": 7,
+      "wins": 252
+    },
+    {
+      "n": 5,
+      "A": 1,
+      "B": 4,
+      "positions": 756,
+      "chunks": 1,
+      "dat_bytes": 62,
+      "wins": 342
+    },
+    {
+      "n": 5,
+      "A": 2,
+      "B": 3,
+      "positions": 1176,
+      "chunks": 1,
+      "dat_bytes": 43,
+      "wins": 689
+    },
+    {
+      "n": 5,
+      "A": 3,
+      "B": 2,
+      "positions": 1176,
+      "chunks": 1,
+      "dat_bytes": 110,
+      "wins": 737
+    },
+    {
+      "n": 5,
+      "A": 4,
+      "B": 1,
+      "positions": 756,
+      "chunks": 1,
+      "dat_bytes": 78,
+      "wins": 540
+    },
+    {
+      "n": 5,
+      "A": 5,
+      "B": 0,
+      "positions": 252,
+      "chunks": 1,
+      "dat_bytes": 5,
+      "wins": 0
+    },
+    {
+      "n": 6,
+      "A": 0,
+      "B": 6,
+      "positions": 462,
+      "chunks": 1,
+      "dat_bytes": 7,
+      "wins": 462
+    },
+    {
+      "n": 6,
+      "A": 1,
+      "B": 5,
+      "positions": 1512,
+      "chunks": 1,
+      "dat_bytes": 80,
+      "wins": 536
+    },
+    {
+      "n": 6,
+      "A": 2,
+      "B": 4,
+      "positions": 2646,
+      "chunks": 1,
+      "dat_bytes": 192,
+      "wins": 1140
+    },
+    {
+      "n": 6,
+      "A": 3,
+      "B": 3,
+      "positions": 3136,
+      "chunks": 1,
+      "dat_bytes": 91,
+      "wins": 1960
+    },
+    {
+      "n": 6,
+      "A": 4,
+      "B": 2,
+      "positions": 2646,
+      "chunks": 1,
+      "dat_bytes": 186,
+      "wins": 1967
+    },
+    {
+      "n": 6,
+      "A": 5,
+      "B": 1,
+      "positions": 1512,
+      "chunks": 1,
+      "dat_bytes": 104,
+      "wins": 1228
+    },
+    {
+      "n": 6,
+      "A": 6,
+      "B": 0,
+      "positions": 462,
+      "chunks": 1,
+      "dat_bytes": 6,
+      "wins": 0
+    },
+    {
+      "n": 7,
+      "A": 0,
+      "B": 7,
+      "positions": 792,
+      "chunks": 1,
+      "dat_bytes": 6,
+      "wins": 792
+    },
+    {
+      "n": 7,
+      "A": 1,
+      "B": 6,
+      "positions": 2772,
+      "chunks": 1,
+      "dat_bytes": 131,
+      "wins": 798
+    },
+    {
+      "n": 7,
+      "A": 2,
+      "B": 5,
+      "positions": 5292,
+      "chunks": 1,
+      "dat_bytes": 192,
+      "wins": 1646
+    },
+    {
+      "n": 7,
+      "A": 3,
+      "B": 4,
+      "positions": 7056,
+      "chunks": 1,
+      "dat_bytes": 496,
+      "wins": 3321
+    },
+    {
+      "n": 7,
+      "A": 4,
+      "B": 3,
+      "positions": 7056,
+      "chunks": 1,
+      "dat_bytes": 242,
+      "wins": 5269
+    },
+    {
+      "n": 7,
+      "A": 5,
+      "B": 2,
+      "positions": 5292,
+      "chunks": 1,
+      "dat_bytes": 307,
+      "wins": 4426
+    },
+    {
+      "n": 7,
+      "A": 6,
+      "B": 1,
+      "positions": 2772,
+      "chunks": 1,
+      "dat_bytes": 138,
+      "wins": 2436
+    },
+    {
+      "n": 7,
+      "A": 7,
+      "B": 0,
+      "positions": 792,
+      "chunks": 1,
+      "dat_bytes": 6,
+      "wins": 0
+    },
+    {
+      "n": 8,
+      "A": 0,
+      "B": 8,
+      "positions": 1287,
+      "chunks": 1,
+      "dat_bytes": 7,
+      "wins": 1287
+    },
+    {
+      "n": 8,
+      "A": 1,
+      "B": 7,
+      "positions": 4752,
+      "chunks": 1,
+      "dat_bytes": 183,
+      "wins": 1211
+    },
+    {
+      "n": 8,
+      "A": 2,
+      "B": 6,
+      "positions": 9702,
+      "chunks": 1,
+      "dat_bytes": 502,
+      "wins": 2338
+    },
+    {
+      "n": 8,
+      "A": 3,
+      "B": 5,
+      "positions": 14112,
+      "chunks": 1,
+      "dat_bytes": 691,
+      "wins": 4275
+    },
+    {
+      "n": 8,
+      "A": 4,
+      "B": 4,
+      "positions": 15876,
+      "chunks": 1,
+      "dat_bytes": 932,
+      "wins": 9968
+    },
+    {
+      "n": 8,
+      "A": 5,
+      "B": 3,
+      "positions": 14112,
+      "chunks": 1,
+      "dat_bytes": 395,
+      "wins": 12054
+    },
+    {
+      "n": 8,
+      "A": 6,
+      "B": 2,
+      "positions": 9702,
+      "chunks": 1,
+      "dat_bytes": 446,
+      "wins": 8609
+    },
+    {
+      "n": 8,
+      "A": 7,
+      "B": 1,
+      "positions": 4752,
+      "chunks": 1,
+      "dat_bytes": 182,
+      "wins": 4333
+    },
+    {
+      "n": 8,
+      "A": 8,
+      "B": 0,
+      "positions": 1287,
+      "chunks": 1,
+      "dat_bytes": 6,
+      "wins": 0
+    },
+    {
+      "n": 9,
+      "A": 0,
+      "B": 9,
+      "positions": 2002,
+      "chunks": 1,
+      "dat_bytes": 7,
+      "wins": 2002
+    },
+    {
+      "n": 9,
+      "A": 1,
+      "B": 8,
+      "positions": 7722,
+      "chunks": 1,
+      "dat_bytes": 282,
+      "wins": 1868
+    },
+    {
+      "n": 9,
+      "A": 2,
+      "B": 7,
+      "positions": 16632,
+      "chunks": 1,
+      "dat_bytes": 425,
+      "wins": 3323
+    },
+    {
+      "n": 9,
+      "A": 3,
+      "B": 6,
+      "positions": 25872,
+      "chunks": 1,
+      "dat_bytes": 1221,
+      "wins": 5856
+    },
+    {
+      "n": 9,
+      "A": 4,
+      "B": 5,
+      "positions": 31752,
+      "chunks": 1,
+      "dat_bytes": 1745,
+      "wins": 16848
+    },
+    {
+      "n": 9,
+      "A": 5,
+      "B": 4,
+      "positions": 31752,
+      "chunks": 1,
+      "dat_bytes": 1779,
+      "wins": 22346
+    },
+    {
+      "n": 9,
+      "A": 6,
+      "B": 3,
+      "positions": 25872,
+      "chunks": 1,
+      "dat_bytes": 539,
+      "wins": 22992
+    },
+    {
+      "n": 9,
+      "A": 7,
+      "B": 2,
+      "positions": 16632,
+      "chunks": 1,
+      "dat_bytes": 519,
+      "wins": 15243
+    },
+    {
+      "n": 9,
+      "A": 8,
+      "B": 1,
+      "positions": 7722,
+      "chunks": 1,
+      "dat_bytes": 255,
+      "wins": 7140
+    },
+    {
+      "n": 9,
+      "A": 9,
+      "B": 0,
+      "positions": 2002,
+      "chunks": 1,
+      "dat_bytes": 6,
+      "wins": 0
+    },
+    {
+      "n": 10,
+      "A": 0,
+      "B": 10,
+      "positions": 3003,
+      "chunks": 1,
+      "dat_bytes": 9,
+      "wins": 3003
+    },
+    {
+      "n": 10,
+      "A": 1,
+      "B": 9,
+      "positions": 12012,
+      "chunks": 1,
+      "dat_bytes": 421,
+      "wins": 2850
+    },
+    {
+      "n": 10,
+      "A": 2,
+      "B": 8,
+      "positions": 27027,
+      "chunks": 1,
+      "dat_bytes": 1068,
+      "wins": 5054
+    },
+    {
+      "n": 10,
+      "A": 3,
+      "B": 7,
+      "positions": 44352,
+      "chunks": 1,
+      "dat_bytes": 1277,
+      "wins": 8557
+    },
+    {
+      "n": 10,
+      "A": 4,
+      "B": 6,
+      "positions": 58212,
+      "chunks": 1,
+      "dat_bytes": 3137,
+      "wins": 19680
+    },
+    {
+      "n": 10,
+      "A": 5,
+      "B": 5,
+      "positions": 63504,
+      "chunks": 1,
+      "dat_bytes": 2989,
+      "wins": 38507
+    },
+    {
+      "n": 10,
+      "A": 6,
+      "B": 4,
+      "positions": 58212,
+      "chunks": 1,
+      "dat_bytes": 2361,
+      "wins": 46928
+    },
+    {
+      "n": 10,
+      "A": 7,
+      "B": 3,
+      "positions": 44352,
+      "chunks": 1,
+      "dat_bytes": 846,
+      "wins": 39892
+    },
+    {
+      "n": 10,
+      "A": 8,
+      "B": 2,
+      "positions": 27027,
+      "chunks": 1,
+      "dat_bytes": 715,
+      "wins": 24984
+    },
+    {
+      "n": 10,
+      "A": 9,
+      "B": 1,
+      "positions": 12012,
+      "chunks": 1,
+      "dat_bytes": 369,
+      "wins": 11159
+    },
+    {
+      "n": 10,
+      "A": 10,
+      "B": 0,
+      "positions": 3003,
+      "chunks": 1,
+      "dat_bytes": 7,
+      "wins": 0
+    }
+  ]
+}

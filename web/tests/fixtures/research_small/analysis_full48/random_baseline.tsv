@@ -1,0 +1,2 @@
+source	n	mode	winning_n	expected_accuracy_given_win	lo95	hi95
+endgame_all	6	census	6831	0.8509149466	0.8509149466	0.8509149466

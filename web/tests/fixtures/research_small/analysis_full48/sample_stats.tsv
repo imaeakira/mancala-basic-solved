@@ -1,0 +1,2 @@
+source	n	mode	population_nonterminal	sample_n	winning_n	win_rate	win_lo95	win_hi95	unique_winning_n	unique_given_win	unique_lo95	unique_hi95	finish_turn_n	legal_sum	w0	w1	w2	w3	w4	w5	w6
+endgame_all	6	census	11452	11452	6831	0.5964896961	0.5964896961	0.5964896961	2871	0.4202898551	0.4202898551	0.4202898551	697	24696	4621	2871	2318	1301	324	17	0

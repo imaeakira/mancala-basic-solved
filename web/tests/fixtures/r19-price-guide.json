@@ -1,0 +1,775 @@
+{
+  "source": "R15, 4800 policy games, pooled equally sized samples; model seconds, not observed child play",
+  "minutesPerDay": 10,
+  "profiles": [
+    {
+      "id": "short",
+      "n": 1,
+      "level": 0,
+      "challenge": false,
+      "games": 300,
+      "wins": 270,
+      "winRate": 0.9,
+      "meanSeconds": 30.04671666666664,
+      "reward": 1,
+      "starsPerMinute": 1.797201358107349
+    },
+    {
+      "id": "long",
+      "n": 4,
+      "level": 2,
+      "challenge": false,
+      "games": 300,
+      "wins": 160,
+      "winRate": 0.5333333333333333,
+      "meanSeconds": 119.36476666666574,
+      "reward": 15,
+      "starsPerMinute": 4.0212871302336035
+    },
+    {
+      "id": "expert",
+      "n": 4,
+      "level": 3,
+      "challenge": true,
+      "games": 300,
+      "wins": 54,
+      "winRate": 0.18,
+      "meanSeconds": 114.94818333333333,
+      "reward": 76,
+      "starsPerMinute": 7.140608717754129
+    }
+  ],
+  "items": [
+    {
+      "id": "ribbon",
+      "label": "むらさき リボン",
+      "kind": "accessory",
+      "price": 6,
+      "condition": "",
+      "days": {
+        "short": 0.33,
+        "long": 0.15,
+        "expert": 0.08
+      },
+      "wins": {
+        "short": 6,
+        "long": 1,
+        "expert": 1
+      }
+    },
+    {
+      "id": "glasses",
+      "label": "まるめがね",
+      "kind": "accessory",
+      "price": 10,
+      "condition": "",
+      "days": {
+        "short": 0.56,
+        "long": 0.25,
+        "expert": 0.14
+      },
+      "wins": {
+        "short": 10,
+        "long": 1,
+        "expert": 1
+      }
+    },
+    {
+      "id": "flower",
+      "label": "おはなの ピン",
+      "kind": "accessory",
+      "price": 12,
+      "condition": "",
+      "days": {
+        "short": 0.67,
+        "long": 0.3,
+        "expert": 0.17
+      },
+      "wins": {
+        "short": 12,
+        "long": 1,
+        "expert": 1
+      }
+    },
+    {
+      "id": "mintCandy",
+      "label": "メロン ソーダ",
+      "kind": "set",
+      "price": 9,
+      "condition": "",
+      "days": {
+        "short": 0.5,
+        "long": 0.22,
+        "expert": 0.13
+      },
+      "wins": {
+        "short": 9,
+        "long": 1,
+        "expert": 1
+      }
+    },
+    {
+      "id": "berryCandy",
+      "label": "ベリー グミ",
+      "kind": "set",
+      "price": 18,
+      "condition": "",
+      "days": {
+        "short": 1,
+        "long": 0.45,
+        "expert": 0.25
+      },
+      "wins": {
+        "short": 18,
+        "long": 2,
+        "expert": 1
+      }
+    },
+    {
+      "id": "sunCandy",
+      "label": "おひさま ドロップ",
+      "kind": "set",
+      "price": 30,
+      "condition": "",
+      "days": {
+        "short": 1.67,
+        "long": 0.75,
+        "expert": 0.42
+      },
+      "wins": {
+        "short": 30,
+        "long": 2,
+        "expert": 1
+      }
+    },
+    {
+      "id": "brooch",
+      "label": "つきの ブローチ",
+      "kind": "accessory",
+      "price": 22,
+      "condition": "",
+      "days": {
+        "short": 1.22,
+        "long": 0.55,
+        "expert": 0.31
+      },
+      "wins": {
+        "short": 22,
+        "long": 2,
+        "expert": 1
+      }
+    },
+    {
+      "id": "tiara",
+      "label": "ほしの かんむり",
+      "kind": "accessory",
+      "price": 45,
+      "condition": "",
+      "days": {
+        "short": 2.5,
+        "long": 1.12,
+        "expert": 0.63
+      },
+      "wins": {
+        "short": 45,
+        "long": 3,
+        "expert": 1
+      }
+    },
+    {
+      "id": "scarf",
+      "label": "しましま マフラー",
+      "kind": "clothes",
+      "price": 8,
+      "condition": "",
+      "days": {
+        "short": 0.45,
+        "long": 0.2,
+        "expert": 0.11
+      },
+      "wins": {
+        "short": 8,
+        "long": 1,
+        "expert": 1
+      }
+    },
+    {
+      "id": "apron",
+      "label": "おはな エプロン",
+      "kind": "clothes",
+      "price": 24,
+      "condition": "",
+      "days": {
+        "short": 1.34,
+        "long": 0.6,
+        "expert": 0.34
+      },
+      "wins": {
+        "short": 24,
+        "long": 2,
+        "expert": 1
+      }
+    },
+    {
+      "id": "cape",
+      "label": "ほしの マント",
+      "kind": "clothes",
+      "price": 55,
+      "condition": "",
+      "days": {
+        "short": 3.06,
+        "long": 1.37,
+        "expert": 0.77
+      },
+      "wins": {
+        "short": 55,
+        "long": 4,
+        "expert": 1
+      }
+    },
+    {
+      "id": "royal",
+      "label": "もりの たからもの",
+      "kind": "clothes",
+      "price": 160,
+      "condition": "せんせいに 4こずつで 1かい かつ",
+      "days": {
+        "short": 8.9,
+        "long": 3.98,
+        "expert": 2.24
+      },
+      "wins": {
+        "short": 160,
+        "long": 11,
+        "expert": 3
+      }
+    },
+    {
+      "id": "oceanCandy",
+      "label": "うみの ほうせき",
+      "kind": "set",
+      "price": 48,
+      "condition": "",
+      "days": {
+        "short": 2.67,
+        "long": 1.19,
+        "expert": 0.67
+      },
+      "wins": {
+        "short": 48,
+        "long": 4,
+        "expert": 1
+      }
+    },
+    {
+      "id": "moonCandy",
+      "label": "つきの しずく",
+      "kind": "set",
+      "price": 100,
+      "condition": "",
+      "days": {
+        "short": 5.56,
+        "long": 2.49,
+        "expert": 1.4
+      },
+      "wins": {
+        "short": 100,
+        "long": 7,
+        "expert": 2
+      }
+    },
+    {
+      "id": "auroraCandy",
+      "label": "オーロラの たから",
+      "kind": "set",
+      "price": 220,
+      "condition": "せんせいに 4こずつで 1かい かつ",
+      "days": {
+        "short": 12.24,
+        "long": 5.47,
+        "expert": 3.08
+      },
+      "wins": {
+        "short": 220,
+        "long": 15,
+        "expert": 3
+      }
+    },
+    {
+      "id": "berryFood",
+      "label": "もりの ベリー",
+      "kind": "food",
+      "price": 3,
+      "condition": "",
+      "days": {
+        "short": 0.17,
+        "long": 0.07,
+        "expert": 0.04
+      },
+      "wins": {
+        "short": 3,
+        "long": 1,
+        "expert": 1
+      }
+    },
+    {
+      "id": "cookieFood",
+      "label": "ほしの クッキー",
+      "kind": "food",
+      "price": 8,
+      "condition": "",
+      "days": {
+        "short": 0.45,
+        "long": 0.2,
+        "expert": 0.11
+      },
+      "wins": {
+        "short": 8,
+        "long": 1,
+        "expert": 1
+      }
+    },
+    {
+      "id": "cakeFood",
+      "label": "にじの ケーキ",
+      "kind": "food",
+      "price": 18,
+      "condition": "",
+      "days": {
+        "short": 1,
+        "long": 0.45,
+        "expert": 0.25
+      },
+      "wins": {
+        "short": 18,
+        "long": 2,
+        "expert": 1
+      }
+    },
+    {
+      "id": "jellyFood",
+      "label": "そらの ゼリー",
+      "kind": "food",
+      "price": 6,
+      "condition": "",
+      "days": {
+        "short": 0.33,
+        "long": 0.15,
+        "expert": 0.08
+      },
+      "wins": {
+        "short": 6,
+        "long": 1,
+        "expert": 1
+      }
+    },
+    {
+      "id": "appleFood",
+      "label": "りんご",
+      "kind": "food",
+      "price": 7,
+      "condition": "",
+      "days": {
+        "short": 0.39,
+        "long": 0.17,
+        "expert": 0.1
+      },
+      "wins": {
+        "short": 7,
+        "long": 1,
+        "expert": 1
+      }
+    },
+    {
+      "id": "melonFood",
+      "label": "メロン",
+      "kind": "food",
+      "price": 11,
+      "condition": "",
+      "days": {
+        "short": 0.61,
+        "long": 0.27,
+        "expert": 0.15
+      },
+      "wins": {
+        "short": 11,
+        "long": 1,
+        "expert": 1
+      }
+    },
+    {
+      "id": "peachFood",
+      "label": "もも",
+      "kind": "food",
+      "price": 12,
+      "condition": "",
+      "days": {
+        "short": 0.67,
+        "long": 0.3,
+        "expert": 0.17
+      },
+      "wins": {
+        "short": 12,
+        "long": 1,
+        "expert": 1
+      }
+    },
+    {
+      "id": "puddingFood",
+      "label": "プリン",
+      "kind": "food",
+      "price": 22,
+      "condition": "",
+      "days": {
+        "short": 1.22,
+        "long": 0.55,
+        "expert": 0.31
+      },
+      "wins": {
+        "short": 22,
+        "long": 2,
+        "expert": 1
+      }
+    },
+    {
+      "id": "starFood",
+      "label": "ほしの パフェ",
+      "kind": "food",
+      "price": 40,
+      "condition": "",
+      "days": {
+        "short": 2.23,
+        "long": 0.99,
+        "expert": 0.56
+      },
+      "wins": {
+        "short": 40,
+        "long": 3,
+        "expert": 1
+      }
+    },
+    {
+      "id": "crownFood",
+      "label": "たからの タルト",
+      "kind": "food",
+      "price": 70,
+      "condition": "こつ カードを 5まい あつめる",
+      "days": {
+        "short": 3.89,
+        "long": 1.74,
+        "expert": 0.98
+      },
+      "wins": {
+        "short": 70,
+        "long": 5,
+        "expert": 1
+      }
+    },
+    {
+      "id": "bowBlue",
+      "label": "そらの リボン",
+      "kind": "accessory",
+      "price": 18,
+      "condition": "",
+      "days": {
+        "short": 1,
+        "long": 0.45,
+        "expert": 0.25
+      },
+      "wins": {
+        "short": 18,
+        "long": 2,
+        "expert": 1
+      }
+    },
+    {
+      "id": "moonPin",
+      "label": "おつきさまの ピン",
+      "kind": "accessory",
+      "price": 65,
+      "condition": "",
+      "days": {
+        "short": 3.62,
+        "long": 1.62,
+        "expert": 0.91
+      },
+      "wins": {
+        "short": 65,
+        "long": 5,
+        "expert": 1
+      }
+    },
+    {
+      "id": "sunCrown",
+      "label": "たいようの かんむり",
+      "kind": "accessory",
+      "price": 180,
+      "condition": "",
+      "days": {
+        "short": 10.02,
+        "long": 4.48,
+        "expert": 2.52
+      },
+      "wins": {
+        "short": 180,
+        "long": 12,
+        "expert": 3
+      }
+    },
+    {
+      "id": "sailor",
+      "label": "そらいろ セーラー",
+      "kind": "clothes",
+      "price": 32,
+      "condition": "",
+      "days": {
+        "short": 1.78,
+        "long": 0.8,
+        "expert": 0.45
+      },
+      "wins": {
+        "short": 32,
+        "long": 3,
+        "expert": 1
+      }
+    },
+    {
+      "id": "blossom",
+      "label": "はなの ドレス",
+      "kind": "clothes",
+      "price": 90,
+      "condition": "",
+      "days": {
+        "short": 5.01,
+        "long": 2.24,
+        "expert": 1.26
+      },
+      "wins": {
+        "short": 90,
+        "long": 6,
+        "expert": 2
+      }
+    },
+    {
+      "id": "galaxy",
+      "label": "ほしぞらの ふく",
+      "kind": "clothes",
+      "price": 360,
+      "condition": "こつ カードを 5まい あつめる",
+      "days": {
+        "short": 20.03,
+        "long": 8.95,
+        "expert": 5.04
+      },
+      "wins": {
+        "short": 360,
+        "long": 24,
+        "expert": 5
+      }
+    },
+    {
+      "id": "roseCandy",
+      "label": "ばらの おかし",
+      "kind": "set",
+      "price": 65,
+      "condition": "",
+      "days": {
+        "short": 3.62,
+        "long": 1.62,
+        "expert": 0.91
+      },
+      "wins": {
+        "short": 65,
+        "long": 5,
+        "expert": 1
+      }
+    },
+    {
+      "id": "forestCandy",
+      "label": "もりの おくりもの",
+      "kind": "set",
+      "price": 135,
+      "condition": "",
+      "days": {
+        "short": 7.51,
+        "long": 3.36,
+        "expert": 1.89
+      },
+      "wins": {
+        "short": 135,
+        "long": 9,
+        "expert": 2
+      }
+    },
+    {
+      "id": "nightCandy",
+      "label": "ほしの たからばこ",
+      "kind": "set",
+      "price": 450,
+      "condition": "せんせいに 4こずつで 1かい かつ",
+      "days": {
+        "short": 25.04,
+        "long": 11.19,
+        "expert": 6.3
+      },
+      "wins": {
+        "short": 450,
+        "long": 30,
+        "expert": 6
+      }
+    },
+    {
+      "id": "lagoon",
+      "label": "みずの リボン",
+      "kind": "companion",
+      "price": 45,
+      "condition": "",
+      "days": {
+        "short": 2.5,
+        "long": 1.12,
+        "expert": 0.63
+      },
+      "wins": {
+        "short": 45,
+        "long": 3,
+        "expert": 1
+      }
+    },
+    {
+      "id": "coral",
+      "label": "あかい サンゴ",
+      "kind": "companion",
+      "price": 120,
+      "condition": "",
+      "days": {
+        "short": 6.68,
+        "long": 2.98,
+        "expert": 1.68
+      },
+      "wins": {
+        "short": 120,
+        "long": 8,
+        "expert": 2
+      }
+    },
+    {
+      "id": "fern",
+      "label": "もりの シダ",
+      "kind": "companion",
+      "price": 240,
+      "condition": "",
+      "days": {
+        "short": 13.35,
+        "long": 5.97,
+        "expert": 3.36
+      },
+      "wins": {
+        "short": 240,
+        "long": 16,
+        "expert": 4
+      }
+    },
+    {
+      "id": "acorn",
+      "label": "どんぐり",
+      "kind": "companion",
+      "price": 0,
+      "condition": "せんせいに 1かい かつ",
+      "days": {
+        "short": 0,
+        "long": 0,
+        "expert": 0
+      },
+      "wins": {
+        "short": 0,
+        "long": 0,
+        "expert": 0
+      }
+    },
+    {
+      "id": "dusk",
+      "label": "ゆうぐれ",
+      "kind": "companion",
+      "price": 0,
+      "condition": "こつ カードを 5まい あつめる",
+      "days": {
+        "short": 0,
+        "long": 0,
+        "expert": 0
+      },
+      "wins": {
+        "short": 0,
+        "long": 0,
+        "expert": 0
+      }
+    },
+    {
+      "id": "cocoa",
+      "label": "ココア",
+      "kind": "companion",
+      "price": 0,
+      "condition": "クイズを 10もん せいかい",
+      "days": {
+        "short": 0,
+        "long": 0,
+        "expert": 0
+      },
+      "wins": {
+        "short": 0,
+        "long": 0,
+        "expert": 0
+      }
+    },
+    {
+      "id": "meadow",
+      "label": "はるの のはら",
+      "kind": "background",
+      "price": 25,
+      "condition": "",
+      "days": {
+        "short": 1.39,
+        "long": 0.62,
+        "expert": 0.35
+      },
+      "wins": {
+        "short": 25,
+        "long": 2,
+        "expert": 1
+      }
+    },
+    {
+      "id": "sunset",
+      "label": "ゆうやけ",
+      "kind": "background",
+      "price": 80,
+      "condition": "",
+      "days": {
+        "short": 4.45,
+        "long": 1.99,
+        "expert": 1.12
+      },
+      "wins": {
+        "short": 80,
+        "long": 6,
+        "expert": 2
+      }
+    },
+    {
+      "id": "cosmos",
+      "label": "ほしの そら",
+      "kind": "background",
+      "price": 600,
+      "condition": "せんせいに 4こずつで 1かい かつ",
+      "days": {
+        "short": 33.39,
+        "long": 14.92,
+        "expert": 8.4
+      },
+      "wins": {
+        "short": 600,
+        "long": 40,
+        "expert": 8
+      }
+    }
+  ]
+}

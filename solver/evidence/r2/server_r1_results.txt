@@ -1,0 +1,84 @@
+[2026-12-08 22:00:21] BUILD
+[2026-12-08 22:00:24] build_rc=0
+[2026-12-08 22:00:24] TEST
+[2026-12-08 22:00:31] test_rc=0
+PASS corrupted block rejected, query succeeds, unavailable 48-stone root rejected
+PASS published manifest with missing journal record refuses resume without deleting published block
+PASS compressed streaming budget refusal without committing a block
+PASS raw disk budget refusal
+ALL TEST GROUPS PASS
+[2026-12-08 22:00:31] SOLVE27
+[2026-12-08 22:01:02] solve27_rc=0
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:31.38
+	Maximum resident set size (kbytes): 791132
+[2026-12-08 22:01:02] COMPARE_MANIFEST
+[2026-12-08 22:01:02] M20_SAME
+[2026-12-08 22:01:02] M27_SAME
+[2026-12-08 22:01:02] COMPARE_LEGACY
+[2026-12-08 22:01:20] legacy_rc=0
+checked_block=A23_B04 checked_total=3899933688 mismatches=0
+checked_block=A24_B03 checked_total=3906583968 mismatches=0
+checked_block=A25_B02 checked_total=3909576594 mismatches=0
+checked_block=A26_B01 checked_total=3910596060 mismatches=0
+checked_block=A27_B00 checked_total=3910797436 mismatches=0
+legacy_checked=3910797436 mismatches=0 invalid_codes=0
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:18.30
+	Maximum resident set size (kbytes): 972588
+[2026-12-08 22:01:20] VERIFY
+[2026-12-08 22:01:23] verify_rc=0
+verified_blocks=406 positions=3910797436 (committed blocks only)
+179M	table
+[2026-12-08 22:01:23] DONE
+===
+g++ -O3 -march=native -std=c++17 -Wall -Wextra -pthread -Wno-misleading-indentation tests/test_core.cpp -o tests/test_core -lz -pthread
+python3 tests/run_tests.py
+PASS rank/unrank exhaustive row compositions=25827165
+PASS format examples (root and 6 children)
+PASS matrix shapes=121
+PASS all 288 origin/count moves including wraps
+PASS SHA-256 3 known vectors
+PASS opening report root/prefix/10 paths and perspective (mock values, independently generated boards)
+PASS 1-thread raw/no-cache vs 16-thread zlib/cache: identical 120-row manifest
+PASS independent Python format/SHA/wins/padding/cat blocks=120 positions=9657700
+PASS exhaustive independent memo N=14 positions=9657700 wins=5203250 oracle_moves=19079768 compared_sow=31201800
+PASS stop-after=9 (half pair), orphan/partial record/stale manifest recovery; completed block bytes/inode/mtime unchanged
+PASS real SIGKILL after >=15 commits; resumed manifest identical (observed 17 records)
+PASS real SIGTERM (rc=75) and resume
+PASS legacy fixture positions=9657700 bytes=2414425
+PASS legacy_checked=9657700 mismatches=0 invalid_codes=0
+PASS legacy comparator detects injected mismatch
+position=(0,0,0,0,0,1) (1,0,0,0,0,0) value=WIN
+move=6 same=1 child=(0,0,0,0,0,0) (1,0,0,0,0,0) child_value=WIN mover_value=WIN
+PASS corrupted block rejected, query succeeds, unavailable 48-stone root rejected
+PASS published manifest with missing journal record refuses resume without deleting published block
+PASS compressed streaming budget refusal without committing a block
+PASS raw disk budget refusal
+ALL TEST GROUPS PASS
+===
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:31.38
+	Maximum resident set size (kbytes): 791132
+===
+{
+  "stage": "A26_B10 write",
+  "positions_done": 55309217626,
+  "positions_total": 1399358844975,
+  "wins_done": 33792847698,
+  "blocks_done": 687,
+  "stored_block_bytes": 2839230006,
+  "raw_bytes_done": 6913652335,
+  "raw_bytes_total": 174919855854,
+  "disk_limit_bytes": 105000000000,
+  "projected_stored_bytes": 71834347363,
+  "session_seconds": 316.774,
+  "session_positions_per_second": 1.62256e+08,
+  "eta_seconds": 8283.52
+}
+
+36	9	27	403154752	305958151	50394344	8d44d1f1928b289dad907462e8d102a5c60ae281ba268935159018a1748c835a	seconds=2.50229	stored=20232410
+36	27	9	403154752	196325969	50394344	c862f80359115e224f49026119c9454670f0bee213d95eae6d7fc028d164b0cf	seconds=2.58456	stored=24096118
+36	10	26	510242733	388471713	63780342	bab86e16e366c9088748b3010f7287e580e2dc498ddaf939cbd336e95c22422b	seconds=3.07005	stored=25873771
+===
+16
+               total        used        free      shared  buff/cache   available
+Mem:              27          10           9           0           7          16
+g++ (Ubuntu 15.2.0-16ubuntu1) 15.2.0

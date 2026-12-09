@@ -1,0 +1,5720 @@
+{
+  "version": 1,
+  "rules": "mancala-basic-48",
+  "depth": 3,
+  "budget": 5000,
+  "root": "0",
+  "nodes": {
+    "0": {
+      "board": [
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "value": null,
+      "moves": [
+        {
+          "hole": 1,
+          "same": false,
+          "value": null,
+          "child": "1"
+        },
+        {
+          "hole": 2,
+          "same": false,
+          "value": null,
+          "child": "41"
+        },
+        {
+          "hole": 3,
+          "same": true,
+          "value": null,
+          "child": "80"
+        },
+        {
+          "hole": 4,
+          "same": false,
+          "value": null,
+          "child": "116"
+        },
+        {
+          "hole": 5,
+          "same": false,
+          "value": null,
+          "child": "153"
+        },
+        {
+          "hole": 6,
+          "same": false,
+          "value": null,
+          "child": "190"
+        }
+      ],
+      "expanded": true
+    },
+    "1": {
+      "board": [
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        0,
+        5,
+        5,
+        5,
+        5,
+        4
+      ],
+      "value": null,
+      "moves": [
+        {
+          "hole": 1,
+          "same": false,
+          "value": null,
+          "child": "2"
+        },
+        {
+          "hole": 2,
+          "same": false,
+          "value": null,
+          "child": "8"
+        },
+        {
+          "hole": 3,
+          "same": true,
+          "value": null,
+          "child": "14"
+        },
+        {
+          "hole": 4,
+          "same": false,
+          "value": null,
+          "child": "20"
+        },
+        {
+          "hole": 5,
+          "same": false,
+          "value": null,
+          "child": "27"
+        },
+        {
+          "hole": 6,
+          "same": false,
+          "value": null,
+          "child": "34"
+        }
+      ],
+      "expanded": true
+    },
+    "2": {
+      "board": [
+        0,
+        5,
+        5,
+        5,
+        5,
+        4,
+        0,
+        5,
+        5,
+        5,
+        5,
+        4
+      ],
+      "value": null,
+      "moves": [
+        {
+          "hole": 2,
+          "same": true,
+          "value": null,
+          "child": "3"
+        },
+        {
+          "hole": 3,
+          "same": false,
+          "value": null,
+          "child": "4"
+        },
+        {
+          "hole": 4,
+          "same": false,
+          "value": null,
+          "child": "5"
+        },
+        {
+          "hole": 5,
+          "same": false,
+          "value": null,
+          "child": "6"
+        },
+        {
+          "hole": 6,
+          "same": false,
+          "value": null,
+          "child": "7"
+        }
+      ],
+      "expanded": true
+    },
+    "3": {
+      "board": [
+        0,
+        0,
+        6,
+        6,
+        6,
+        5,
+        0,
+        5,
+        5,
+        5,
+        5,
+        4
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "4": {
+      "board": [
+        1,
+        5,
+        5,
+        5,
+        5,
+        4,
+        0,
+        5,
+        0,
+        6,
+        6,
+        5
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "5": {
+      "board": [
+        1,
+        6,
+        5,
+        5,
+        5,
+        4,
+        0,
+        5,
+        5,
+        0,
+        6,
+        5
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "6": {
+      "board": [
+        1,
+        6,
+        6,
+        5,
+        5,
+        4,
+        0,
+        5,
+        5,
+        5,
+        0,
+        5
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "7": {
+      "board": [
+        1,
+        6,
+        6,
+        5,
+        5,
+        4,
+        0,
+        5,
+        5,
+        5,
+        5,
+        0
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "8": {
+      "board": [
+        0,
+        5,
+        5,
+        5,
+        5,
+        4,
+        4,
+        0,
+        5,
+        5,
+        5,
+        5
+      ],
+      "value": null,
+      "moves": [
+        {
+          "hole": 2,
+          "same": true,
+          "value": null,
+          "child": "9"
+        },
+        {
+          "hole": 3,
+          "same": false,
+          "value": null,
+          "child": "10"
+        },
+        {
+          "hole": 4,
+          "same": false,
+          "value": null,
+          "child": "11"
+        },
+        {
+          "hole": 5,
+          "same": false,
+          "value": null,
+          "child": "12"
+        },
+        {
+          "hole": 6,
+          "same": false,
+          "value": null,
+          "child": "13"
+        }
+      ],
+      "expanded": true
+    },
+    "9": {
+      "board": [
+        0,
+        0,
+        6,
+        6,
+        6,
+        5,
+        4,
+        0,
+        5,
+        5,
+        5,
+        5
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "10": {
+      "board": [
+        5,
+        0,
+        5,
+        5,
+        5,
+        5,
+        0,
+        5,
+        0,
+        6,
+        6,
+        5
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "11": {
+      "board": [
+        5,
+        1,
+        5,
+        5,
+        5,
+        5,
+        0,
+        5,
+        5,
+        0,
+        6,
+        5
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "12": {
+      "board": [
+        5,
+        1,
+        6,
+        5,
+        5,
+        5,
+        0,
+        5,
+        5,
+        5,
+        0,
+        5
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "13": {
+      "board": [
+        5,
+        1,
+        6,
+        5,
+        5,
+        5,
+        0,
+        5,
+        5,
+        5,
+        5,
+        0
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "14": {
+      "board": [
+        4,
+        4,
+        0,
+        5,
+        5,
+        5,
+        0,
+        5,
+        5,
+        5,
+        5,
+        4
+      ],
+      "value": null,
+      "moves": [
+        {
+          "hole": 1,
+          "same": false,
+          "value": null,
+          "child": "15"
+        },
+        {
+          "hole": 2,
+          "same": false,
+          "value": null,
+          "child": "16"
+        },
+        {
+          "hole": 4,
+          "same": false,
+          "value": null,
+          "child": "17"
+        },
+        {
+          "hole": 5,
+          "same": false,
+          "value": null,
+          "child": "18"
+        },
+        {
+          "hole": 6,
+          "same": false,
+          "value": null,
+          "child": "19"
+        }
+      ],
+      "expanded": true
+    },
+    "15": {
+      "board": [
+        0,
+        5,
+        5,
+        5,
+        5,
+        4,
+        0,
+        5,
+        1,
+        6,
+        6,
+        5
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "16": {
+      "board": [
+        0,
+        5,
+        5,
+        5,
+        5,
+        4,
+        4,
+        0,
+        1,
+        6,
+        6,
+        6
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "17": {
+      "board": [
+        1,
+        6,
+        5,
+        5,
+        5,
+        4,
+        4,
+        4,
+        0,
+        0,
+        6,
+        6
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "18": {
+      "board": [
+        1,
+        6,
+        6,
+        5,
+        5,
+        4,
+        4,
+        4,
+        0,
+        5,
+        0,
+        6
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "19": {
+      "board": [
+        1,
+        6,
+        6,
+        6,
+        5,
+        4,
+        4,
+        4,
+        0,
+        5,
+        5,
+        0
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "20": {
+      "board": [
+        1,
+        5,
+        5,
+        5,
+        5,
+        4,
+        4,
+        4,
+        4,
+        0,
+        5,
+        5
+      ],
+      "value": null,
+      "moves": [
+        {
+          "hole": 1,
+          "same": false,
+          "value": null,
+          "child": "21"
+        },
+        {
+          "hole": 2,
+          "same": true,
+          "value": null,
+          "child": "22"
+        },
+        {
+          "hole": 3,
+          "same": false,
+          "value": null,
+          "child": "23"
+        },
+        {
+          "hole": 4,
+          "same": false,
+          "value": null,
+          "child": "24"
+        },
+        {
+          "hole": 5,
+          "same": false,
+          "value": null,
+          "child": "25"
+        },
+        {
+          "hole": 6,
+          "same": false,
+          "value": null,
+          "child": "26"
+        }
+      ],
+      "expanded": true
+    },
+    "21": {
+      "board": [
+        4,
+        4,
+        4,
+        0,
+        5,
+        5,
+        0,
+        6,
+        5,
+        5,
+        5,
+        4
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "22": {
+      "board": [
+        1,
+        0,
+        6,
+        6,
+        6,
+        5,
+        4,
+        4,
+        4,
+        0,
+        5,
+        5
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "23": {
+      "board": [
+        5,
+        4,
+        4,
+        0,
+        5,
+        5,
+        1,
+        5,
+        0,
+        6,
+        6,
+        5
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "24": {
+      "board": [
+        5,
+        5,
+        4,
+        0,
+        5,
+        5,
+        1,
+        5,
+        5,
+        0,
+        6,
+        5
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "25": {
+      "board": [
+        5,
+        5,
+        5,
+        0,
+        5,
+        5,
+        1,
+        5,
+        5,
+        5,
+        0,
+        5
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "26": {
+      "board": [
+        5,
+        5,
+        5,
+        0,
+        5,
+        5,
+        1,
+        5,
+        5,
+        5,
+        5,
+        0
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "27": {
+      "board": [
+        1,
+        6,
+        5,
+        5,
+        5,
+        4,
+        4,
+        4,
+        4,
+        4,
+        0,
+        5
+      ],
+      "value": null,
+      "moves": [
+        {
+          "hole": 1,
+          "same": false,
+          "value": null,
+          "child": "28"
+        },
+        {
+          "hole": 2,
+          "same": false,
+          "value": null,
+          "child": "29"
+        },
+        {
+          "hole": 3,
+          "same": false,
+          "value": null,
+          "child": "30"
+        },
+        {
+          "hole": 4,
+          "same": false,
+          "value": null,
+          "child": "31"
+        },
+        {
+          "hole": 5,
+          "same": false,
+          "value": null,
+          "child": "32"
+        },
+        {
+          "hole": 6,
+          "same": false,
+          "value": null,
+          "child": "33"
+        }
+      ],
+      "expanded": true
+    },
+    "28": {
+      "board": [
+        4,
+        4,
+        4,
+        4,
+        0,
+        5,
+        0,
+        7,
+        5,
+        5,
+        5,
+        4
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "29": {
+      "board": [
+        5,
+        4,
+        4,
+        4,
+        0,
+        5,
+        1,
+        0,
+        6,
+        6,
+        6,
+        5
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "30": {
+      "board": [
+        5,
+        4,
+        4,
+        4,
+        0,
+        5,
+        1,
+        6,
+        0,
+        6,
+        6,
+        5
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "31": {
+      "board": [
+        5,
+        5,
+        4,
+        4,
+        0,
+        5,
+        1,
+        6,
+        5,
+        0,
+        6,
+        5
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "32": {
+      "board": [
+        5,
+        5,
+        5,
+        4,
+        0,
+        5,
+        1,
+        6,
+        5,
+        5,
+        0,
+        5
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "33": {
+      "board": [
+        5,
+        5,
+        5,
+        4,
+        0,
+        5,
+        1,
+        6,
+        5,
+        5,
+        5,
+        0
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "34": {
+      "board": [
+        1,
+        6,
+        6,
+        5,
+        5,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        0
+      ],
+      "value": null,
+      "moves": [
+        {
+          "hole": 1,
+          "same": false,
+          "value": null,
+          "child": "35"
+        },
+        {
+          "hole": 2,
+          "same": false,
+          "value": null,
+          "child": "36"
+        },
+        {
+          "hole": 3,
+          "same": false,
+          "value": null,
+          "child": "37"
+        },
+        {
+          "hole": 4,
+          "same": false,
+          "value": null,
+          "child": "38"
+        },
+        {
+          "hole": 5,
+          "same": false,
+          "value": null,
+          "child": "39"
+        },
+        {
+          "hole": 6,
+          "same": false,
+          "value": null,
+          "child": "40"
+        }
+      ],
+      "expanded": true
+    },
+    "35": {
+      "board": [
+        4,
+        4,
+        4,
+        4,
+        4,
+        0,
+        0,
+        7,
+        6,
+        5,
+        5,
+        4
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "36": {
+      "board": [
+        5,
+        4,
+        4,
+        4,
+        4,
+        0,
+        1,
+        0,
+        7,
+        6,
+        6,
+        5
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "37": {
+      "board": [
+        5,
+        5,
+        4,
+        4,
+        4,
+        0,
+        1,
+        6,
+        0,
+        6,
+        6,
+        5
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "38": {
+      "board": [
+        5,
+        5,
+        4,
+        4,
+        4,
+        0,
+        1,
+        6,
+        6,
+        0,
+        6,
+        5
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "39": {
+      "board": [
+        5,
+        5,
+        5,
+        4,
+        4,
+        0,
+        1,
+        6,
+        6,
+        5,
+        0,
+        5
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "40": {
+      "board": [
+        5,
+        5,
+        5,
+        4,
+        4,
+        0,
+        1,
+        6,
+        6,
+        5,
+        5,
+        0
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "41": {
+      "board": [
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        0,
+        5,
+        5,
+        5,
+        5
+      ],
+      "value": null,
+      "moves": [
+        {
+          "hole": 1,
+          "same": false,
+          "value": null,
+          "child": "42"
+        },
+        {
+          "hole": 2,
+          "same": false,
+          "value": null,
+          "child": "48"
+        },
+        {
+          "hole": 3,
+          "same": true,
+          "value": null,
+          "child": "54"
+        },
+        {
+          "hole": 4,
+          "same": false,
+          "value": null,
+          "child": "60"
+        },
+        {
+          "hole": 5,
+          "same": false,
+          "value": null,
+          "child": "66"
+        },
+        {
+          "hole": 6,
+          "same": false,
+          "value": null,
+          "child": "73"
+        }
+      ],
+      "expanded": true
+    },
+    "42": {
+      "board": [
+        4,
+        0,
+        5,
+        5,
+        5,
+        5,
+        0,
+        5,
+        5,
+        5,
+        5,
+        4
+      ],
+      "value": null,
+      "moves": [
+        {
+          "hole": 1,
+          "same": false,
+          "value": null,
+          "child": "43"
+        },
+        {
+          "hole": 3,
+          "same": false,
+          "value": null,
+          "child": "44"
+        },
+        {
+          "hole": 4,
+          "same": false,
+          "value": null,
+          "child": "45"
+        },
+        {
+          "hole": 5,
+          "same": false,
+          "value": null,
+          "child": "46"
+        },
+        {
+          "hole": 6,
+          "same": false,
+          "value": null,
+          "child": "47"
+        }
+      ],
+      "expanded": true
+    },
+    "43": {
+      "board": [
+        0,
+        5,
+        5,
+        5,
+        5,
+        4,
+        0,
+        1,
+        6,
+        6,
+        6,
+        5
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "44": {
+      "board": [
+        1,
+        5,
+        5,
+        5,
+        5,
+        4,
+        4,
+        0,
+        0,
+        6,
+        6,
+        6
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "45": {
+      "board": [
+        1,
+        6,
+        5,
+        5,
+        5,
+        4,
+        4,
+        0,
+        5,
+        0,
+        6,
+        6
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "46": {
+      "board": [
+        1,
+        6,
+        6,
+        5,
+        5,
+        4,
+        4,
+        0,
+        5,
+        5,
+        0,
+        6
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "47": {
+      "board": [
+        1,
+        6,
+        6,
+        6,
+        5,
+        4,
+        4,
+        0,
+        5,
+        5,
+        5,
+        0
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "48": {
+      "board": [
+        4,
+        0,
+        5,
+        5,
+        5,
+        5,
+        4,
+        0,
+        5,
+        5,
+        5,
+        5
+      ],
+      "value": null,
+      "moves": [
+        {
+          "hole": 1,
+          "same": false,
+          "value": null,
+          "child": "49"
+        },
+        {
+          "hole": 3,
+          "same": false,
+          "value": null,
+          "child": "50"
+        },
+        {
+          "hole": 4,
+          "same": false,
+          "value": null,
+          "child": "51"
+        },
+        {
+          "hole": 5,
+          "same": false,
+          "value": null,
+          "child": "52"
+        },
+        {
+          "hole": 6,
+          "same": false,
+          "value": null,
+          "child": "53"
+        }
+      ],
+      "expanded": true
+    },
+    "49": {
+      "board": [
+        4,
+        0,
+        5,
+        5,
+        5,
+        5,
+        0,
+        1,
+        6,
+        6,
+        6,
+        5
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "50": {
+      "board": [
+        5,
+        0,
+        5,
+        5,
+        5,
+        5,
+        4,
+        0,
+        0,
+        6,
+        6,
+        6
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "51": {
+      "board": [
+        5,
+        1,
+        5,
+        5,
+        5,
+        5,
+        4,
+        0,
+        5,
+        0,
+        6,
+        6
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "52": {
+      "board": [
+        5,
+        1,
+        6,
+        5,
+        5,
+        5,
+        4,
+        0,
+        5,
+        5,
+        0,
+        6
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "53": {
+      "board": [
+        5,
+        1,
+        6,
+        6,
+        5,
+        5,
+        4,
+        0,
+        5,
+        5,
+        5,
+        0
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "54": {
+      "board": [
+        4,
+        4,
+        0,
+        5,
+        5,
+        5,
+        4,
+        0,
+        5,
+        5,
+        5,
+        5
+      ],
+      "value": null,
+      "moves": [
+        {
+          "hole": 1,
+          "same": false,
+          "value": null,
+          "child": "55"
+        },
+        {
+          "hole": 2,
+          "same": false,
+          "value": null,
+          "child": "56"
+        },
+        {
+          "hole": 4,
+          "same": false,
+          "value": null,
+          "child": "57"
+        },
+        {
+          "hole": 5,
+          "same": false,
+          "value": null,
+          "child": "58"
+        },
+        {
+          "hole": 6,
+          "same": false,
+          "value": null,
+          "child": "59"
+        }
+      ],
+      "expanded": true
+    },
+    "55": {
+      "board": [
+        4,
+        0,
+        5,
+        5,
+        5,
+        5,
+        0,
+        5,
+        1,
+        6,
+        6,
+        5
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "56": {
+      "board": [
+        4,
+        0,
+        5,
+        5,
+        5,
+        5,
+        4,
+        0,
+        1,
+        6,
+        6,
+        6
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "57": {
+      "board": [
+        5,
+        1,
+        5,
+        5,
+        5,
+        5,
+        4,
+        4,
+        0,
+        0,
+        6,
+        6
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "58": {
+      "board": [
+        5,
+        1,
+        6,
+        5,
+        5,
+        5,
+        4,
+        4,
+        0,
+        5,
+        0,
+        6
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "59": {
+      "board": [
+        5,
+        1,
+        6,
+        6,
+        5,
+        5,
+        4,
+        4,
+        0,
+        5,
+        5,
+        0
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "60": {
+      "board": [
+        5,
+        0,
+        5,
+        5,
+        5,
+        5,
+        4,
+        4,
+        4,
+        0,
+        5,
+        5
+      ],
+      "value": null,
+      "moves": [
+        {
+          "hole": 1,
+          "same": false,
+          "value": null,
+          "child": "61"
+        },
+        {
+          "hole": 3,
+          "same": false,
+          "value": null,
+          "child": "62"
+        },
+        {
+          "hole": 4,
+          "same": false,
+          "value": null,
+          "child": "63"
+        },
+        {
+          "hole": 5,
+          "same": false,
+          "value": null,
+          "child": "64"
+        },
+        {
+          "hole": 6,
+          "same": false,
+          "value": null,
+          "child": "65"
+        }
+      ],
+      "expanded": true
+    },
+    "61": {
+      "board": [
+        4,
+        4,
+        4,
+        0,
+        5,
+        5,
+        0,
+        1,
+        6,
+        6,
+        6,
+        6
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "62": {
+      "board": [
+        5,
+        4,
+        4,
+        0,
+        5,
+        5,
+        5,
+        0,
+        0,
+        6,
+        6,
+        6
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "63": {
+      "board": [
+        5,
+        5,
+        4,
+        0,
+        5,
+        5,
+        5,
+        0,
+        5,
+        0,
+        6,
+        6
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "64": {
+      "board": [
+        5,
+        5,
+        5,
+        0,
+        5,
+        5,
+        5,
+        0,
+        5,
+        5,
+        0,
+        6
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "65": {
+      "board": [
+        5,
+        5,
+        5,
+        1,
+        5,
+        5,
+        5,
+        0,
+        5,
+        5,
+        5,
+        0
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "66": {
+      "board": [
+        5,
+        1,
+        5,
+        5,
+        5,
+        5,
+        4,
+        4,
+        4,
+        4,
+        0,
+        5
+      ],
+      "value": null,
+      "moves": [
+        {
+          "hole": 1,
+          "same": false,
+          "value": null,
+          "child": "67"
+        },
+        {
+          "hole": 2,
+          "same": false,
+          "value": null,
+          "child": "68"
+        },
+        {
+          "hole": 3,
+          "same": false,
+          "value": null,
+          "child": "69"
+        },
+        {
+          "hole": 4,
+          "same": false,
+          "value": null,
+          "child": "70"
+        },
+        {
+          "hole": 5,
+          "same": false,
+          "value": null,
+          "child": "71"
+        },
+        {
+          "hole": 6,
+          "same": false,
+          "value": null,
+          "child": "72"
+        }
+      ],
+      "expanded": true
+    },
+    "67": {
+      "board": [
+        4,
+        4,
+        4,
+        4,
+        0,
+        5,
+        0,
+        2,
+        6,
+        6,
+        6,
+        6
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "68": {
+      "board": [
+        4,
+        4,
+        4,
+        4,
+        0,
+        5,
+        5,
+        0,
+        6,
+        5,
+        5,
+        5
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "69": {
+      "board": [
+        5,
+        4,
+        4,
+        4,
+        0,
+        5,
+        5,
+        1,
+        0,
+        6,
+        6,
+        6
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "70": {
+      "board": [
+        5,
+        5,
+        4,
+        4,
+        0,
+        5,
+        5,
+        1,
+        5,
+        0,
+        6,
+        6
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "71": {
+      "board": [
+        5,
+        5,
+        5,
+        4,
+        0,
+        5,
+        5,
+        1,
+        5,
+        5,
+        0,
+        6
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "72": {
+      "board": [
+        5,
+        5,
+        5,
+        5,
+        0,
+        5,
+        5,
+        1,
+        5,
+        5,
+        5,
+        0
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "73": {
+      "board": [
+        5,
+        1,
+        6,
+        5,
+        5,
+        5,
+        4,
+        4,
+        4,
+        4,
+        4,
+        0
+      ],
+      "value": null,
+      "moves": [
+        {
+          "hole": 1,
+          "same": false,
+          "value": null,
+          "child": "74"
+        },
+        {
+          "hole": 2,
+          "same": false,
+          "value": null,
+          "child": "75"
+        },
+        {
+          "hole": 3,
+          "same": false,
+          "value": null,
+          "child": "76"
+        },
+        {
+          "hole": 4,
+          "same": false,
+          "value": null,
+          "child": "77"
+        },
+        {
+          "hole": 5,
+          "same": false,
+          "value": null,
+          "child": "78"
+        },
+        {
+          "hole": 6,
+          "same": false,
+          "value": null,
+          "child": "79"
+        }
+      ],
+      "expanded": true
+    },
+    "74": {
+      "board": [
+        4,
+        4,
+        4,
+        4,
+        4,
+        0,
+        0,
+        2,
+        7,
+        6,
+        6,
+        6
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "75": {
+      "board": [
+        4,
+        4,
+        4,
+        4,
+        4,
+        0,
+        5,
+        0,
+        7,
+        5,
+        5,
+        5
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "76": {
+      "board": [
+        5,
+        5,
+        4,
+        4,
+        4,
+        0,
+        5,
+        1,
+        0,
+        6,
+        6,
+        6
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "77": {
+      "board": [
+        5,
+        5,
+        4,
+        4,
+        4,
+        0,
+        5,
+        1,
+        6,
+        0,
+        6,
+        6
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "78": {
+      "board": [
+        5,
+        5,
+        5,
+        4,
+        4,
+        0,
+        5,
+        1,
+        6,
+        5,
+        0,
+        6
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "79": {
+      "board": [
+        5,
+        5,
+        5,
+        5,
+        4,
+        0,
+        5,
+        1,
+        6,
+        5,
+        5,
+        0
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "80": {
+      "board": [
+        4,
+        4,
+        0,
+        5,
+        5,
+        5,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "value": null,
+      "moves": [
+        {
+          "hole": 1,
+          "same": false,
+          "value": null,
+          "child": "81"
+        },
+        {
+          "hole": 2,
+          "same": false,
+          "value": null,
+          "child": "88"
+        },
+        {
+          "hole": 4,
+          "same": false,
+          "value": null,
+          "child": "95"
+        },
+        {
+          "hole": 5,
+          "same": false,
+          "value": null,
+          "child": "102"
+        },
+        {
+          "hole": 6,
+          "same": false,
+          "value": null,
+          "child": "109"
+        }
+      ],
+      "expanded": true
+    },
+    "81": {
+      "board": [
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        0,
+        5,
+        1,
+        6,
+        6,
+        5
+      ],
+      "value": null,
+      "moves": [
+        {
+          "hole": 1,
+          "same": false,
+          "value": null,
+          "child": "82"
+        },
+        {
+          "hole": 2,
+          "same": false,
+          "value": null,
+          "child": "83"
+        },
+        {
+          "hole": 3,
+          "same": true,
+          "value": null,
+          "child": "84"
+        },
+        {
+          "hole": 4,
+          "same": false,
+          "value": null,
+          "child": "85"
+        },
+        {
+          "hole": 5,
+          "same": false,
+          "value": null,
+          "child": "86"
+        },
+        {
+          "hole": 6,
+          "same": false,
+          "value": null,
+          "child": "87"
+        }
+      ],
+      "expanded": true
+    },
+    "82": {
+      "board": [
+        0,
+        5,
+        1,
+        6,
+        6,
+        5,
+        0,
+        5,
+        5,
+        5,
+        5,
+        4
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "83": {
+      "board": [
+        0,
+        5,
+        1,
+        6,
+        6,
+        5,
+        4,
+        0,
+        5,
+        5,
+        5,
+        5
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "84": {
+      "board": [
+        4,
+        4,
+        0,
+        5,
+        5,
+        5,
+        0,
+        5,
+        1,
+        6,
+        6,
+        5
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "85": {
+      "board": [
+        1,
+        5,
+        1,
+        6,
+        6,
+        5,
+        4,
+        4,
+        4,
+        0,
+        5,
+        5
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "86": {
+      "board": [
+        1,
+        6,
+        1,
+        6,
+        6,
+        5,
+        4,
+        4,
+        4,
+        4,
+        0,
+        5
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "87": {
+      "board": [
+        1,
+        6,
+        2,
+        6,
+        6,
+        5,
+        4,
+        4,
+        4,
+        4,
+        4,
+        0
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "88": {
+      "board": [
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        0,
+        1,
+        6,
+        6,
+        6
+      ],
+      "value": null,
+      "moves": [
+        {
+          "hole": 1,
+          "same": false,
+          "value": null,
+          "child": "89"
+        },
+        {
+          "hole": 2,
+          "same": false,
+          "value": null,
+          "child": "90"
+        },
+        {
+          "hole": 3,
+          "same": true,
+          "value": null,
+          "child": "91"
+        },
+        {
+          "hole": 4,
+          "same": false,
+          "value": null,
+          "child": "92"
+        },
+        {
+          "hole": 5,
+          "same": false,
+          "value": null,
+          "child": "93"
+        },
+        {
+          "hole": 6,
+          "same": false,
+          "value": null,
+          "child": "94"
+        }
+      ],
+      "expanded": true
+    },
+    "89": {
+      "board": [
+        4,
+        0,
+        1,
+        6,
+        6,
+        6,
+        0,
+        5,
+        5,
+        5,
+        5,
+        4
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "90": {
+      "board": [
+        4,
+        0,
+        1,
+        6,
+        6,
+        6,
+        4,
+        0,
+        5,
+        5,
+        5,
+        5
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "91": {
+      "board": [
+        4,
+        4,
+        0,
+        5,
+        5,
+        5,
+        4,
+        0,
+        1,
+        6,
+        6,
+        6
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "92": {
+      "board": [
+        5,
+        0,
+        1,
+        6,
+        6,
+        6,
+        4,
+        4,
+        4,
+        0,
+        5,
+        5
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "93": {
+      "board": [
+        5,
+        1,
+        1,
+        6,
+        6,
+        6,
+        4,
+        4,
+        4,
+        4,
+        0,
+        5
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "94": {
+      "board": [
+        5,
+        1,
+        2,
+        6,
+        6,
+        6,
+        4,
+        4,
+        4,
+        4,
+        4,
+        0
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "95": {
+      "board": [
+        5,
+        5,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        0,
+        0,
+        6,
+        6
+      ],
+      "value": null,
+      "moves": [
+        {
+          "hole": 1,
+          "same": false,
+          "value": null,
+          "child": "96"
+        },
+        {
+          "hole": 2,
+          "same": true,
+          "value": null,
+          "child": "97"
+        },
+        {
+          "hole": 3,
+          "same": true,
+          "value": null,
+          "child": "98"
+        },
+        {
+          "hole": 4,
+          "same": false,
+          "value": null,
+          "child": "99"
+        },
+        {
+          "hole": 5,
+          "same": false,
+          "value": null,
+          "child": "100"
+        },
+        {
+          "hole": 6,
+          "same": false,
+          "value": null,
+          "child": "101"
+        }
+      ],
+      "expanded": true
+    },
+    "96": {
+      "board": [
+        4,
+        4,
+        0,
+        0,
+        6,
+        6,
+        0,
+        6,
+        5,
+        5,
+        5,
+        5
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "97": {
+      "board": [
+        5,
+        0,
+        5,
+        5,
+        5,
+        5,
+        4,
+        4,
+        0,
+        0,
+        6,
+        6
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "98": {
+      "board": [
+        5,
+        5,
+        0,
+        5,
+        5,
+        5,
+        4,
+        4,
+        0,
+        0,
+        6,
+        6
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "99": {
+      "board": [
+        5,
+        4,
+        0,
+        0,
+        6,
+        6,
+        5,
+        5,
+        4,
+        0,
+        5,
+        5
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "100": {
+      "board": [
+        5,
+        5,
+        0,
+        0,
+        6,
+        6,
+        5,
+        5,
+        4,
+        4,
+        0,
+        5
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "101": {
+      "board": [
+        5,
+        5,
+        1,
+        0,
+        6,
+        6,
+        5,
+        5,
+        4,
+        4,
+        4,
+        0
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "102": {
+      "board": [
+        5,
+        5,
+        5,
+        4,
+        4,
+        4,
+        4,
+        4,
+        0,
+        5,
+        0,
+        6
+      ],
+      "value": null,
+      "moves": [
+        {
+          "hole": 1,
+          "same": false,
+          "value": null,
+          "child": "103"
+        },
+        {
+          "hole": 2,
+          "same": true,
+          "value": null,
+          "child": "104"
+        },
+        {
+          "hole": 3,
+          "same": false,
+          "value": null,
+          "child": "105"
+        },
+        {
+          "hole": 4,
+          "same": false,
+          "value": null,
+          "child": "106"
+        },
+        {
+          "hole": 5,
+          "same": false,
+          "value": null,
+          "child": "107"
+        },
+        {
+          "hole": 6,
+          "same": false,
+          "value": null,
+          "child": "108"
+        }
+      ],
+      "expanded": true
+    },
+    "103": {
+      "board": [
+        4,
+        4,
+        0,
+        5,
+        0,
+        6,
+        0,
+        6,
+        6,
+        5,
+        5,
+        5
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "104": {
+      "board": [
+        5,
+        0,
+        6,
+        5,
+        5,
+        5,
+        4,
+        4,
+        0,
+        5,
+        0,
+        6
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "105": {
+      "board": [
+        5,
+        4,
+        0,
+        5,
+        0,
+        6,
+        5,
+        5,
+        0,
+        5,
+        5,
+        5
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "106": {
+      "board": [
+        5,
+        4,
+        0,
+        5,
+        0,
+        6,
+        5,
+        5,
+        5,
+        0,
+        5,
+        5
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "107": {
+      "board": [
+        5,
+        5,
+        0,
+        5,
+        0,
+        6,
+        5,
+        5,
+        5,
+        4,
+        0,
+        5
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "108": {
+      "board": [
+        5,
+        5,
+        1,
+        5,
+        0,
+        6,
+        5,
+        5,
+        5,
+        4,
+        4,
+        0
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "109": {
+      "board": [
+        5,
+        5,
+        5,
+        5,
+        4,
+        4,
+        4,
+        4,
+        0,
+        5,
+        5,
+        0
+      ],
+      "value": null,
+      "moves": [
+        {
+          "hole": 1,
+          "same": false,
+          "value": null,
+          "child": "110"
+        },
+        {
+          "hole": 2,
+          "same": true,
+          "value": null,
+          "child": "111"
+        },
+        {
+          "hole": 3,
+          "same": false,
+          "value": null,
+          "child": "112"
+        },
+        {
+          "hole": 4,
+          "same": false,
+          "value": null,
+          "child": "113"
+        },
+        {
+          "hole": 5,
+          "same": false,
+          "value": null,
+          "child": "114"
+        },
+        {
+          "hole": 6,
+          "same": false,
+          "value": null,
+          "child": "115"
+        }
+      ],
+      "expanded": true
+    },
+    "110": {
+      "board": [
+        4,
+        4,
+        0,
+        5,
+        5,
+        0,
+        0,
+        6,
+        6,
+        6,
+        5,
+        5
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "111": {
+      "board": [
+        5,
+        0,
+        6,
+        6,
+        5,
+        5,
+        4,
+        4,
+        0,
+        5,
+        5,
+        0
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "112": {
+      "board": [
+        5,
+        4,
+        0,
+        5,
+        5,
+        0,
+        5,
+        5,
+        0,
+        6,
+        5,
+        5
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "113": {
+      "board": [
+        5,
+        5,
+        0,
+        5,
+        5,
+        0,
+        5,
+        5,
+        5,
+        0,
+        5,
+        5
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "114": {
+      "board": [
+        5,
+        5,
+        0,
+        5,
+        5,
+        0,
+        5,
+        5,
+        5,
+        5,
+        0,
+        5
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "115": {
+      "board": [
+        5,
+        5,
+        1,
+        5,
+        5,
+        0,
+        5,
+        5,
+        5,
+        5,
+        4,
+        0
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "116": {
+      "board": [
+        5,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        0,
+        5,
+        5
+      ],
+      "value": null,
+      "moves": [
+        {
+          "hole": 1,
+          "same": false,
+          "value": null,
+          "child": "117"
+        },
+        {
+          "hole": 2,
+          "same": false,
+          "value": null,
+          "child": "123"
+        },
+        {
+          "hole": 3,
+          "same": true,
+          "value": null,
+          "child": "129"
+        },
+        {
+          "hole": 4,
+          "same": false,
+          "value": null,
+          "child": "135"
+        },
+        {
+          "hole": 5,
+          "same": false,
+          "value": null,
+          "child": "141"
+        },
+        {
+          "hole": 6,
+          "same": false,
+          "value": null,
+          "child": "147"
+        }
+      ],
+      "expanded": true
+    },
+    "117": {
+      "board": [
+        4,
+        4,
+        4,
+        0,
+        5,
+        5,
+        0,
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "value": null,
+      "moves": [
+        {
+          "hole": 1,
+          "same": false,
+          "value": null,
+          "child": "118"
+        },
+        {
+          "hole": 2,
+          "same": false,
+          "value": null,
+          "child": "119"
+        },
+        {
+          "hole": 3,
+          "same": true,
+          "value": null,
+          "child": "120"
+        },
+        {
+          "hole": 5,
+          "same": false,
+          "value": null,
+          "child": "121"
+        },
+        {
+          "hole": 6,
+          "same": false,
+          "value": null,
+          "child": "122"
+        }
+      ],
+      "expanded": true
+    },
+    "118": {
+      "board": [
+        0,
+        5,
+        5,
+        5,
+        5,
+        5,
+        0,
+        5,
+        5,
+        1,
+        6,
+        5
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "119": {
+      "board": [
+        0,
+        5,
+        5,
+        5,
+        5,
+        5,
+        4,
+        0,
+        5,
+        1,
+        6,
+        6
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "120": {
+      "board": [
+        4,
+        4,
+        0,
+        1,
+        6,
+        6,
+        0,
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "121": {
+      "board": [
+        1,
+        6,
+        6,
+        5,
+        5,
+        5,
+        4,
+        4,
+        4,
+        0,
+        0,
+        6
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "122": {
+      "board": [
+        1,
+        6,
+        6,
+        6,
+        5,
+        5,
+        4,
+        4,
+        4,
+        0,
+        5,
+        0
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "123": {
+      "board": [
+        4,
+        4,
+        4,
+        0,
+        5,
+        5,
+        5,
+        0,
+        5,
+        5,
+        5,
+        5
+      ],
+      "value": null,
+      "moves": [
+        {
+          "hole": 1,
+          "same": false,
+          "value": null,
+          "child": "124"
+        },
+        {
+          "hole": 2,
+          "same": false,
+          "value": null,
+          "child": "125"
+        },
+        {
+          "hole": 3,
+          "same": true,
+          "value": null,
+          "child": "126"
+        },
+        {
+          "hole": 5,
+          "same": false,
+          "value": null,
+          "child": "127"
+        },
+        {
+          "hole": 6,
+          "same": false,
+          "value": null,
+          "child": "128"
+        }
+      ],
+      "expanded": true
+    },
+    "124": {
+      "board": [
+        5,
+        0,
+        5,
+        5,
+        5,
+        5,
+        0,
+        5,
+        5,
+        1,
+        6,
+        5
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "125": {
+      "board": [
+        5,
+        0,
+        5,
+        5,
+        5,
+        5,
+        4,
+        0,
+        5,
+        1,
+        6,
+        6
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "126": {
+      "board": [
+        4,
+        4,
+        0,
+        1,
+        6,
+        6,
+        5,
+        0,
+        5,
+        5,
+        5,
+        5
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "127": {
+      "board": [
+        6,
+        1,
+        6,
+        5,
+        5,
+        5,
+        4,
+        4,
+        4,
+        0,
+        0,
+        6
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "128": {
+      "board": [
+        6,
+        1,
+        6,
+        6,
+        5,
+        5,
+        4,
+        4,
+        4,
+        0,
+        5,
+        0
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "129": {
+      "board": [
+        5,
+        4,
+        0,
+        5,
+        5,
+        5,
+        4,
+        4,
+        4,
+        0,
+        5,
+        5
+      ],
+      "value": null,
+      "moves": [
+        {
+          "hole": 1,
+          "same": false,
+          "value": null,
+          "child": "130"
+        },
+        {
+          "hole": 2,
+          "same": false,
+          "value": null,
+          "child": "131"
+        },
+        {
+          "hole": 4,
+          "same": false,
+          "value": null,
+          "child": "132"
+        },
+        {
+          "hole": 5,
+          "same": false,
+          "value": null,
+          "child": "133"
+        },
+        {
+          "hole": 6,
+          "same": false,
+          "value": null,
+          "child": "134"
+        }
+      ],
+      "expanded": true
+    },
+    "130": {
+      "board": [
+        4,
+        4,
+        4,
+        0,
+        5,
+        5,
+        0,
+        5,
+        1,
+        6,
+        6,
+        6
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "131": {
+      "board": [
+        4,
+        4,
+        4,
+        0,
+        5,
+        5,
+        5,
+        0,
+        1,
+        6,
+        6,
+        6
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "132": {
+      "board": [
+        5,
+        5,
+        4,
+        0,
+        5,
+        5,
+        5,
+        4,
+        0,
+        0,
+        6,
+        6
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "133": {
+      "board": [
+        5,
+        5,
+        5,
+        0,
+        5,
+        5,
+        5,
+        4,
+        0,
+        5,
+        0,
+        6
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "134": {
+      "board": [
+        5,
+        5,
+        5,
+        1,
+        5,
+        5,
+        5,
+        4,
+        0,
+        5,
+        5,
+        0
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "135": {
+      "board": [
+        5,
+        4,
+        4,
+        0,
+        5,
+        5,
+        5,
+        4,
+        4,
+        0,
+        5,
+        5
+      ],
+      "value": null,
+      "moves": [
+        {
+          "hole": 1,
+          "same": false,
+          "value": null,
+          "child": "136"
+        },
+        {
+          "hole": 2,
+          "same": false,
+          "value": null,
+          "child": "137"
+        },
+        {
+          "hole": 3,
+          "same": true,
+          "value": null,
+          "child": "138"
+        },
+        {
+          "hole": 5,
+          "same": false,
+          "value": null,
+          "child": "139"
+        },
+        {
+          "hole": 6,
+          "same": false,
+          "value": null,
+          "child": "140"
+        }
+      ],
+      "expanded": true
+    },
+    "136": {
+      "board": [
+        5,
+        4,
+        4,
+        0,
+        5,
+        5,
+        0,
+        5,
+        5,
+        1,
+        6,
+        6
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "137": {
+      "board": [
+        5,
+        4,
+        4,
+        0,
+        5,
+        5,
+        5,
+        0,
+        5,
+        1,
+        6,
+        6
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "138": {
+      "board": [
+        5,
+        4,
+        0,
+        1,
+        6,
+        6,
+        5,
+        4,
+        4,
+        0,
+        5,
+        5
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "139": {
+      "board": [
+        6,
+        5,
+        5,
+        0,
+        5,
+        5,
+        5,
+        4,
+        4,
+        0,
+        0,
+        6
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "140": {
+      "board": [
+        6,
+        5,
+        5,
+        1,
+        5,
+        5,
+        5,
+        4,
+        4,
+        0,
+        5,
+        0
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "141": {
+      "board": [
+        5,
+        5,
+        4,
+        0,
+        5,
+        5,
+        5,
+        4,
+        4,
+        4,
+        0,
+        5
+      ],
+      "value": null,
+      "moves": [
+        {
+          "hole": 1,
+          "same": false,
+          "value": null,
+          "child": "142"
+        },
+        {
+          "hole": 2,
+          "same": true,
+          "value": null,
+          "child": "143"
+        },
+        {
+          "hole": 3,
+          "same": true,
+          "value": null,
+          "child": "144"
+        },
+        {
+          "hole": 5,
+          "same": false,
+          "value": null,
+          "child": "145"
+        },
+        {
+          "hole": 6,
+          "same": false,
+          "value": null,
+          "child": "146"
+        }
+      ],
+      "expanded": true
+    },
+    "142": {
+      "board": [
+        5,
+        4,
+        4,
+        4,
+        0,
+        5,
+        0,
+        6,
+        5,
+        1,
+        6,
+        6
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "143": {
+      "board": [
+        5,
+        0,
+        5,
+        1,
+        6,
+        6,
+        5,
+        4,
+        4,
+        4,
+        0,
+        5
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "144": {
+      "board": [
+        5,
+        5,
+        0,
+        1,
+        6,
+        6,
+        5,
+        4,
+        4,
+        4,
+        0,
+        5
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "145": {
+      "board": [
+        6,
+        5,
+        5,
+        4,
+        0,
+        5,
+        5,
+        5,
+        4,
+        0,
+        0,
+        6
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "146": {
+      "board": [
+        6,
+        5,
+        5,
+        5,
+        0,
+        5,
+        5,
+        5,
+        4,
+        0,
+        5,
+        0
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "147": {
+      "board": [
+        5,
+        5,
+        5,
+        0,
+        5,
+        5,
+        5,
+        4,
+        4,
+        4,
+        4,
+        0
+      ],
+      "value": null,
+      "moves": [
+        {
+          "hole": 1,
+          "same": false,
+          "value": null,
+          "child": "148"
+        },
+        {
+          "hole": 2,
+          "same": true,
+          "value": null,
+          "child": "149"
+        },
+        {
+          "hole": 3,
+          "same": false,
+          "value": null,
+          "child": "150"
+        },
+        {
+          "hole": 5,
+          "same": false,
+          "value": null,
+          "child": "151"
+        },
+        {
+          "hole": 6,
+          "same": false,
+          "value": null,
+          "child": "152"
+        }
+      ],
+      "expanded": true
+    },
+    "148": {
+      "board": [
+        5,
+        4,
+        4,
+        4,
+        4,
+        0,
+        0,
+        6,
+        6,
+        1,
+        6,
+        6
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "149": {
+      "board": [
+        5,
+        0,
+        6,
+        1,
+        6,
+        6,
+        5,
+        4,
+        4,
+        4,
+        4,
+        0
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "150": {
+      "board": [
+        6,
+        4,
+        4,
+        4,
+        4,
+        0,
+        5,
+        5,
+        0,
+        1,
+        6,
+        6
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "151": {
+      "board": [
+        6,
+        5,
+        5,
+        4,
+        4,
+        0,
+        5,
+        5,
+        5,
+        0,
+        0,
+        6
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "152": {
+      "board": [
+        6,
+        5,
+        5,
+        5,
+        4,
+        0,
+        5,
+        5,
+        5,
+        0,
+        5,
+        0
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "153": {
+      "board": [
+        5,
+        5,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        0,
+        5
+      ],
+      "value": null,
+      "moves": [
+        {
+          "hole": 1,
+          "same": false,
+          "value": null,
+          "child": "154"
+        },
+        {
+          "hole": 2,
+          "same": true,
+          "value": null,
+          "child": "160"
+        },
+        {
+          "hole": 3,
+          "same": true,
+          "value": null,
+          "child": "166"
+        },
+        {
+          "hole": 4,
+          "same": false,
+          "value": null,
+          "child": "172"
+        },
+        {
+          "hole": 5,
+          "same": false,
+          "value": null,
+          "child": "178"
+        },
+        {
+          "hole": 6,
+          "same": false,
+          "value": null,
+          "child": "184"
+        }
+      ],
+      "expanded": true
+    },
+    "154": {
+      "board": [
+        4,
+        4,
+        4,
+        4,
+        0,
+        5,
+        0,
+        6,
+        5,
+        5,
+        5,
+        5
+      ],
+      "value": null,
+      "moves": [
+        {
+          "hole": 1,
+          "same": false,
+          "value": null,
+          "child": "155"
+        },
+        {
+          "hole": 2,
+          "same": false,
+          "value": null,
+          "child": "156"
+        },
+        {
+          "hole": 3,
+          "same": true,
+          "value": null,
+          "child": "157"
+        },
+        {
+          "hole": 4,
+          "same": false,
+          "value": null,
+          "child": "158"
+        },
+        {
+          "hole": 6,
+          "same": false,
+          "value": null,
+          "child": "159"
+        }
+      ],
+      "expanded": true
+    },
+    "155": {
+      "board": [
+        0,
+        6,
+        5,
+        5,
+        5,
+        5,
+        0,
+        5,
+        5,
+        5,
+        1,
+        5
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "156": {
+      "board": [
+        0,
+        6,
+        5,
+        5,
+        5,
+        5,
+        4,
+        0,
+        5,
+        5,
+        1,
+        6
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "157": {
+      "board": [
+        4,
+        4,
+        0,
+        5,
+        1,
+        6,
+        0,
+        6,
+        5,
+        5,
+        5,
+        5
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "158": {
+      "board": [
+        1,
+        6,
+        5,
+        5,
+        5,
+        5,
+        4,
+        4,
+        4,
+        0,
+        1,
+        6
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "159": {
+      "board": [
+        1,
+        7,
+        6,
+        6,
+        5,
+        5,
+        4,
+        4,
+        4,
+        4,
+        0,
+        0
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "160": {
+      "board": [
+        5,
+        0,
+        5,
+        5,
+        5,
+        5,
+        4,
+        4,
+        4,
+        4,
+        0,
+        5
+      ],
+      "value": null,
+      "moves": [
+        {
+          "hole": 1,
+          "same": false,
+          "value": null,
+          "child": "161"
+        },
+        {
+          "hole": 3,
+          "same": false,
+          "value": null,
+          "child": "162"
+        },
+        {
+          "hole": 4,
+          "same": false,
+          "value": null,
+          "child": "163"
+        },
+        {
+          "hole": 5,
+          "same": false,
+          "value": null,
+          "child": "164"
+        },
+        {
+          "hole": 6,
+          "same": false,
+          "value": null,
+          "child": "165"
+        }
+      ],
+      "expanded": true
+    },
+    "161": {
+      "board": [
+        4,
+        4,
+        4,
+        4,
+        0,
+        5,
+        0,
+        1,
+        6,
+        6,
+        6,
+        6
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "162": {
+      "board": [
+        5,
+        4,
+        4,
+        4,
+        0,
+        5,
+        5,
+        0,
+        0,
+        6,
+        6,
+        6
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "163": {
+      "board": [
+        5,
+        5,
+        4,
+        4,
+        0,
+        5,
+        5,
+        0,
+        5,
+        0,
+        6,
+        6
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "164": {
+      "board": [
+        5,
+        5,
+        5,
+        4,
+        0,
+        5,
+        5,
+        0,
+        5,
+        5,
+        0,
+        6
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "165": {
+      "board": [
+        5,
+        5,
+        5,
+        5,
+        0,
+        5,
+        5,
+        0,
+        5,
+        5,
+        5,
+        0
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "166": {
+      "board": [
+        5,
+        5,
+        0,
+        5,
+        5,
+        5,
+        4,
+        4,
+        4,
+        4,
+        0,
+        5
+      ],
+      "value": null,
+      "moves": [
+        {
+          "hole": 1,
+          "same": false,
+          "value": null,
+          "child": "167"
+        },
+        {
+          "hole": 2,
+          "same": true,
+          "value": null,
+          "child": "168"
+        },
+        {
+          "hole": 4,
+          "same": false,
+          "value": null,
+          "child": "169"
+        },
+        {
+          "hole": 5,
+          "same": false,
+          "value": null,
+          "child": "170"
+        },
+        {
+          "hole": 6,
+          "same": false,
+          "value": null,
+          "child": "171"
+        }
+      ],
+      "expanded": true
+    },
+    "167": {
+      "board": [
+        4,
+        4,
+        4,
+        4,
+        0,
+        5,
+        0,
+        6,
+        1,
+        6,
+        6,
+        6
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "168": {
+      "board": [
+        5,
+        0,
+        1,
+        6,
+        6,
+        6,
+        4,
+        4,
+        4,
+        4,
+        0,
+        5
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "169": {
+      "board": [
+        5,
+        5,
+        4,
+        4,
+        0,
+        5,
+        5,
+        5,
+        0,
+        0,
+        6,
+        6
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "170": {
+      "board": [
+        5,
+        5,
+        5,
+        4,
+        0,
+        5,
+        5,
+        5,
+        0,
+        5,
+        0,
+        6
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "171": {
+      "board": [
+        5,
+        5,
+        5,
+        5,
+        0,
+        5,
+        5,
+        5,
+        0,
+        5,
+        5,
+        0
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "172": {
+      "board": [
+        5,
+        4,
+        4,
+        4,
+        0,
+        5,
+        5,
+        5,
+        4,
+        0,
+        5,
+        5
+      ],
+      "value": null,
+      "moves": [
+        {
+          "hole": 1,
+          "same": false,
+          "value": null,
+          "child": "173"
+        },
+        {
+          "hole": 2,
+          "same": false,
+          "value": null,
+          "child": "174"
+        },
+        {
+          "hole": 3,
+          "same": true,
+          "value": null,
+          "child": "175"
+        },
+        {
+          "hole": 4,
+          "same": false,
+          "value": null,
+          "child": "176"
+        },
+        {
+          "hole": 6,
+          "same": false,
+          "value": null,
+          "child": "177"
+        }
+      ],
+      "expanded": true
+    },
+    "173": {
+      "board": [
+        5,
+        5,
+        4,
+        0,
+        5,
+        5,
+        0,
+        5,
+        5,
+        5,
+        1,
+        6
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "174": {
+      "board": [
+        5,
+        5,
+        4,
+        0,
+        5,
+        5,
+        5,
+        0,
+        5,
+        5,
+        1,
+        6
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "175": {
+      "board": [
+        5,
+        4,
+        0,
+        5,
+        1,
+        6,
+        5,
+        5,
+        4,
+        0,
+        5,
+        5
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "176": {
+      "board": [
+        6,
+        5,
+        4,
+        0,
+        5,
+        5,
+        5,
+        4,
+        4,
+        0,
+        1,
+        6
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "177": {
+      "board": [
+        6,
+        6,
+        5,
+        1,
+        5,
+        5,
+        5,
+        4,
+        4,
+        4,
+        0,
+        0
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "178": {
+      "board": [
+        5,
+        5,
+        4,
+        4,
+        0,
+        5,
+        5,
+        5,
+        4,
+        4,
+        0,
+        5
+      ],
+      "value": null,
+      "moves": [
+        {
+          "hole": 1,
+          "same": false,
+          "value": null,
+          "child": "179"
+        },
+        {
+          "hole": 2,
+          "same": true,
+          "value": null,
+          "child": "180"
+        },
+        {
+          "hole": 3,
+          "same": true,
+          "value": null,
+          "child": "181"
+        },
+        {
+          "hole": 4,
+          "same": false,
+          "value": null,
+          "child": "182"
+        },
+        {
+          "hole": 6,
+          "same": false,
+          "value": null,
+          "child": "183"
+        }
+      ],
+      "expanded": true
+    },
+    "179": {
+      "board": [
+        5,
+        5,
+        4,
+        4,
+        0,
+        5,
+        0,
+        6,
+        5,
+        5,
+        1,
+        6
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "180": {
+      "board": [
+        5,
+        0,
+        5,
+        5,
+        1,
+        6,
+        5,
+        5,
+        4,
+        4,
+        0,
+        5
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "181": {
+      "board": [
+        5,
+        5,
+        0,
+        5,
+        1,
+        6,
+        5,
+        5,
+        4,
+        4,
+        0,
+        5
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "182": {
+      "board": [
+        6,
+        5,
+        4,
+        4,
+        0,
+        5,
+        5,
+        5,
+        4,
+        0,
+        1,
+        6
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "183": {
+      "board": [
+        6,
+        6,
+        5,
+        5,
+        0,
+        5,
+        5,
+        5,
+        4,
+        4,
+        0,
+        0
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "184": {
+      "board": [
+        5,
+        5,
+        5,
+        4,
+        0,
+        5,
+        5,
+        5,
+        4,
+        4,
+        4,
+        0
+      ],
+      "value": null,
+      "moves": [
+        {
+          "hole": 1,
+          "same": false,
+          "value": null,
+          "child": "185"
+        },
+        {
+          "hole": 2,
+          "same": true,
+          "value": null,
+          "child": "186"
+        },
+        {
+          "hole": 3,
+          "same": false,
+          "value": null,
+          "child": "187"
+        },
+        {
+          "hole": 4,
+          "same": false,
+          "value": null,
+          "child": "188"
+        },
+        {
+          "hole": 6,
+          "same": false,
+          "value": null,
+          "child": "189"
+        }
+      ],
+      "expanded": true
+    },
+    "185": {
+      "board": [
+        5,
+        5,
+        4,
+        4,
+        4,
+        0,
+        0,
+        6,
+        6,
+        5,
+        1,
+        6
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "186": {
+      "board": [
+        5,
+        0,
+        6,
+        5,
+        1,
+        6,
+        5,
+        5,
+        4,
+        4,
+        4,
+        0
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "187": {
+      "board": [
+        6,
+        5,
+        4,
+        4,
+        4,
+        0,
+        5,
+        5,
+        0,
+        5,
+        1,
+        6
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "188": {
+      "board": [
+        6,
+        5,
+        4,
+        4,
+        4,
+        0,
+        5,
+        5,
+        5,
+        0,
+        1,
+        6
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "189": {
+      "board": [
+        6,
+        6,
+        5,
+        5,
+        4,
+        0,
+        5,
+        5,
+        5,
+        4,
+        0,
+        0
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "190": {
+      "board": [
+        5,
+        5,
+        5,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        0
+      ],
+      "value": null,
+      "moves": [
+        {
+          "hole": 1,
+          "same": false,
+          "value": null,
+          "child": "191"
+        },
+        {
+          "hole": 2,
+          "same": true,
+          "value": null,
+          "child": "197"
+        },
+        {
+          "hole": 3,
+          "same": false,
+          "value": null,
+          "child": "203"
+        },
+        {
+          "hole": 4,
+          "same": false,
+          "value": null,
+          "child": "209"
+        },
+        {
+          "hole": 5,
+          "same": false,
+          "value": null,
+          "child": "215"
+        },
+        {
+          "hole": 6,
+          "same": false,
+          "value": null,
+          "child": "221"
+        }
+      ],
+      "expanded": true
+    },
+    "191": {
+      "board": [
+        4,
+        4,
+        4,
+        4,
+        4,
+        0,
+        0,
+        6,
+        6,
+        5,
+        5,
+        5
+      ],
+      "value": null,
+      "moves": [
+        {
+          "hole": 1,
+          "same": false,
+          "value": null,
+          "child": "192"
+        },
+        {
+          "hole": 2,
+          "same": false,
+          "value": null,
+          "child": "193"
+        },
+        {
+          "hole": 3,
+          "same": true,
+          "value": null,
+          "child": "194"
+        },
+        {
+          "hole": 4,
+          "same": false,
+          "value": null,
+          "child": "195"
+        },
+        {
+          "hole": 5,
+          "same": false,
+          "value": null,
+          "child": "196"
+        }
+      ],
+      "expanded": true
+    },
+    "192": {
+      "board": [
+        0,
+        6,
+        6,
+        5,
+        5,
+        5,
+        0,
+        5,
+        5,
+        5,
+        5,
+        0
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "193": {
+      "board": [
+        0,
+        6,
+        6,
+        5,
+        5,
+        5,
+        4,
+        0,
+        5,
+        5,
+        5,
+        1
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "194": {
+      "board": [
+        4,
+        4,
+        0,
+        5,
+        5,
+        1,
+        0,
+        6,
+        6,
+        5,
+        5,
+        5
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "195": {
+      "board": [
+        1,
+        6,
+        6,
+        5,
+        5,
+        5,
+        4,
+        4,
+        4,
+        0,
+        5,
+        1
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "196": {
+      "board": [
+        1,
+        7,
+        6,
+        5,
+        5,
+        5,
+        4,
+        4,
+        4,
+        4,
+        0,
+        1
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "197": {
+      "board": [
+        5,
+        0,
+        6,
+        5,
+        5,
+        5,
+        4,
+        4,
+        4,
+        4,
+        4,
+        0
+      ],
+      "value": null,
+      "moves": [
+        {
+          "hole": 1,
+          "same": false,
+          "value": null,
+          "child": "198"
+        },
+        {
+          "hole": 3,
+          "same": false,
+          "value": null,
+          "child": "199"
+        },
+        {
+          "hole": 4,
+          "same": false,
+          "value": null,
+          "child": "200"
+        },
+        {
+          "hole": 5,
+          "same": false,
+          "value": null,
+          "child": "201"
+        },
+        {
+          "hole": 6,
+          "same": false,
+          "value": null,
+          "child": "202"
+        }
+      ],
+      "expanded": true
+    },
+    "198": {
+      "board": [
+        4,
+        4,
+        4,
+        4,
+        4,
+        0,
+        0,
+        1,
+        7,
+        6,
+        6,
+        6
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "199": {
+      "board": [
+        5,
+        5,
+        4,
+        4,
+        4,
+        0,
+        5,
+        0,
+        0,
+        6,
+        6,
+        6
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "200": {
+      "board": [
+        5,
+        5,
+        4,
+        4,
+        4,
+        0,
+        5,
+        0,
+        6,
+        0,
+        6,
+        6
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "201": {
+      "board": [
+        5,
+        5,
+        5,
+        4,
+        4,
+        0,
+        5,
+        0,
+        6,
+        5,
+        0,
+        6
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "202": {
+      "board": [
+        5,
+        5,
+        5,
+        5,
+        4,
+        0,
+        5,
+        0,
+        6,
+        5,
+        5,
+        0
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "203": {
+      "board": [
+        5,
+        4,
+        4,
+        4,
+        4,
+        0,
+        5,
+        5,
+        0,
+        5,
+        5,
+        5
+      ],
+      "value": null,
+      "moves": [
+        {
+          "hole": 1,
+          "same": false,
+          "value": null,
+          "child": "204"
+        },
+        {
+          "hole": 2,
+          "same": false,
+          "value": null,
+          "child": "205"
+        },
+        {
+          "hole": 3,
+          "same": true,
+          "value": null,
+          "child": "206"
+        },
+        {
+          "hole": 4,
+          "same": false,
+          "value": null,
+          "child": "207"
+        },
+        {
+          "hole": 5,
+          "same": false,
+          "value": null,
+          "child": "208"
+        }
+      ],
+      "expanded": true
+    },
+    "204": {
+      "board": [
+        5,
+        5,
+        0,
+        5,
+        5,
+        5,
+        0,
+        5,
+        5,
+        5,
+        5,
+        1
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "205": {
+      "board": [
+        5,
+        5,
+        0,
+        5,
+        5,
+        5,
+        5,
+        0,
+        5,
+        5,
+        5,
+        1
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "206": {
+      "board": [
+        5,
+        4,
+        0,
+        5,
+        5,
+        1,
+        5,
+        5,
+        0,
+        5,
+        5,
+        5
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "207": {
+      "board": [
+        6,
+        5,
+        0,
+        5,
+        5,
+        5,
+        5,
+        4,
+        4,
+        0,
+        5,
+        1
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "208": {
+      "board": [
+        6,
+        6,
+        0,
+        5,
+        5,
+        5,
+        5,
+        4,
+        4,
+        4,
+        0,
+        1
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "209": {
+      "board": [
+        5,
+        4,
+        4,
+        4,
+        4,
+        0,
+        5,
+        5,
+        5,
+        0,
+        5,
+        5
+      ],
+      "value": null,
+      "moves": [
+        {
+          "hole": 1,
+          "same": false,
+          "value": null,
+          "child": "210"
+        },
+        {
+          "hole": 2,
+          "same": false,
+          "value": null,
+          "child": "211"
+        },
+        {
+          "hole": 3,
+          "same": true,
+          "value": null,
+          "child": "212"
+        },
+        {
+          "hole": 4,
+          "same": false,
+          "value": null,
+          "child": "213"
+        },
+        {
+          "hole": 5,
+          "same": false,
+          "value": null,
+          "child": "214"
+        }
+      ],
+      "expanded": true
+    },
+    "210": {
+      "board": [
+        5,
+        5,
+        5,
+        0,
+        5,
+        5,
+        0,
+        5,
+        5,
+        5,
+        5,
+        1
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "211": {
+      "board": [
+        5,
+        5,
+        5,
+        0,
+        5,
+        5,
+        5,
+        0,
+        5,
+        5,
+        5,
+        1
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "212": {
+      "board": [
+        5,
+        4,
+        0,
+        5,
+        5,
+        1,
+        5,
+        5,
+        5,
+        0,
+        5,
+        5
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "213": {
+      "board": [
+        6,
+        5,
+        5,
+        0,
+        5,
+        5,
+        5,
+        4,
+        4,
+        0,
+        5,
+        1
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "214": {
+      "board": [
+        6,
+        6,
+        5,
+        0,
+        5,
+        5,
+        5,
+        4,
+        4,
+        4,
+        0,
+        1
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "215": {
+      "board": [
+        5,
+        5,
+        4,
+        4,
+        4,
+        0,
+        5,
+        5,
+        5,
+        4,
+        0,
+        5
+      ],
+      "value": null,
+      "moves": [
+        {
+          "hole": 1,
+          "same": false,
+          "value": null,
+          "child": "216"
+        },
+        {
+          "hole": 2,
+          "same": true,
+          "value": null,
+          "child": "217"
+        },
+        {
+          "hole": 3,
+          "same": true,
+          "value": null,
+          "child": "218"
+        },
+        {
+          "hole": 4,
+          "same": false,
+          "value": null,
+          "child": "219"
+        },
+        {
+          "hole": 5,
+          "same": false,
+          "value": null,
+          "child": "220"
+        }
+      ],
+      "expanded": true
+    },
+    "216": {
+      "board": [
+        5,
+        5,
+        5,
+        4,
+        0,
+        5,
+        0,
+        6,
+        5,
+        5,
+        5,
+        1
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "217": {
+      "board": [
+        5,
+        0,
+        5,
+        5,
+        5,
+        1,
+        5,
+        5,
+        5,
+        4,
+        0,
+        5
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "218": {
+      "board": [
+        5,
+        5,
+        0,
+        5,
+        5,
+        1,
+        5,
+        5,
+        5,
+        4,
+        0,
+        5
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "219": {
+      "board": [
+        6,
+        5,
+        5,
+        4,
+        0,
+        5,
+        5,
+        5,
+        4,
+        0,
+        5,
+        1
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "220": {
+      "board": [
+        6,
+        6,
+        5,
+        4,
+        0,
+        5,
+        5,
+        5,
+        4,
+        4,
+        0,
+        1
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "221": {
+      "board": [
+        5,
+        5,
+        5,
+        4,
+        4,
+        0,
+        5,
+        5,
+        5,
+        4,
+        4,
+        0
+      ],
+      "value": null,
+      "moves": [
+        {
+          "hole": 1,
+          "same": false,
+          "value": null,
+          "child": "222"
+        },
+        {
+          "hole": 2,
+          "same": true,
+          "value": null,
+          "child": "223"
+        },
+        {
+          "hole": 3,
+          "same": false,
+          "value": null,
+          "child": "224"
+        },
+        {
+          "hole": 4,
+          "same": false,
+          "value": null,
+          "child": "225"
+        },
+        {
+          "hole": 5,
+          "same": false,
+          "value": null,
+          "child": "226"
+        }
+      ],
+      "expanded": true
+    },
+    "222": {
+      "board": [
+        5,
+        5,
+        5,
+        4,
+        4,
+        0,
+        0,
+        6,
+        6,
+        5,
+        5,
+        1
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "223": {
+      "board": [
+        5,
+        0,
+        6,
+        5,
+        5,
+        1,
+        5,
+        5,
+        5,
+        4,
+        4,
+        0
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "224": {
+      "board": [
+        6,
+        5,
+        5,
+        4,
+        4,
+        0,
+        5,
+        5,
+        0,
+        5,
+        5,
+        1
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "225": {
+      "board": [
+        6,
+        5,
+        5,
+        4,
+        4,
+        0,
+        5,
+        5,
+        5,
+        0,
+        5,
+        1
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    },
+    "226": {
+      "board": [
+        6,
+        6,
+        5,
+        4,
+        4,
+        0,
+        5,
+        5,
+        5,
+        4,
+        0,
+        1
+      ],
+      "value": null,
+      "moves": [],
+      "expanded": false
+    }
+  }
+}

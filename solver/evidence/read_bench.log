@@ -1,0 +1,2 @@
+read_bench trans=0 raw_bytes=360561024 seconds=2.88814 MB_per_sec=124.842 witness=18446744073709551604
+read_bench trans=1 raw_bytes=360561024 seconds=3.15123 MB_per_sec=114.419 witness=108086391056898048

@@ -1,0 +1,3 @@
+source	games	first_wins	second_wins	first_win_rate	lo95	hi95
+walk_random	5000	2517	2483	0.5034	0.4895439925	0.5172507872
+walk_mixed	5000	2559	2441	0.5118	0.4979410793	0.525640803

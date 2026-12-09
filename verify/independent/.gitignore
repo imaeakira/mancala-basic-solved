@@ -1,0 +1,6 @@
+build/
+*.exe
+/ref_solver
+/check_local
+/test_format_examples
+/test_integration

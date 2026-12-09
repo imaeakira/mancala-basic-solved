@@ -1,0 +1,8 @@
+* text=auto eol=lf
+*.bat text eol=crlf
+*.zip binary
+*.html text eol=lf
+# 勝ち負けの表（.dat・.idx）は数値のファイル。NUL を含まない小さい物を git の差分が文字と見て、
+# コミットの前の制御文字の検査が止めた（12/9 R17 の n11〜n20）。文字として扱わない事を明示する。
+*.dat binary
+*.idx binary

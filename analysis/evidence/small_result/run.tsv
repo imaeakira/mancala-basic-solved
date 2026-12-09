@@ -1,0 +1,14 @@
+key	value
+version	analysis_r1
+seed	20261208
+initial	1
+max_stones	14
+reach_min	0
+reach_skipped	0
+reach_samples	10000
+games_per_policy	500
+endgame	8
+depth	5
+readers	4
+table_manifest_sha256	ec51875704950e934d501cf9eb9d02c4c70255337916bb77469a7b2d11624ac6
+reach_manifest_sha256	243e8dd3566ddc851cdc0bc934ff285e1f6ef15e2d5641ea5623a3099a9b33fe

@@ -1,0 +1,21 @@
+[2026-12-09 07:01:15] VERIFY
+[2026-12-09 07:19:16] verify_rc=0
+verified_blocks=1225 positions=1399358844975 (committed blocks only)
+[2026-12-09 07:19:16] ROOT
+[2026-12-09 07:20:27] root_rc=0
+root=WIN
+path=1 value_first=LOSS same_after=0
+path=2 value_first=LOSS same_after=0
+prefix=3 value_first=WIN (not a completed first turn)
+path=31 value_first=LOSS same_after=0
+path=32 value_first=LOSS same_after=0
+path=34 value_first=LOSS same_after=0
+path=35 value_first=WIN same_after=0
+path=36 value_first=WIN same_after=0
+path=4 value_first=LOSS same_after=0
+path=5 value_first=LOSS same_after=0
+path=6 value_first=LOSS same_after=0
+1226 table/manifest.tsv
+69G	table
+（後続の分析処理に関する記録を省略）
+[2026-12-09 07:20:27] DONE

@@ -1,0 +1,248 @@
+{
+  "rewards": [
+    [
+      1,
+      2,
+      4,
+      12
+    ],
+    [
+      3,
+      5,
+      9,
+      11
+    ],
+    [
+      5,
+      9,
+      11,
+      34
+    ],
+    [
+      7,
+      12,
+      15,
+      48
+    ]
+  ],
+  "challengeRewards": [
+    [
+      2,
+      3,
+      6,
+      17
+    ],
+    [
+      5,
+      7,
+      13,
+      15
+    ],
+    [
+      8,
+      13,
+      16,
+      46
+    ],
+    [
+      11,
+      17,
+      22,
+      65
+    ]
+  ],
+  "detail": [
+    {
+      "n": 1,
+      "level": 0,
+      "winRate": 0.9,
+      "seconds": 30.04671666666664,
+      "prize": 1,
+      "actualStarsPerMinute": 1.797201358107349,
+      "designStarsPerMinute": 1.797201358107349,
+      "challengePrize": 2,
+      "challengeDesignStarsPerMinute": 3.594402716214698,
+      "challengeActualStarsPerMinute": 3.594402716214698
+    },
+    {
+      "n": 1,
+      "level": 1,
+      "winRate": 0.6633333333333333,
+      "seconds": 31.94894999999992,
+      "prize": 2,
+      "actualStarsPerMinute": 2.491474680701563,
+      "designStarsPerMinute": 2.491474680701563,
+      "challengePrize": 3,
+      "challengeDesignStarsPerMinute": 3.7372120210523443,
+      "challengeActualStarsPerMinute": 3.7372120210523447
+    },
+    {
+      "n": 1,
+      "level": 2,
+      "winRate": 0.5033333333333333,
+      "seconds": 36.99543333333329,
+      "prize": 4,
+      "actualStarsPerMinute": 3.2652678754044455,
+      "designStarsPerMinute": 3.2652678754044455,
+      "challengePrize": 6,
+      "challengeDesignStarsPerMinute": 4.897901813106668,
+      "challengeActualStarsPerMinute": 4.897901813106668
+    },
+    {
+      "n": 1,
+      "level": 4,
+      "winRate": 0.16666666666666666,
+      "seconds": 32.6048833333336,
+      "prize": 12,
+      "actualStarsPerMinute": 3.6804302831937448,
+      "designStarsPerMinute": 3.680430283193745,
+      "challengePrize": 17,
+      "challengeDesignStarsPerMinute": 5.213942901191139,
+      "challengeActualStarsPerMinute": 5.213942901191138
+    },
+    {
+      "n": 2,
+      "level": 0,
+      "winRate": 0.8633333333333333,
+      "seconds": 61.03533333333291,
+      "prize": 3,
+      "actualStarsPerMinute": 2.5460662130132445,
+      "designStarsPerMinute": 2.546066213013245,
+      "challengePrize": 5,
+      "challengeDesignStarsPerMinute": 4.243443688355408,
+      "challengeActualStarsPerMinute": 4.243443688355408
+    },
+    {
+      "n": 2,
+      "level": 1,
+      "winRate": 0.6333333333333333,
+      "seconds": 57.52856666666635,
+      "prize": 5,
+      "actualStarsPerMinute": 3.302707002955651,
+      "designStarsPerMinute": 3.302707002955651,
+      "challengePrize": 7,
+      "challengeDesignStarsPerMinute": 4.623789804137911,
+      "challengeActualStarsPerMinute": 4.623789804137911
+    },
+    {
+      "n": 2,
+      "level": 2,
+      "winRate": 0.37,
+      "seconds": 56.43668333333306,
+      "prize": 9,
+      "actualStarsPerMinute": 3.540250563980124,
+      "designStarsPerMinute": 3.5402505639801234,
+      "challengePrize": 13,
+      "challengeDesignStarsPerMinute": 5.113695259082401,
+      "challengeActualStarsPerMinute": 5.113695259082401
+    },
+    {
+      "n": 2,
+      "level": 4,
+      "winRate": 0.3466666666666667,
+      "seconds": 55.29643333333309,
+      "prize": 11,
+      "actualStarsPerMinute": 4.137699055936718,
+      "designStarsPerMinute": 4.137699055936718,
+      "challengePrize": 15,
+      "challengeDesignStarsPerMinute": 5.642316894459161,
+      "challengeActualStarsPerMinute": 5.642316894459161
+    },
+    {
+      "n": 3,
+      "level": 0,
+      "winRate": 0.8933333333333333,
+      "seconds": 92.99676666666555,
+      "prize": 5,
+      "actualStarsPerMinute": 2.8818206224374454,
+      "designStarsPerMinute": 2.8818206224374454,
+      "challengePrize": 8,
+      "challengeDesignStarsPerMinute": 4.610912995899913,
+      "challengeActualStarsPerMinute": 4.610912995899913
+    },
+    {
+      "n": 3,
+      "level": 1,
+      "winRate": 0.57,
+      "seconds": 88.17201666666496,
+      "prize": 9,
+      "actualStarsPerMinute": 3.4909034820383025,
+      "designStarsPerMinute": 3.4909034820383025,
+      "challengePrize": 13,
+      "challengeDesignStarsPerMinute": 5.0424161407219925,
+      "challengeActualStarsPerMinute": 5.042416140721993
+    },
+    {
+      "n": 3,
+      "level": 2,
+      "winRate": 0.5366666666666666,
+      "seconds": 93.2298333333319,
+      "prize": 11,
+      "actualStarsPerMinute": 3.799213055906698,
+      "designStarsPerMinute": 3.7992130559066974,
+      "challengePrize": 16,
+      "challengeDesignStarsPerMinute": 5.5261280813188325,
+      "challengeActualStarsPerMinute": 5.5261280813188325
+    },
+    {
+      "n": 3,
+      "level": 4,
+      "winRate": 0.17,
+      "seconds": 80.30408333333219,
+      "prize": 34,
+      "actualStarsPerMinute": 4.318584878934197,
+      "designStarsPerMinute": 4.318584878934197,
+      "challengePrize": 46,
+      "challengeDesignStarsPerMinute": 5.842791306793325,
+      "challengeActualStarsPerMinute": 5.842791306793325
+    },
+    {
+      "n": 4,
+      "level": 0,
+      "winRate": 0.8966666666666666,
+      "seconds": 116.83319999999915,
+      "prize": 7,
+      "actualStarsPerMinute": 3.2233988284152337,
+      "designStarsPerMinute": 3.2233988284152337,
+      "challengePrize": 11,
+      "challengeDesignStarsPerMinute": 5.0653410160810814,
+      "challengeActualStarsPerMinute": 5.0653410160810814
+    },
+    {
+      "n": 4,
+      "level": 1,
+      "winRate": 0.6133333333333333,
+      "seconds": 114.20631666666523,
+      "prize": 12,
+      "actualStarsPerMinute": 3.8666862997508358,
+      "designStarsPerMinute": 3.8666862997508353,
+      "challengePrize": 17,
+      "challengeDesignStarsPerMinute": 5.477805591313683,
+      "challengeActualStarsPerMinute": 5.477805591313683
+    },
+    {
+      "n": 4,
+      "level": 2,
+      "winRate": 0.5333333333333333,
+      "seconds": 119.36476666666574,
+      "prize": 15,
+      "actualStarsPerMinute": 4.0212871302336035,
+      "designStarsPerMinute": 4.0212871302336035,
+      "challengePrize": 22,
+      "challengeDesignStarsPerMinute": 5.8978877910092855,
+      "challengeActualStarsPerMinute": 5.8978877910092855
+    },
+    {
+      "n": 4,
+      "level": 4,
+      "winRate": 0.18,
+      "seconds": 114.94818333333333,
+      "prize": 48,
+      "actualStarsPerMinute": 4.509858137528924,
+      "designStarsPerMinute": 4.509858137528924,
+      "challengePrize": 65,
+      "challengeDesignStarsPerMinute": 6.107099561237084,
+      "challengeActualStarsPerMinute": 6.107099561237085
+    }
+  ]
+}

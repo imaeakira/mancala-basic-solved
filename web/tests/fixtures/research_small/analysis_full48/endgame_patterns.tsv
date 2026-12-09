@@ -1,0 +1,6 @@
+A	A_row	B	n	positions	wins	win_rate	always_winning_moves	classification
+1	0,0,0,0,0,1	5	6	252	252	1	6	always_win
+1	0,0,0,0,1,0	5	6	252	163	0.6468253968	-	mixed
+1	0,0,0,1,0,0	5	6	252	91	0.3611111111	-	mixed
+1	0,0,1,0,0,0	5	6	252	30	0.119047619	-	mixed
+1	0,1,0,0,0,0	5	6	252	0	0	-	always_loss

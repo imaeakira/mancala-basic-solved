@@ -1,0 +1,12 @@
+root=WIN
+path=1 value_first=WIN same_after=0
+path=2 value_first=LOSS same_after=0
+path=3 value_first=LOSS same_after=0
+path=4 value_first=LOSS same_after=0
+path=5 value_first=WIN same_after=0
+prefix=6 value_first=LOSS (not a completed first turn)
+path=61 value_first=LOSS same_after=0
+path=62 value_first=LOSS same_after=0
+path=63 value_first=LOSS same_after=0
+path=64 value_first=LOSS same_after=0
+path=65 value_first=LOSS same_after=0

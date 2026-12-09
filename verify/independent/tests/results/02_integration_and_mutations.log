@@ -1,0 +1,13 @@
+[PASS] ref_solver N=10 determinism (1-thread .bits vs 4-thread .bits.z manifest identical) | manifest_bytes=5582
+[PASS] ref_solver N=16 (.bits, 153 blocks, 30,421,755 positions) verified PASS by check_local
+[PASS] check_local (.bits.z, N=16) layer range (--from-n/--to-n) and interrupted resume PASS | skipped=66, checked=87
+[PASS] check_local LRU cache eviction under tight --mem-gb budget PASS
+[PASS] Mutation 1: 1-bit flip in .bits (5,5) detected as FAIL and exact position reported | pos=(0,1,1,1,1,1, 1,1,0,1,1,1), idx=19318
+[PASS] Mutation 2: 1-bit flip with forged manifest sha256/wins still caught by game-rule check | pos=(2,0,1,0,2,0, 0,2,0,1,0,2)
+[PASS] Mutation 2b: Multi-pass memory-bounded mode detects exact same 1-bit flip with forged manifest | pos=(2,0,1,0,2,0, 0,2,0,1,0,2)
+[PASS] Mutation 3: 1-bit flip inside compressed .bits.z (4,6) detected as FAIL & position reported | pos=(1,0,2,0,1,0, 1,1,1,1,1,1)
+[PASS] Mutation 4: 1-bit flip in terminal blocks A=0 (0,6) and B=0 (6,0) detected as FAIL
+[PASS] Mutation 5a: Swapped same-size block files (4,6) <-> (6,4) detected as FAIL
+[PASS] Mutation 5b: Swapped different-size block files (3,7) <-> (5,5) detected as FAIL
+[PASS] Mutation 6: 1-char altered sha256 in manifest.tsv detected as FAIL
+[PASS] Mutation 7: Non-zero unused padding bit in last byte of (2,2) detected as FAIL

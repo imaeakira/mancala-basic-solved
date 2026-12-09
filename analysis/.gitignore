@@ -1,0 +1,3 @@
+mancala_analysis
+*.o
+test_solver/mancala

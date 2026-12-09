@@ -1,0 +1,20 @@
+opening nodes=4808 first-turn paths=10
+reach n=12 nonterminal=10163 sampled=10000
+reach n=11 nonterminal=125874 sampled=10000
+reach n=10 nonterminal=224357 sampled=10000
+reach n=9 nonterminal=143151 sampled=10000
+reach n=8 nonterminal=68230 sampled=10000
+reach n=7 nonterminal=28720 sampled=10000
+reach n=6 nonterminal=10840 sampled=10000
+reach n=5 nonterminal=3624 sampled=3624
+reach n=4 nonterminal=1028 sampled=1028
+reach n=3 nonterminal=227 sampled=227
+reach n=2 nonterminal=31 sampled=31
+reach n=1 nonterminal=0 sampled=0
+reach n=0 nonterminal=0 sampled=0
+positions=209331 queries=754772 blocks=76 raw_bytes=195164 stored_bytes=60361
+read 25/76 bytes=174175/195164 seconds=0.00826942
+read 50/76 bytes=193391/195164 seconds=0.0168542
+read 75/76 bytes=195161/195164 seconds=0.0191026
+read 76/76 bytes=195164/195164 seconds=0.0191267
+COMPLETE seconds=0.388993 rss_kib=38568

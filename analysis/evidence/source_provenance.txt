@@ -1,0 +1,14 @@
+source input SHA-256
+92367952bca3f40505220dd68d697a764ce09e6783adde5ac061e7a7f4795049  mancala_analysis_r1_inputs.zip
+
+compiler
+g++ (Debian 14.2.0-19) 14.2.0
+Python 3.13.5
+
+source copies
+a81a140657f00fe7aa98e575382ccd47369cf2cffdc92255cfd2565e68f14fd7  vendor/core.hpp
+045188140d9c2ba24afd966972fdf0dd4e4587f28a6c91a424493d50acaf6c21  vendor/reach.hpp
+a3154a90a246031e2489d84a032c37d0878319fa90c983af0361fff2dfb27fef  vendor/sha256.hpp
+244c4a1f1d89e75d11532abf657ce5dce026d646a917299a7abe5c23068f7385  vendor/store.hpp
+a89c87f637f8329d8e8c44275e0521d74c9f151d3c8b4b9036507bef59c6e5ad  docs/format.md
+c4b4796629ac0ceb88d6edaa441a56f89f4e3ea0d662a06eb78d14bdc1bf1e5c  docs/rules.md
