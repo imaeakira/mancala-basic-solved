@@ -1,42 +1,88 @@
 ---
-pretty_name: Mancala Basic 48 — winning-position table v2
+pretty_name: マンカラ・ベーシックの完全勝敗表（6穴4石）
 license: cc-by-4.0
 language:
 - ja
 - en
+size_categories:
+- 100B<n<1T
+annotations_creators:
+- machine-generated
+source_datasets:
+- original
 tags:
+- mancala
 - board-games
 - game-solving
+- solved-games
 - retrograde-analysis
+- endgame-tablebase
+- game-theory
+- combinatorial-games
+- perfect-information
+configs:
+- config_name: summary
+  data_files:
+  - split: full
+    path: viewer/summary.csv
+  default: true
+- config_name: opening
+  data_files:
+  - split: full
+    path: viewer/opening.csv
 ---
 
-# マンカラ・ベーシックの勝敗表（v2）
+# マンカラ・ベーシックの完全勝敗表（6穴4石）
 
-教育・研究・再現可能なゲーム解析に使うための、マンカラ・ベーシックの局面ごとの勝敗表です。特定の団体・製品の公式データではありません。ルールは `docs/rules.md`、局面番号は `docs/format.md`、公開形式は `docs/web-format.md` を参照してください。
+英語の説明は、このページの下にあります（English description is [below](#english)）。
 
-## 収録範囲
+片側に6つの穴が並び、どの穴にも石が4個ずつ（計48個）入った盤から始めるマンカラ・ベーシックで、初めの盤から現れ得るすべての局面の勝敗を収めた表です。双方が最善を尽くしたときに、手番の人が勝つか負けるかが分かります。教育・研究・再現できるゲームの解析のために公開しています。特定の団体・製品の公式データではありません。
 
-48石から始まるゲームについて、42石以下は全局面（343,006,888,770）、43〜48石は初期局面から到達可能な局面のみ（208,980,935）を収録します。勝敗値は手番の人から見た1=勝ち、0=負け。ゴールの石数は得点ではありません。上位層の到達不能な局面は収録外であり、負けという意味ではありません。実際の公開件数と容量は `v2/manifest.json`、`v2/stats.json` を参照してください。
+ルールは、公益財団法人 日本レクリエーション協会の「マンカラ・ベーシック」の遊び方（[PDF](https://recreation.or.jp/WP_ORJP/wp-content/uploads/mancala_basic.pdf)）に基づきます。説明書に書かれていない細部の決め方を含めて、`docs/rules.md` が正本です。
 
 ## 結果
 
-初期局面は、双方が最善を尽くせば**先手の勝ち**です。先手の最初の手番の指し方（続けて指す手を含めて10通り）のうち、勝てるのは ③→⑤ と ③→⑥ の2通りだけで、ほかの8通りは後手の勝ちになります（穴の番号は各自から見て左から①〜⑥）。
+初めの盤は、双方が最善を尽くせば**先手の勝ち**です。先手の最初の手番の指し方（最後の石がゴールに入って続けて指す手を含めて10通り）のうち、勝てるのは ③→⑤ と ③→⑥ の2通りだけで、ほかの8通りは後手の勝ちになります（穴の番号は各自から見て左から①〜⑥）。
 
-## 方法・検証
+## 収録範囲
 
-48石以下の全局面（1,399,358,844,975）を、局面グラフ（巡回なし）の後退解析で解いた元の表から転記しています。
+| 盤上の石 | 収録した局面 |
+|---|---|
+| 42個以下 | すべての並び（343,006,888,770局面。初めの盤から届くかどうかは区別していません） |
+| 43〜48個 | 初めの盤から届く局面だけ（208,980,935局面） |
 
-- 別々に書いた2つの解析器の結果が、22石以下の全276区画で SHA-256 まで一致しました。
-- 27石以下の全局面（約39億）で、以前の研究の表との不一致は0件でした。
-- 43〜48石の到達できる局面は、独立の2つの実装で数え上げ、各層の局面数・終局の数・2種類の集約の指紋（hsum・hxor。`docs/format.md` 追補 v1.1）が一致しました（全番号列の SHA-256 の照合とは別です）。
-- 全48石の表（1,225区画・1,399,358,844,975局面）：解析器とは別に書いた検査器で、すべての局面について、勝敗がそこから指せる手の行き先の勝敗と矛盾しないこと、および区画ごとの目録（局面数・勝ちの数・SHA-256）を確かめ、不一致は0件でした（2026年12月10日）。記録はコードのリポジトリの `verify/independent/evidence/full48/` にあります。
-- 変換：密な区画は圧縮塊を全件展開して、元の表の SHA-256・勝ち数・長さと照合しました。疎な区画は、到達番号列の SHA-256 と全値を元の表と照合しました（変換の道具 `web/tools/webdata.py` の `verify_block` と `web/tools/sparse.py` の `verify_sparse` が区画ごとに照合し、1つでも違えば止まります。結果は `v2/stats.json` の `verification` の欄）。
+勝敗の値は、手番の人から見て 1＝勝ち、0＝負けです。ゴールの石は得点ではありません（自分の側の6つの穴を先に空にした人の勝ち）。43〜48個で表に無い局面は、初めの盤から届かない局面です（負けという意味ではありません）。
 
-解析器・検査器・変換とサイトのコードは https://github.com/imaeakira/mancala-basic-solved にあります（独自のコードは MIT ライセンス。同梱する第三者のコード zlib は zlib License）。同じコードで表を作り直し、区画ごとの SHA-256 の目録と照合できます。
+## Dataset Viewer で見られる表
 
-## 使い方と注意
+表の本体は、必要な部分だけを読むための独自の形式（下の「ファイルと読み方」）なので、Dataset Viewer では本体から作った次の2つの小さな表を見られます（作る道具は GitHub の `web/tools/make_viewer_tables.py`）。
 
-コミットのハッシュを固定した resolve URL で、必要な索引と圧縮塊だけをHTTP Rangeで取得してください。全ファイルの一括ダウンロードは通常の練習には不要です。形式はカスタムバイナリで、一般の表形式データセット閲覧機能の対象外です。
+- `summary`（1,097行）：盤上の石の数と、両側の石の分かれ方ごとの、収録した局面の数と手番の人の勝ちの数です。
+  - `stones_on_board`＝盤上の石、`mover_side_stones`＝手番の人の側の石、`opponent_side_stones`＝相手の側の石、`positions`＝収録した局面の数、`mover_wins`＝手番の人の勝ちの数、`mover_win_rate`＝その割合。
+  - `coverage` は、`all arrangements`＝すべての並び、`reachable from the start`＝初めの盤から届く局面だけ、です。
+- `opening`（5,958行）：初めの盤から、すべての指し方で5回の種まきまで進めた局面です（指し方の列ごとに1行）。
+  - `moves`＝指した穴の番号の列（`start` は初めの盤）、`ply`＝種まきの回数、`player_to_move`＝次に指す人（`first`＝先手、`second`＝後手）。
+  - `mover_pits`・`opponent_pits`＝手番の人と相手の穴の石（各自から見て左から）、`stones_on_board`＝盤上の石。
+  - `result`＝双方が最善を尽くしたときの勝者、`winning_moves`＝手番の人が勝ちを保てる穴（無ければ空）。
+
+## 作り方と確かめ方
+
+48個以下の石のすべての局面（1,399,358,844,975局面）を後退解析で解いた表から、上の範囲を書き出しました。
+
+- 解析器とは別に書いた検査器で、すべての局面について、勝敗がそこから指せる手の行き先の勝敗と矛盾しないことと、区画ごとの目録（局面の数・勝ちの数・SHA-256）を確かめました。不一致は0件でした（2026年12月10日）。記録は GitHub のリポジトリの `verify/independent/evidence/full48/` にあります。
+- 公開用の形式に変えるときは、区画ごとに、元の表の値とすべて照らし合わせています。
+
+解析器・検査器・変換とサイトのコードは https://github.com/imaeakira/mancala-basic-solved にあります（独自のコードは MIT ライセンス。同梱する第三者のコード zlib は zlib License）。同じコードで表を作り直し、区画ごとの SHA-256 の目録と照らし合わせられます。
+
+## ファイルと読み方
+
+- `data/manifest.json`：目録（区画ごとの局面の数・勝ちの数・ファイルの大きさ）
+- `data/stats.json`：収録の数と、変換のときの照合の結果
+- `data/nNN/AXX_BYY.idx`・`.dat`：盤上の石が NN 個で、手番の人の側に XX 個・相手の側に YY 個の局面の区画（索引と、圧縮した本体）
+- `viewer/`：Dataset Viewer 用の小さな表（上記）
+- `docs/`：ルール（`rules.md`）・局面の番号の付け方（`format.md`）・公開用の形式（`web-format.md`）
+
+全部で約19GBです。ふだんの練習や調べ物で、全部をダウンロードする必要はありません。コミットのハッシュを固定した resolve URL から、必要な索引と圧縮した塊だけを HTTP の Range 要求で読めます（練習サイトも、この方法で読んでいます）。
 
 - 練習サイト：https://imaeakira.github.io/mancala-basic-solved/
 - コード：https://github.com/imaeakira/mancala-basic-solved
@@ -45,12 +91,24 @@ tags:
 
 このデータと文書は CC BY 4.0 で提供します。出典として次を示してください。
 
-> imaeakira, マンカラ・ベーシックの勝敗表（v2）, 2026, https://huggingface.co/datasets/imaeakira/mancala-basic-solved
+> imaeakira, マンカラ・ベーシックの完全勝敗表（6穴4石）, 2026, https://huggingface.co/datasets/imaeakira/mancala-basic-solved
 
 # English
 
-An independent educational and research dataset for Mancala Basic under the exact rules in `docs/rules.md`. Each value represents a win (1) or loss (0) for the side to move. Dense layers cover all positions with at most 42 stones on the board; layers 43–48 cover only positions reachable from the initial position. Missing entries do not mean losses. The data are stored as indexed, independently compressed binary pages suitable for anonymous HTTP byte-range requests. See `docs/format.md` and `docs/web-format.md` for reproducibility, and `v2/stats.json` for coverage and counts. The dataset is not an official product or organization resource.
+## Mancala Basic: complete win/loss table (6 pits × 4 stones)
 
-The source table covers all 1,399,358,844,975 positions with at most 48 stones and was computed by retrograde analysis. Two independently written solvers agree bit-for-bit (SHA-256) on all 276 blocks with at most 22 stones; all positions with at most 27 stones agree with an earlier independent table; for the reachable positions with 43–48 stones, two independent implementations agree on the per-layer counts, terminal counts and two aggregate 64-bit fingerprints (hsum and hxor; not a byte-level SHA-256 comparison of the full lists); and an independently written checker verified, for all 1,399,358,844,975 positions, that each value is consistent with the values after every legal move and that the per-block manifests match, with zero mismatches. Code (original code MIT; bundled zlib under the zlib License): https://github.com/imaeakira/mancala-basic-solved. Practice site: https://imaeakira.github.io/mancala-basic-solved/.
+This dataset gives the game-theoretic result (a win or a loss for the player to move, with perfect play by both sides) of every position that can arise in Mancala Basic started from the standard board: six pits on each side with four stones in every pit (48 stones). The rules follow "Mancala Basic" as published by the Japan Recreation Association ([PDF, Japanese](https://recreation.or.jp/WP_ORJP/wp-content/uploads/mancala_basic.pdf)); `docs/rules.md` is the normative version, including the details the leaflet leaves open. It is an independent educational and research dataset, not an official product or organization resource.
 
-License: CC BY 4.0 (data and documents). The code in the GitHub repository is MIT-licensed, except bundled third-party software (zlib: zlib License). Please cite: imaeakira, Mancala Basic winning-position table (v2), 2026, https://huggingface.co/datasets/imaeakira/mancala-basic-solved
+**Result.** The initial position is a first-player win. Of the 10 ways to play the first turn (counting the extra turns earned when the last stone lands in a goal), only 3→5 and 3→6 win; the other 8 lose (pits are numbered 1–6 from each player's left).
+
+**Coverage.** All positions with at most 42 stones on the board (343,006,888,770 positions, regardless of reachability) and the positions with 43–48 stones that are reachable from the initial position (208,980,935). Values are 1 = win and 0 = loss for the player to move. Stones in the goals are not points: the first player whose six pits are all empty wins. Positions with 43–48 stones that are missing from the table are unreachable, not losses.
+
+**Dataset Viewer.** The full table uses a custom binary format for byte-range reads, so the viewer shows two small tables derived from it (made by `web/tools/make_viewer_tables.py` in the code repository): `summary` (1,097 rows: the number of positions and the wins for the player to move, by stones on the board and by how they are split between the two sides) and `opening` (5,958 rows: every position after up to five sowings from the start, with the result and the winning pits).
+
+**Method and verification.** The source table covers all 1,399,358,844,975 positions with at most 48 stones and was computed by retrograde analysis. An independently written checker verified, for every position, that its value is consistent with the values after every legal move, and that the per-block manifests (counts, wins and SHA-256) match, with zero mismatches (2026-12-10). The conversion to the published format compares every value with the source table, block by block.
+
+**Files.** `data/manifest.json` (blocks, counts and sizes), `data/stats.json` (coverage and conversion checks), `data/nNN/AXX_BYY.idx` and `.dat` (the index and the compressed pages for NN stones on the board, with XX on the mover's side and YY on the opponent's side), `viewer/` (the small tables above) and `docs/` (rules, position numbering and the published format). About 19 GB in total; use commit-pinned resolve URLs and HTTP range requests to read only the index entries and compressed pages you need.
+
+Code (original code MIT; bundled zlib under the zlib License): https://github.com/imaeakira/mancala-basic-solved. Practice site (Japanese): https://imaeakira.github.io/mancala-basic-solved/.
+
+License: CC BY 4.0 (data and documents). Please cite: imaeakira, Mancala Basic complete win/loss table (6 pits × 4 stones), 2026, https://huggingface.co/datasets/imaeakira/mancala-basic-solved

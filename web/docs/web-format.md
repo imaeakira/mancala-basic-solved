@@ -1,20 +1,22 @@
-# 公開用データ形式 v2（2026-12-08）
+# 公開用データ形式（2026-12-08）
 
-ルール・区画・番号・勝敗の定義は `rules.md` と `format.md` v1/v1.1 が正本。1=手番の人の勝ち、0=負け。手番が移る着手は子の値を反転する。v1 の形式は `web/docs/web-format-v1.md` に保存。v2 は密な区画を同じバイト列のまま残し、疎な区画を追加する。全整数は特記がなければ符号なし64bit little-endian（以下 u64）。HTTP Range の終端は inclusive、ファイル範囲の記述 `[lo,hi)` は exclusive。圧縮は独立した raw deflate (RFC 1951)。
+ルール・区画・番号・勝敗の定義は `rules.md` と `format.md` v1/v1.1 が正本。1=手番の人の勝ち、0=負け。手番が移る着手は子の値を反転する。目録の `version` は形式の番号で、この形式は 2（開発の途中で使った、密な区画だけの形式 1 と区別するため。形式 1 は `web/docs/web-format-v1.md` に保存）。形式 2 は、形式 1 の密な区画を同じバイト列のまま残し、疎な区画を追加する。全整数は特記がなければ符号なし64bit little-endian（以下 u64）。HTTP Range の終端は inclusive、ファイル範囲の記述 `[lo,hi)` は exclusive。圧縮は独立した raw deflate (RFC 1951)。
 
 ## 1. 置き方と目録
 
-`DATA_BASE` はデータセットのコミット固定 resolve URL の末尾 `/` まで（開発は `./data/`）。
+Hugging Face のデータセットでは、表のファイルを `data/` に置く（2026-12-10 に、公開した最初のコミットの `v2/` から名前だけ変えた。中身は同じ）。
 
 ```
-v2/manifest.json
-v2/stats.json
-v2/n00/A00_B00.idx
-v2/n00/A00_B00.dat
+data/manifest.json
+data/stats.json
+data/n00/A00_B00.idx
+data/n00/A00_B00.dat
 ...
-v2/n48/A24_B24.idx
-v2/n48/A24_B24.dat
+data/n48/A24_B24.idx
+data/n48/A24_B24.dat
 ```
+
+練習サイトの読み込みの部品（`web/site/data.mjs`）は、今は `DATA_BASE`（コミット固定の resolve URL の末尾 `/` まで。開発は `./data/`）の後ろに `v2/` を足して読む。同梱の小さい表は `web/site/data/v2/` にある。公開しているサイトは、表を `v2/` に置いていた最初のコミットに固定している。
 
 目録の例（説明用）：
 
