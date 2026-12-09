@@ -1,0 +1,14 @@
+{
+  "version": 2,
+  "rules": "mancala-basic-48",
+  "dense_max": 2,
+  "blocks": [
+    {"n": 2, "A": 1, "B": 1, "kind": "dense", "positions": 36, "wins": 21, "count": 36, "published_wins": 21},
+    {"n": 3, "A": 0, "B": 3, "kind": "sparse", "positions": 56, "wins": 56, "count": 2, "published_wins": 2},
+    {"n": 3, "A": 1, "B": 2, "kind": "sparse", "positions": 126, "wins": 80, "count": 7, "published_wins": 4},
+    {"n": 3, "A": 2, "B": 1, "kind": "sparse", "positions": 126, "wins": 67, "count": 5, "published_wins": 2},
+    {"n": 3, "A": 3, "B": 0, "kind": "sparse", "positions": 56, "wins": 0, "count": 0, "published_wins": 0},
+    {"n": 4, "A": 0, "B": 4, "kind": "sparse", "positions": 126, "wins": 126, "count": 0, "published_wins": 0},
+    {"n": 4, "A": 2, "B": 2, "kind": "sparse", "positions": 441, "wins": 250, "count": 3, "published_wins": 3}
+  ]
+}

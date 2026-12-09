@@ -102,7 +102,7 @@ def run():
             # between checks. Only the victory effect is paused by the probe.
             p=b.new_page(viewport={'width':1366,'height':657});boot(p,'puzzles')
             q=json.loads((ROOT/'site/content/puzzles.json').read_text(encoding='utf-8'))['puzzles'][0]
-            p.get_by_label('演出の速さ').select_option('fast')
+            p.locator('.puzzle-tools > summary').click();p.get_by_label('演出の速さ').select_option('fast')
             p.locator(f'.board [data-slot="{q["winning"][0]-1}"]').click()
             p.get_by_role('button',name='最後まで自動で進める').click(timeout=20000)
             expect(p.locator('.puzzle-stage.victory')).to_be_visible(timeout=30000);assert starts(p)==1;end_light(p)
