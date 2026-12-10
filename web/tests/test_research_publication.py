@@ -48,7 +48,7 @@ class ResearchPublication(unittest.TestCase):
                     build(path)
 
     def test_bundled_output_is_rebuilt_byte_for_byte(self):
-        data = build(ROOT / 'tests/fixtures/research_publication/published_manifest.json')  # 公開した表の目録の写し（Hugging Face の data/manifest.json と同じバイト）
+        data = build(ROOT / 'tests/fixtures/research_publication/published_manifest.json', ROOT / 'tests/fixtures/research_publication/reachable_layers.tsv')  # 公開した表の目録の写し（Hugging Face の data/manifest.json と同じバイト）
         self.assertEqual(encode(data), (ROOT / 'site/content/research-publication.json').read_bytes())
         self.assertEqual([(x['stones'], x['positions'], x['wins']) for x in data['reachable']], [
             (48, 12, 12), (47, 343, 204), (46, 12635, 6641),

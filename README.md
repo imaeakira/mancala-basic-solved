@@ -2,7 +2,7 @@
 
 日本レクリエーション協会の「マンカラ・ベーシック」（6つの穴×2列・各穴4個・両方のゴールに配る・先に自陣を空にした人の勝ち）について、盤上の石が48個以下の**全 1,399,358,844,975 局面**の勝敗を、後退解析で求めたプロジェクトです。
 
-- **結果**：初期局面は、双方が最善を尽くせば**先手の勝ち**です。先手の最初の手番の指し方（続けて指す手を含めて10通り）のうち、勝てるのは **③→⑤** と **③→⑥** の2通りだけで、ほかの8通りは後手の勝ちになります（穴の番号は各自から見て左から①〜⑥）。
+- **結果**：初期局面は、双方が最善を尽くせば**先手の勝ち**です。先手の最初の手番の指し方（続けて指す手を含めて10通り）のうち、勝てるのは **③→⑤** と **③→⑥** の2通りだけで、ほかの8通りは後手の勝ちになります（練習用サイトと同じ公式マニュアルの番号：手前の陣は左から1〜6番、右のゴールは7番、奥の陣は右から8〜13番、左のゴールは14番。ここでは先手を手前に置きます）。
 - **到達可能な局面**：初期盤面から到達可能な局面は 130,544,865,161 局面で、48石以下の全局面の約9.33%です。42石以下では 130,335,884,226 局面（42石以下の全局面の38.00%）です（[`research/reach42/results/`](research/reach42/results/README.md)）。
 - **練習用サイト（大人向け）**：https://imaeakira.github.io/mancala-basic-solved/adult.html
 - **練習用サイト（子ども向け）**：https://imaeakira.github.io/mancala-basic-solved/
@@ -50,7 +50,7 @@
 
 This project computes, by retrograde analysis, the game-theoretic value of **all 1,399,358,844,975 positions** with at most 48 stones of "Mancala Basic" as described by the Japan Recreation Association (two rows of six pits, four stones per pit, stones are sown into both stores, and the first player to empty their own row wins).
 
-- Result: with perfect play the initial position is a **first-player win**. Of the 10 possible first turns (counting extra moves), only ③→⑤ and ③→⑥ win; the other 8 lose (pits are numbered ①–⑥ from each player's left).
+- Result: with perfect play the initial position is a **first-player win**. Of the 10 possible first turns (counting extra moves), only ③→⑤ and ③→⑥ win; the other 8 lose (using the manual's numbering as on the practice site: near pits 1–6 from left to right, right store 7, far pits 8–13 from right to left, left store 14; the first player is shown on the near side here).
 - Reachable positions: 130,544,865,161 positions (about 9.33% of all positions with at most 48 stones) are reachable from the initial position; among the positions with at most 42 stones, 130,335,884,226 (38.00%) are reachable ([`research/reach42/results/`](research/reach42/results/README.md), in Japanese).
 - Practice site for adults (Japanese): https://imaeakira.github.io/mancala-basic-solved/adult.html
 - Practice site for children (Japanese): https://imaeakira.github.io/mancala-basic-solved/
