@@ -23,7 +23,7 @@ SIZES = [(1366,657),(1280,720),(1536,730),(1440,900),(1920,970),
 # Observe rendered child text, including short-lived feedback and accessible labels.
 # A parent paragraph may use kanji; its controls are checked separately by the UI tests.
 HAN_MONITOR = r"""(()=>{
- const han=/[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]/u,seen=new Set();window.__kidsHan=[];
+ const han=/[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]|データ/u,seen=new Set();window.__kidsHan=[];
  const visible=e=>!!e&&e.getClientRects().length>0&&getComputedStyle(e).visibility!=='hidden'&&!e.closest('[hidden],[aria-hidden="true"],script,style,noscript');
  const excluded=e=>e.closest('#kids')&&document.querySelector('#kids')?.dataset.screen==='parent';
  function record(e,text,kind){if(!text||!han.test(text)||!visible(e)||excluded(e))return;const screen=document.querySelector('#kids')?.dataset.screen||'loading',key=screen+'|'+kind+'|'+text;if(seen.has(key))return;seen.add(key);const event={screen,kind,text:text.trim(),element:e.tagName.toLowerCase()};window.__kidsHan.push(event);window.__reportKidsHan?.(event).catch(()=>{})}
@@ -54,7 +54,7 @@ class KidsBrowser:
     def boot(self, p, stored=None, offline=False):
         stored = {'sound':False,'speed':'instant','speedVersion':2} if stored is None else stored
         p.on('pageerror',lambda e:self.errors.append(str(e)))
-        p.expose_function('__reportKidsHan',lambda event:self.errors.append('child kanji: '+json.dumps(event,ensure_ascii=False)))
+        p.expose_function('__reportKidsHan',lambda event:self.errors.append('child text: '+json.dumps(event,ensure_ascii=False)))
         if not self.bridge:
             p.add_init_script(HAN_MONITOR)
         if not self.bridge:

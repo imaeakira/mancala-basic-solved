@@ -7,6 +7,7 @@ import hashlib
 import json
 from pathlib import Path
 from model import validate, terminal, moves, action_value
+from kids_display_numbers import opening_numbers
 
 SOURCES = ('opening_root.tsv', 'first_turn.tsv', 'opening_tree.tsv', 'opening_strategy.tsv')
 
@@ -113,7 +114,7 @@ def convert(directory):
         if tree[p]['boundary'] == 'expanded':
             want = {p+str(m)} if m is not None else {p+str(h+1) for h, *_ in moves(tree[p]['board'])}
         require(actual == want, f'strategy children {p}')
-    return dict(version=1, initial=initial, depth=depth, firstTurns=completed, nodes={p:{k:v for k,v in tree[p].items() if k != 'boundary'} for p in sorted(tree)}, sourceSha256={name:hashlib.sha256((directory/name).read_bytes()).hexdigest() for name in SOURCES})
+    return dict(version=1, initial=initial, depth=depth, firstTurns=[dict(x, displayPath=[int(h) for h in x['path']]) for x in completed], nodes=opening_numbers({p:{k:v for k,v in tree[p].items() if k != 'boundary'} for p in sorted(tree)}), sourceSha256={name:hashlib.sha256((directory/name).read_bytes()).hexdigest() for name in SOURCES})
 
 
 def main():

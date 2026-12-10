@@ -50,7 +50,7 @@ def run():
             if name in ('phone','landscape','tablet','desktop'):shot(p,name+'_quick_game')
             # Starting by scrolling the full settings screen must not hide the board.
             p.locator('#home-link').click();p.get_by_role('button',name='じぶんで えらぶ',exact=False).click();p.get_by_role('button',name='はじめる！').scroll_into_view_if_needed();p.get_by_role('button',name='はじめる！').click();expect(p.locator('.kid-pit.playable')).to_have_count(6);in_view(p)
-            assert p.locator('.pit-number').all_text_contents()==[str(i) for i in range(1,7)]*2
+            assert p.locator('.pit-number').all_text_contents()==[str(i) for i in range(1,15)]
             p.locator('[data-slot="7"]').tap();expect(p.locator('.game-message')).to_contain_text('じぶんの ばんの あな');assert ring(p)==[1]*6+[0]+[1]*6+[0]
             p.close()
         print('PASS one-click quick start, setup scroll reset, visible board and >=44px targets at 320/390/844 landscape/820/1280, numbered holes, wrong-side feedback')

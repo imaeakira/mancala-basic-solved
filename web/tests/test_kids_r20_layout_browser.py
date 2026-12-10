@@ -55,15 +55,15 @@ def run():
                 for kind in ['all','set','accessory','clothes','food','companion','background']:
                     p.locator(f'[data-shop-kind="{kind}"]').click()
                     seen=p.locator('.shop-item[data-price]').evaluate_all('(xs)=>xs.map(x=>({id:x.dataset.shopItem,price:Number(x.dataset.price)}))')
-                    prices=[x['price'] for x in seen]
-                    assert prices==sorted(prices),(kind,seen)
-                    expected=sorted([x for x in fixture if x['price']>0 and (kind=='all' or x['kind']==kind)],key=lambda x:x['price'])
+                    kinds=['set','accessory','clothes','food','companion','background']
+                    expected=[x for group in kinds if kind in ('all',group) for x in sorted([x for x in fixture if x['price']>0 and x['kind']==group],key=lambda x:x['price'])]
                     assert [x['id'] for x in seen]==[x['id'] for x in expected],(kind,seen)
+                    if kind=='all':assert p.locator('[data-shop-category]').evaluate_all('xs=>xs.map(x=>x.dataset.shopCategory)')==kinds
                     h.child_text(p);h.balances(p)
                     h.screenshot(p,f'{label}_shop_{kind}')
                     p.locator('[data-shop-filter="buyable"]').click()
-                    available=p.locator('.shop-item[data-price]').evaluate_all('(xs)=>xs.map(x=>Number(x.dataset.price))')
-                    assert available==sorted(available),(kind,available)
+                    available=p.locator('.shop-item[data-price]').evaluate_all('(xs)=>xs.map(x=>x.dataset.shopItem)')
+                    assert available==[x['id'] for x in expected if x['id'] in available],(kind,available)
                     p.locator('[data-shop-filter="buyable"]').click()
                 h.home(p);p.locator('#parent').click()
                 paras=p.locator('.parent-help p,.parent-help dd,.parent-help li').all_inner_texts()

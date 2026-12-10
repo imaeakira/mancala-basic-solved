@@ -98,10 +98,10 @@ def run():
                 for challenge in [False,True]:
                     setup(p,challenge);choose(p,4,'second');warning(p,'じぶんからなら');shot(p,label+('_challenge' if challenge else '')+'_warn4second');choose(p,3,'first');warning(p,'あいてからなら');shot(p,label+('_challenge' if challenge else '')+'_warn3first');choose(p,4,'random');warning(p,'あいてから');shot(p,label+('_challenge' if challenge else '')+'_warn_random');choose(p,4,'first');expect(p.locator('.setup-decision .teacher-warning')).to_be_hidden();choose(p,3,'random');warning(p,'じぶんから');p.evaluate('Math.random=()=>0');button(p,'はじめる！').click()
                     if challenge:expect(p.locator('.opening-note.teacher-warning')).to_contain_text('まけない');expect(p.locator('.opening-note')).to_contain_text('じゃんけん')
-                    else:expect(p.locator('.opening-note')).to_be_hidden();expect(p.locator('.position-line')).to_have_attribute('data-outcome','unknown');expect(p.locator('.teacher-note')).to_contain_text('データを よめない')
+                    else:expect(p.locator('.opening-note')).to_be_hidden();expect(p.locator('.position-line')).to_have_attribute('data-outcome','unknown');expect(p.locator('.teacher-note')).to_contain_text('こたえを よめない')
                     shot(p,label+('_challenge' if challenge else '')+'_game_warning')
                 # Actual 4/second, including the handover from the teacher.
-                setup(p);choose(p,4,'second');button(p,'はじめる！').click();ready(p);expect(p.locator('.position-line')).to_have_attribute('data-outcome','unknown');expect(p.locator('.teacher-note')).to_contain_text('データを よめない');shot(p,label+'_game_warn4second')
+                setup(p);choose(p,4,'second');button(p,'はじめる！').click();ready(p);expect(p.locator('.position-line')).to_have_attribute('data-outcome','unknown');expect(p.locator('.teacher-note')).to_contain_text('こたえを よめない');shot(p,label+'_game_warn4second')
                 # Ordinary matches do not show count prompts, even after several child moves.
                 setup(p);choose(p,4,'first',0);button(p,'はじめる！').click();ready(p);button(p,'ヒント').click();expect(p.locator('.board-wrap')).to_have_class(re.compile('rule-hint'));expect(p.locator('.hint-note').filter(has_text='かてる ては まだ')).to_contain_text('もういっかい');assert p.locator('.kid-pit.marked[data-slot="2"]').count()==1;shot(p,label+'_rule_hint')
                 for i in range(4):

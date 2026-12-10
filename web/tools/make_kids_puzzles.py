@@ -43,7 +43,7 @@ def make(source, legacy, data):
             raise ValueError(f'analysis mismatch: {id_}')
         if id_ in ids:
             raise ValueError('duplicate id')
-        result.append(dict(id=id_, board=list(board), level=level, winning=wins))
+        result.append(dict(id=id_, board=list(board), level=level, winning=wins, displayWins=wins))
         seen.add(tuple(board)); ids.add(id_); counts[level] += 1
 
     for q in old:

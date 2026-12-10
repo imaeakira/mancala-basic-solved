@@ -1,0 +1,12 @@
+PASS full48: 7 tables, 132 original rows, 976 original data cells unchanged; regenerated summary byte-identical
+PASS small_result: 7 tables, 65 original rows, 440 original data cells unchanged; regenerated summary byte-identical
+PASS endgame=0: saved-TSV-shaped fixture, correct scope and empty/nonempty wording
+PASS endgame=4: saved-TSV-shaped fixture, correct scope and empty/nonempty wording
+PASS 660 marginal-histogram cases: only uniquely bounded all-winning counts used
+PASS review examples: original 4/8-stone avoid counts, 2/3-stone counts, 43/47/48-stone statistics verified from saved TSVs
+PASS independently generated 0..8-stone table: 125970 values vs one-stone-at-a-time minimax; 119965 nonterminal positions, all winning moves and 3 rule choices; supplemental census exact
+PASS review counterfactual (local oracle only, not stored TSV): board winner 6, avoid picks 6 -> 5; 4 stones 557 -> 553 / 655; 8 stones 30092 -> 29829 / 42788
+ALL DOCS R1 TESTS PASS
+PASS base SHA-256 785506f25f81ea205fbbfb260febfb4ef2a01da8af81b4d10cd7b76164bd22b1
+PASS 69/73 original files byte-identical; only the four requested originals changed; 37 original TSVs and 13 C++ source/header files unchanged
+PASS original-summary fixtures exactly match the corresponding base archive entries

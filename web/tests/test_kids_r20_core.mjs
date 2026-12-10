@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
-import {loadProgress,saveProgress,STORAGE_KEY,exportProgress,parseProgress,RECORD_FORMAT,RECORD_VERSION,starCount,spendableStars,rewardPractice,awardBadge,rememberMistake,forgetMistake,noteKey,COUNTING_QUESTIONS,lastLanding,SHOP_ITEMS,sortedShopItems,TIP_IDS} from '../site/kids-core.mjs';
+import {loadProgress,saveProgress,STORAGE_KEY,exportProgress,parseProgress,RECORD_FORMAT,RECORD_VERSION,starCount,spendableStars,rewardPractice,awardBadge,rememberMistake,forgetMistake,noteKey,COUNTING_QUESTIONS,lastLanding,SHOP_ITEMS,SHOP_KINDS,sortedShopItems,TIP_IDS} from '../site/kids-core.mjs';
 import {sow,validate,terminal} from '../site/model.mjs';
 
 const store=value=>{const map=new Map(value?[[STORAGE_KEY,JSON.stringify(value)]]:[]);return {getItem:k=>map.get(k)??null,setItem:(k,v)=>map.set(k,v),clear:()=>map.clear()}};
@@ -61,9 +61,12 @@ test('R20 24 counting questions grow in length, cover both goals and wrap, and u
  assert.ok(goals.has(6));assert.ok(goals.has(13));assert.ok(COUNTING_QUESTIONS.some(q=>q.board[q.hole]>14));
 });
 
-test('R20 every catalog tab is stable in ascending numeric price; achievement gifts remain separate at the end',()=>{
- for(const kind of ['all',...new Set(SHOP_ITEMS.map(x=>x.kind))]){
-  const source=SHOP_ITEMS.filter(x=>kind==='all'||x.kind===kind),sorted=sortedShopItems(kind),paid=sorted.filter(x=>!x.gift),gifts=sorted.filter(x=>x.gift);
+test('R22 catalog order: tab groups, stable price ties within each group, gifts last within group',()=>{
+ const kinds=SHOP_KINDS.map(([kind])=>kind);
+ assert.deepEqual(sortedShopItems('all').map(x=>x.id),kinds.flatMap(kind=>sortedShopItems(kind).map(x=>x.id)));
+ assert.equal(sortedShopItems('all').length,SHOP_ITEMS.length);
+ for(const kind of kinds){
+  const source=SHOP_ITEMS.filter(x=>x.kind===kind),sorted=sortedShopItems(kind),paid=sorted.filter(x=>!x.gift),gifts=sorted.filter(x=>x.gift);
   assert.equal(sorted.length,source.length);assert.deepEqual(paid.map(x=>x.price),paid.map(x=>x.price).sort((a,b)=>a-b));assert.deepEqual(sorted.slice(paid.length),gifts);
   for(const price of new Set(paid.map(x=>x.price)))assert.deepEqual(paid.filter(x=>x.price===price).map(x=>x.id),source.filter(x=>!x.gift&&x.price===price).map(x=>x.id));
  }

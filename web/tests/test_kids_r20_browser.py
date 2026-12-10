@@ -27,7 +27,9 @@ def run():
             for w,h,label in [(390,844,'phone390'),(1366,657,'pc1366')]:
                 p=b.new_page(viewport={'width':w,'height':h},reduced_motion='reduce',accept_downloads=True)
                 env.boot(p,stored=legacy)
-                parent(p);click(p,'もじを ひらく');text=p.get_by_label('うつす きろく',exact=True).input_value();exported=json.loads(text);expected=exported['progress']
+                parent(p);assert not p.get_by_role('button',name='もじを ひらく',exact=True).count()
+                p.evaluate("Object.defineProperty(navigator,'clipboard',{value:{writeText:async text=>{window.__copiedRecord=text}},configurable:true})")
+                click(p,'もじを コピーする');expect(p.locator('.transfer-status')).to_contain_text('コピーしたよ');text=p.evaluate('window.__copiedRecord');exported=json.loads(text);expected=exported['progress'];expect(p.get_by_label('うつす きろく',exact=True)).to_be_hidden()
                 assert exported['version']==3 and 'daily:2026-12-09' in expected['badges']
                 with p.expect_download() as event:click(p,'ファイルに かきだす')
                 download=event.value
@@ -69,7 +71,7 @@ def run():
                 expect(p.locator('.teacher-setup-note')).to_have_attribute('data-mode','exact',timeout=15000);expect(p.locator('.teacher-setup-note')).to_contain_text('ぜんぶの こたえ');shots(p,label,'teacher_exact')
                 click(p,'はじめる！');screen(p,'game');expect(p.locator('.round-reward')).to_be_hidden();expect(p.locator('.teacher-note')).to_have_attribute('data-mode','exact',timeout=15000);env.child_text(p);shots(p,label,'teacher_game')
                 setup(p);p.locator('[data-opponent="3"]').click();p.locator('[data-size="4"]').click();p.locator('[data-start-side="second"]').click();expect(p.locator('.teacher-setup-note')).to_have_attribute('data-mode','approximate',timeout=20000)
-                expect(p.locator('.teacher-setup-note')).to_contain_text('データを よめない');click(p,'はじめる！');expect(p.locator('.teacher-note')).to_have_attribute('data-mode','approximate',timeout=20000);shots(p,label,'teacher_offline');env.child_text(p)
+                expect(p.locator('.teacher-setup-note')).to_contain_text('こたえを よめない');click(p,'はじめる！');expect(p.locator('.teacher-note')).to_have_attribute('data-mode','approximate',timeout=20000);shots(p,label,'teacher_offline');env.child_text(p)
                 print('PASS',label,'all n/side/reward cases; complete bundled data exact, unavailable data message',flush=True)
                 setup(p);assert p.get_by_role('button',name='4こずつの はじめの れんしゅう',exact=True).count()==0;click(p,'ふたりで あそぶ')
                 p.locator('[data-friend-seat="0"][data-avatar="amber"]').click();p.locator('[data-friend-seat="1"][data-avatar="indigo"]').click();p.locator('[data-size="1"]').click();env.child_text(p);shots(p,label,'friend_setup',True)
@@ -105,7 +107,7 @@ def run():
                 expect(box.locator('#kids')).to_have_attribute('data-screen','home')
                 box.locator('#parent').click()
                 frame=next(f for f in p.frames if f!=p.main_frame)
-                frame.evaluate("Object.defineProperty(navigator,'clipboard',{value:undefined,configurable:true})")
+                frame.evaluate("Object.defineProperty(navigator,'clipboard',{value:undefined,configurable:true});document.execCommand=()=>false")
                 box.get_by_role('button',name='もじを コピーする',exact=True).click()
                 copied=box.get_by_label('うつす きろく',exact=True).input_value()
                 assert json.loads(copied)['progress']==expected

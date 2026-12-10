@@ -1,0 +1,8 @@
+n	positions	winning_n	rightmost_correct_n	extra_right_correct_n	finish_safe_extra_own_correct_n	choice_n	rightmost_choice_correct_n	extra_right_choice_correct_n	finish_safe_extra_own_choice_correct_n
+2	36	21	21	21	21	0	0	0	0
+3	252	147	135	135	135	12	0	0	0
+4	1113	655	557	557	557	105	7	7	7
+5	3864	2308	1803	1804	1804	568	63	64	64
+6	11452	6831	5075	5081	5082	2094	338	344	345
+7	30240	17896	12853	12854	12862	6294	1251	1252	1260
+8	73008	42788	30061	30125	30139	16865	4138	4202	4216

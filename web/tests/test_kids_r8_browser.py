@@ -99,9 +99,11 @@ def run():
         shot(p,'review_pc',full=False);p.set_viewport_size({'width':390,'height':844});shot(p,'review_phone');startpos=ring(p);p.get_by_role('button',name='つぎの て ›',exact=True).click();nextp,same,_,goals=sow((2,)*12,0);physical=nextp if same else nextp[6:]+nextp[:6];assert ring(p)==list(physical[:6])+[goals[0]]+list(physical[6:])+[goals[1]];p.get_by_role('button',name='‹ まえの て',exact=True).click();assert ring(p)==startpos
         p.get_by_role('button',name='かてる ての さきを みる').click();expect(p.locator('.game-message')).to_contain_text('6ばんは かてる て');p.get_by_role('button',name='つぎの てを みる ›').click();expect(p.locator('.game-message')).to_contain_text('いまは よめない');assert not p.get_by_role('button',name='つぎの てを みる ›').count();shot(p,'review_unknown');p.get_by_role('button',name='じっさいの てに もどる').click();assert ring(p)==startpos;print('PASS R8 real 24-stone win acknowledges opponent error, compact replay, forward/back, verified opening then stops on missing table')
         # Actual 12-stone challenge, known reachable missed-win position inside the 10-stone table.
+        if '--throttle' in sys.argv:
+            cdp=p.context.new_cdp_session(p);cdp.send('Emulation.setCPUThrottlingRate',{'rate':20})
         start(p,1,True)
         for h in [0,1,3,2]:pick(p,h);ready(p)
-        pick(p,0);finish(p);stored=saved(p);p.get_by_role('button',name='ふりかえり',exact=True).click();expect(p.locator('.review-nav')).to_be_visible()
+        pick(p,0);finish(p);expect(p.locator('.active-game')).to_have_attribute('data-analysis-pending','0',timeout=90000);stored=saved(p);assert any(n['board']==[1,0,0,1,3,2,0,0,0,0,0,3] and n['hole']==0 for n in stored['notes']);p.get_by_role('button',name='ふりかえり',exact=True).click();expect(p.locator('.review-nav')).to_be_visible()
         target=[1,0,0,1,3,2,0,0,0,0,0,3]
         # Locate the exact missed-win board in actual history (there may be earlier points).
         while not p.get_by_role('button',name='‹ まえの て').is_disabled():p.get_by_role('button',name='‹ まえの て').click()
@@ -120,6 +122,8 @@ def run():
             physical=board if turn==0 else board[6:]+board[:6];expect(p.locator('.review-step')).to_contain_text(f'{moves_seen}て');assert ring(p)==list(physical[:6])+[goals[0]]+list(physical[6:])+[goals[1]]
         else:raise AssertionError('line not terminal')
         assert (turn if terminal(board)==1 else 1-turn)==0 and opponent_seen;expect(p.locator('.game-message')).to_contain_text('きみの かち');assert saved(p)==stored;shot(p,'review_line_end');print(f'PASS R8 real 10-stone missed win: exact line to terminal, {moves_seen} legal steps, opponent responses certified, no reward or record mutation')
+        if '--throttle' in sys.argv:
+            cdp.send('Emulation.setCPUThrottlingRate',{'rate':1});print('PASS R8 CPU throttle 20x for challenge/review')
         assert not errors,errors;b.close()
     finally:server.shutdown();server.server_close()
 if __name__=='__main__':run()

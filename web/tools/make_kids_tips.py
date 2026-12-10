@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 from make_kids_opening import convert, rows, holes, board_of, require
 from model import moves, sow, terminal
+from kids_display_numbers import tip_numbers
 
 # Fixed selection, not an arbitrary statistical rule. Each walk example is
 # from a simulated game starting at the real 48-stone initial position.
@@ -61,7 +62,7 @@ def make(directory):
         result[key] = items
     for key, items in result.items():
         require(len(items) == 8 and len({tuple(q['board']) for q in items}) == 8, f'duplicate or incomplete card: {key}')
-    return {'version': 1, 'initial': 4, 'cards': result}
+    return {'version': 1, 'initial': 4, 'cards': {key: [tip_numbers(q, nodes) for q in items] for key, items in result.items()}}
 
 
 def main():
