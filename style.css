@@ -558,3 +558,23 @@ body[data-tab=puzzles] .puzzle-stage .board{margin-block:5px 13px}
  .result-choice-pair small{font-size:10px}
  .result-choice-pair{gap:1px}
 }
+
+/* R16: clear opponent descriptions and a numeric, labelled stacked chart. */
+.opponent-level-guide ul{padding-inline-start:1.3em;margin:10px 0 14px}
+.opponent-level-guide li{margin-block:8px;font-size:14px;line-height:1.65}
+.endgame-chart{display:grid;gap:12px;margin:16px 0;min-width:0}
+.endgame-legend{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:13px;font-weight:650}
+.endgame-legend>span,.endgame-category{display:flex;align-items:center;gap:5px;min-width:0}
+.endgame-key{display:inline-block;width:11px;height:11px;border-radius:2px;flex:none;border:1px solid #253b3533}
+.endgame-k0{background:#377e65}.endgame-k1{background:#b3684c}.endgame-k2{background:#b9c4c0}
+.endgame-chart-row{border:1px solid var(--line);border-radius:10px;padding:12px;background:#fffdf8;min-width:0}
+.endgame-row-title{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13px;color:var(--muted);margin-bottom:6px}
+.endgame-row-title strong{font-size:17px;color:var(--ink)}
+.endgame-bar{display:flex;height:18px;overflow:hidden;border-radius:5px;background:#e1e5df}
+.endgame-bar span{display:block;height:100%;flex:none}
+.endgame-values{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:9px}
+.endgame-value{display:flex;flex-direction:column;min-width:0;font-size:12px;line-height:1.45}
+.endgame-value strong{font-size:18px;font-variant-numeric:tabular-nums}.endgame-value small{font-size:11px;color:var(--muted);overflow-wrap:anywhere}
+@media(max-width:650px){.endgame-chart-row{padding:8px}.endgame-values{gap:5px}.endgame-value{font-size:11px}.endgame-value strong{font-size:16px}.endgame-category{align-items:flex-start}.endgame-key{margin-top:3px}}
+/* The optional endgame detail is short; use page scrolling on every viewport. */
+.endgame-detail .result-table-scroll{max-height:none}
