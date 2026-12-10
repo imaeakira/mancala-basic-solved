@@ -359,8 +359,8 @@ body[data-tab=play] .match-controls{margin-bottom:8px}
  body[data-tab=puzzles] .puzzle-primary>.controls:first-child label{font-size:11px;line-height:1.2}
  body[data-tab=puzzles] .puzzle-primary>.game-stage{grid-column:2;grid-row:1/5;min-width:0}
  body[data-tab=puzzles] .puzzle-primary>.status{grid-column:1;grid-row:2;margin:0;font-size:11px;padding:5px;min-height:0}
- body[data-tab=puzzles] .puzzle-primary>.controls:nth-of-type(4){grid-column:1;grid-row:3;gap:4px;margin:0}
- body[data-tab=puzzles] .puzzle-primary>.controls:nth-of-type(4) button{font-size:11px;padding:4px 6px;min-height:32px}
+ body[data-tab=puzzles] .puzzle-primary>.puzzle-commands{grid-column:1;grid-row:3;gap:4px;margin:0}
+ body[data-tab=puzzles] .puzzle-primary>.puzzle-commands button{font-size:11px;padding:4px 6px;min-height:32px}
  body[data-tab=puzzles] .puzzle-primary>.puzzle-evaluation{grid-column:1;grid-row:4;margin:0;font-size:10px}
  body[data-tab=research] .research-modes{margin-bottom:5px}
  body[data-tab=research] .research-modes button{font-size:12px;min-height:36px;padding:4px 8px}
@@ -411,7 +411,7 @@ body[data-tab=play] .match-controls{margin-bottom:8px}
 .motion-strip[hidden]{display:none}
 body[data-tab=research] .motion-strip:not([hidden]),.result-board-stage .motion-strip:not([hidden]){background:#20382f;border-radius:8px;padding:4px 8px;margin-block:8px}
 @media(max-width:650px){.puzzle-list-dialog{padding:12px}.puzzle-primary>.controls button{font-size:12px;padding-inline:6px;min-height:36px}}
-@media(min-width:600px) and (max-height:500px) and (orientation:landscape){body[data-tab=puzzles] .puzzle-primary>.controls:nth-of-type(4){display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}body[data-tab=puzzles] .puzzle-primary>.controls:nth-of-type(4) button{font-size:10px;min-height:30px;padding:3px 2px}}
+@media(min-width:600px) and (max-height:500px) and (orientation:landscape){body[data-tab=puzzles] .puzzle-primary>.puzzle-commands{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}body[data-tab=puzzles] .puzzle-primary>.puzzle-commands button{font-size:10px;min-height:30px;padding:3px 2px}}
 
 .result-board-stage .research-experience label{color:#f3e5cb}
 
@@ -438,3 +438,105 @@ body[data-tab=research] .motion-strip:not([hidden]),.result-board-stage .motion-
 .board-editor .edit label{font-size:11px;text-align:center;align-items:stretch;gap:2px}
 .board-editor .edit input{width:100%;box-sizing:border-box;padding-inline:2px;text-align:center}
 @media(max-width:650px){.board-editor .edit-grid{grid-template-columns:minmax(22px,.55fr) repeat(6,minmax(0,1fr)) minmax(22px,.55fr);gap:4px}.board-editor .edit-row .edit{gap:3px}.board-editor .edit input{font-size:15px;min-height:42px}.board-editor .edit-goal{font-size:9px}.board-editor .edit-goal strong{font-size:14px}}
+
+/* R13: keep the whole board, but prioritize the verdict and navigation. */
+.puzzle-primary{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:5px 10px;align-items:center}
+.puzzle-primary>*{grid-column:1/-1;min-width:0}
+.puzzle-primary>.puzzle-selection{margin:0}
+.puzzle-selection label{flex-direction:row;align-items:center;gap:8px}
+.puzzle-primary>.status{grid-column:1;margin:0;min-height:0;padding:6px 8px}
+.puzzle-primary>.puzzle-evaluation{grid-column:2;margin:0;padding:4px 0}
+.puzzle-primary>.puzzle-navigation{grid-column:1;margin:0;gap:5px}
+.puzzle-primary>.puzzle-commands{grid-column:2;margin:0;gap:5px}
+.puzzle-primary>.puzzle-navigation button,.puzzle-primary>.puzzle-commands button{padding:5px 9px;min-height:36px}
+.puzzle-primary>.note,.puzzle-primary>.puzzle-tools{margin-block:0}
+.puzzle-stage .motion-strip{min-height:24px}
+.puzzle-stage .game-event{margin-top:4px}
+body[data-tab=puzzles] .puzzle-stage .board{margin-block:5px 13px}
+.action{grid-template-columns:max-content minmax(0,1fr) auto}
+.action>strong{white-space:nowrap}
+.research-action-summary{margin-bottom:5px}
+@media(max-width:900px) and (min-height:501px){
+ .research-free-columns{gap:8px}
+ .research-free-board .research-experience{margin-block:4px 0}
+ .research-free-board .controls{margin-bottom:4px}
+ .research-free-actions .actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+ .research-free-actions .action{grid-template-columns:max-content minmax(0,1fr) auto;gap:3px;padding:5px;font-size:11px;line-height:1.35;min-height:42px}
+ .research-free-actions .action .small{font-size:10px;overflow-wrap:anywhere}
+ .research-free-actions .action .tag{font-size:11px}
+ .research-free-actions h2{margin-bottom:4px}
+ .research-free-actions .note{font-size:11px;margin-block:4px}
+}
+@media(max-width:650px){
+ .puzzle-primary{grid-template-columns:minmax(0,1fr);gap:4px}
+ .puzzle-primary>.status,.puzzle-primary>.puzzle-evaluation,.puzzle-primary>.puzzle-navigation,.puzzle-primary>.puzzle-commands{grid-column:1;margin-inline:5px}
+ .puzzle-primary>.puzzle-selection{margin-inline:5px}
+ .puzzle-selection label{font-size:11px;gap:5px;flex:1;justify-content:space-between}
+ .puzzle-selection select{font-size:12px;padding:4px;min-height:36px;max-width:52%}
+ .puzzle-primary>.status{font-size:12px;line-height:1.35;padding:4px 6px;margin-block:0}
+ .puzzle-primary>.puzzle-evaluation{font-size:12px;line-height:1.35;padding:1px 0}
+ .puzzle-primary>.puzzle-navigation,.puzzle-primary>.puzzle-commands{gap:4px;margin-block:0}
+ .puzzle-primary>.puzzle-navigation button,.puzzle-primary>.puzzle-commands button{min-height:36px;padding:3px 4px;font-size:11px;line-height:1.25;flex:1 1 auto}
+ .puzzle-primary>.puzzle-commands button{white-space:nowrap}
+ .puzzle-stage{padding-block:5px}
+ .puzzle-stage .motion-strip{min-height:19px;line-height:1.2}
+ .puzzle-stage .game-event{min-height:20px}
+ .result-trend,.result-full-reach-table{table-layout:fixed;width:100%;min-width:0}
+ .result-trend th,.result-trend td,.result-full-reach-table th,.result-full-reach-table td{white-space:normal;overflow-wrap:anywhere;font-size:11px;padding:5px 3px;line-height:1.4}
+ .result-trend th:first-child,.result-full-reach-table th:first-child{width:12%}
+ .result-trend th:last-child{width:25%}
+ .result-full-reach-table th:nth-child(2),.result-full-reach-table th:nth-child(3){width:26%}
+ .result-full-reach-table th:nth-child(4),.result-full-reach-table th:nth-child(5){width:18%}
+}
+@media(min-width:600px) and (max-height:500px) and (orientation:landscape){
+ body[data-tab=puzzles] .puzzle-primary{grid-template-columns:clamp(155px,24vw,200px) minmax(0,1fr);gap:4px 8px;align-items:start}
+ body[data-tab=puzzles] .puzzle-primary>.puzzle-selection{grid-column:1;grid-row:1}
+ body[data-tab=puzzles] .puzzle-primary>.game-stage{grid-column:2;grid-row:1/6}
+ body[data-tab=puzzles] .puzzle-primary>.status{grid-column:1;grid-row:2;margin:0;min-height:0}
+ body[data-tab=puzzles] .puzzle-primary>.puzzle-evaluation{grid-column:1;grid-row:3;margin:0;font-size:10px}
+ body[data-tab=puzzles] .puzzle-primary>.puzzle-navigation{grid-column:1;grid-row:4;display:flex;gap:3px;margin:0}
+ body[data-tab=puzzles] .puzzle-primary>.puzzle-commands{grid-column:1;grid-row:5;display:flex;gap:3px;margin:0}
+ body[data-tab=puzzles] .puzzle-primary>.puzzle-navigation button,body[data-tab=puzzles] .puzzle-primary>.puzzle-commands button{font-size:10px;padding:3px;min-height:30px}
+}
+
+@media(max-width:650px) and (min-height:501px){
+ .research-free-board .research-experience label{flex-direction:row;align-items:center;gap:5px}
+ .research-free-board .research-experience select{padding:4px 8px;min-height:36px}
+ .research-free-board .research-experience button{min-height:36px;padding:5px 8px}
+ .research-free-actions .actions{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .research-free-actions .action{grid-template-columns:minmax(0,1fr) auto;gap:2px 3px;padding:4px;min-height:44px}
+ .research-free-actions .action>div{grid-column:1/-1;grid-row:2}
+ .research-free-actions .action>.tag{grid-column:2;grid-row:1}
+ .research-free-actions .action .small{font-size:10px;line-height:1.25}
+ .research-free-actions .research-action-summary{font-size:12px;line-height:1.4}
+}
+
+/* Reading and keyboard order matches the mobile arrangement. On wide screens
+   the editor remains below the board, and evaluations remain in the right column. */
+@media(min-width:901px), (min-width:600px) and (max-height:500px) and (orientation:landscape){
+ .research-free-columns>.research-free-board,.research-free-columns>.research-free-editor{grid-column:1}
+ .research-free-columns>.research-free-actions,.research-free-columns>.research-free-explanation{grid-column:2}
+ .research-free-columns>.research-free-board,.research-free-columns>.research-free-actions{grid-row:1}
+ .research-free-columns>.research-free-editor,.research-free-columns>.research-free-explanation{grid-row:2}
+}
+
+/* The 49-layer table contains 12-digit counts. On phones the same row becomes
+   a labelled 2x2 grid so numbers are never split into fragments. */
+@media(max-width:650px){
+ .result-full-reach-table{display:block;position:relative}
+ .result-full-reach-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+ .result-full-reach-table tbody{display:block}
+ .result-full-reach-table tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 8px;padding:7px 8px;border-bottom:1px solid var(--line)}
+ .result-full-reach-table tbody th{grid-column:1/-1;width:auto!important;text-align:left;font-size:13px;padding:0 2px}
+ .result-full-reach-table tbody td{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0;padding:2px;width:auto!important;white-space:nowrap;overflow-wrap:normal;font-size:12px;font-variant-numeric:tabular-nums}
+ .result-full-reach-table td::before{content:attr(data-label);font-size:10px;color:var(--muted);white-space:normal}
+ .result-table-scroll:has(>.result-full-reach-table){max-height:none}
+ .puzzle-stage.finished .game-event.end{min-height:40px;margin-top:4px;padding:4px 8px}
+ .puzzle-stage.finished .event-text{font-size:19px}
+}
+/* Keep the terminal result prominent without pushing the navigation down. */
+.puzzle-stage.finished .game-event.end{min-height:40px;margin-top:4px;padding:4px 8px}
+.puzzle-stage.finished .event-text{font-size:19px}
+@media(max-width:650px){
+ .puzzle-primary>.puzzle-commands button{flex:1 1 0;min-width:0;white-space:normal;overflow-wrap:anywhere}
+}
