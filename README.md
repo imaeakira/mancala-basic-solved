@@ -1,5 +1,7 @@
 # マンカラ・ベーシックを全局面まで解く
 
+英語の説明は、このページの下にあります（English description is [below](#english)）。
+
 マンカラ・ベーシックで、盤上の石が48個以下の**全 1,399,358,844,975 局面**の勝敗を、後退解析で求めたプロジェクトです。このリポジトリには、解析器・検査器・攻略法の分析・練習用サイトのコードがあります。勝敗表は、初期盤面から現れ得る局面をすべて含む 343,215,869,705 局面の分を Hugging Face で公開しています（下の「Hugging Face で公開している表と、到達可能な局面」）。
 
 - 練習用サイト（大人向け）：https://imaeakira.github.io/mancala-basic-solved/adult.html
@@ -68,9 +70,9 @@
 
 このプロジェクトは個人の取り組みで、特定の団体・製品の公式のものではありません。開発には AI（Anthropic Claude・OpenAI ChatGPT・Google Gemini）の支援を使いました。
 
----
+# English
 
-# Solving Mancala Basic for every position
+## Solving Mancala Basic for every position
 
 This project computes, by retrograde analysis, the game-theoretic value of **all 1,399,358,844,975 positions** with at most 48 stones on the board in Mancala Basic. This repository contains the solvers, the checkers, the strategy analysis and the practice site; the win/loss table published on Hugging Face covers 343,215,869,705 positions, including every position reachable from the start (see "The table published on Hugging Face, and reachable positions" below).
 
@@ -80,17 +82,17 @@ This project computes, by retrograde analysis, the game-theoretic value of **all
 - Code (GitHub): https://github.com/imaeakira/mancala-basic-solved
 - Article (note, Japanese): in preparation
 
-## Rules
+### Rules
 
 The rules follow "Mancala Basic" as published by the National Recreation Association of Japan ([PDF, Japanese](https://recreation.or.jp/WP_ORJP/wp-content/uploads/mancala_basic.pdf)). The board has six pits on each side, with four stones in every pit (48 stones) at the start. Stones are sown into both goals as well, and the first player whose six pits are all empty wins (stones in the goals are not points).
 
 [`docs/rules.md`](docs/rules.md) (in Japanese) is the normative version, including the details the leaflet leaves open (for example, the starting pit is not skipped when 14 or more stones are sown: it receives the 14th stone, the 28th, and so on).
 
-## Result
+### Result
 
 With perfect play, the initial position is a **first-player win**. Of the 10 ways to play the first turn (each counted through any extra moves made when the last stone lands in a goal), only **③→⑤** and **③→⑥** win; the other 8 lose (numbering as in the official manual and on the practice site: near pits 1–6 from left to right, right goal 7, far pits 8–13 from right to left, left goal 14; the first player is on the near side here).
 
-## The table published on Hugging Face, and reachable positions
+### The table published on Hugging Face, and reachable positions
 
 The number of stones counts only the stones in the twelve pits (a stone that enters a goal leaves the board).
 
@@ -103,7 +105,7 @@ The full table of all 1,399,358,844,975 positions with at most 48 stones can be 
 
 130,544,865,161 positions, about 9.33% of all positions with at most 48 stones, are reachable from the initial position. Among the positions with at most 42 stones, 130,335,884,226 (38.00%) are reachable, and all of them are in the table on Hugging Face. Counts by number of stones are in [`research/reach42/results/layers.tsv`](research/reach42/results/layers.tsv), and the method is described in [`research/reach42/results/README.md`](research/reach42/results/README.md) (in Japanese). The count for at most 42 stones comes from a single tool and has not been checked by a second implementation (the counts for 43–48 stones agree between two independent implementations).
 
-## Contents
+### Contents
 
 | Folder | Contents |
 |---|---|
@@ -115,7 +117,7 @@ The full table of all 1,399,358,844,975 positions with at most 48 stones can be 
 | [`web/`](web/) | The practice site and the tools that convert the table to the published format |
 | [`docs/`](docs/) | Rules, table format and published format (in Japanese) |
 
-## Verification
+### Verification
 
 - On all 276 blocks with at most 22 stones, the results of two independently written solvers match down to the SHA-256 hash ([`verify/independent/tests/results/04_ref_solver_n22_manifest.tsv`](verify/independent/tests/results/04_ref_solver_n22_manifest.tsv) and [`solver/evidence/full48_manifest.tsv`](solver/evidence/full48_manifest.tsv)).
 - All positions with at most 27 stones (about 3.9 billion) agree with an earlier independent table, with zero mismatches ([`solver/evidence/r2/server_r1_results.txt`](solver/evidence/r2/server_r1_results.txt)).
@@ -124,11 +126,11 @@ The full table of all 1,399,358,844,975 positions with at most 48 stones can be 
 - The table of all positions with at most 48 stones (1,225 blocks, 1,399,358,844,975 positions): an independently written checker confirmed every value and the per-block manifest (counts, wins and SHA-256), with zero mismatches (10 December 2026). A terminal position must have the value the rules assign; any other position must be a win if at least one legal move keeps the win, and a loss if none does. The records are in [`verify/independent/evidence/full48/`](verify/independent/evidence/full48/). Together with the fact that a position never repeats ([`docs/rules.md`](docs/rules.md)), every value in the table is the game-theoretic value under the rules.
 - The conversion to the format published on Hugging Face is checked against the source, block by block. For blocks with at most 42 stones, the converted data is decompressed in full and its SHA-256, win count and size must match the source manifest; for blocks with 43–48 stones, every stored position ID and value must match the source list and the source table.
 
-## Regenerating the table
+### Regenerating the table
 
 The full table can be regenerated by following [`solver/README.md`](solver/README.md), and the per-block SHA-256 values can be compared with the manifest ([`solver/evidence/full48_manifest.tsv`](solver/evidence/full48_manifest.tsv)). The conversion to the format published on Hugging Face is done by [`web/tools/to_web.py`](web/tools/to_web.py) (usage in [`web/README.md`](web/README.md), in Japanese).
 
-## License and citation
+### License and citation
 
 - Original source code in this repository: MIT License ([`LICENSE`](LICENSE))
 - Original win/loss data and documents (including the READMEs): CC BY 4.0
