@@ -1,6 +1,7 @@
 // Child UI only. Exact claims use the table, the terminal rule, or the documented opening facts.
 import {moves,moveKind,terminal,sum,sow} from './model.mjs';
 import {chooseMove,shallow} from './ai.mjs';
+import {boardNumber,holeNumber} from './kids-core.mjs';
 export const OPENING_FACTS=Object.freeze({1:1,2:1,3:0,4:1});
 export const OPENING_TWO_VALUES=Object.freeze([0,0,0,0,0,1]); // 0-based holes; supplied full-table observation
 export const knownValue=v=>v===0||v===1;
@@ -59,8 +60,8 @@ export function ruleRecap(entry){
  const m=moves(entry.board).find(x=>x.hole===entry.hole);
  if(!m)return 'ゴールまで いくつ？ たまの かずと くらべてみよう。';
  if(moveKind(m)==='end')return 'じぶんの あなが ぜんぶ 0こに なると かち！ ゴールの かずは かんけいないよ。';
- if(moveKind(m)==='again')return `${entry.hole+1}ばんから ${entry.board[entry.hole]}こ。 ゴールに ぴったりで もういっかい！`;
- return `${entry.hole+1}ばんの たまは ${entry.board[entry.hole]}こ。 じぶんの ゴールまでは ${6-entry.hole}つ。 つぎは かぞえてみよう！`;
+ if(moveKind(m)==='again')return `${holeNumber(entry.hole,entry.turn)}ばんから ${entry.board[entry.hole]}こ。 ゴールに ぴったりで もういっかい！`;
+ return `${holeNumber(entry.hole,entry.turn)}ばんの たまは ${entry.board[entry.hole]}こ。 ${holeNumber(6,entry.turn)}ばんの ゴールまでは ${6-entry.hole}つ。 つぎは かぞえてみよう！`;
 }
 export async function kidChoose(p,level,table,rng=Math.random){
  if(level===0)return {move:gentleMove(p,rng),exact:false};
@@ -138,10 +139,10 @@ export function chanceHoles(before,board,actions){
  if(before!==1||positionOutcome(board,actions)!==1)return [];
  return moves(board).filter(m=>actions.some(a=>a.hole===m.hole&&a.value===1)).map(m=>m.hole);
 }
-// Hole numbers are always relative to the mover, matching the rules.
+// Use the physical source and final destination of the very same animated move.
 export function moveComment(name,entry,plan){
- const count=entry.board[entry.hole],last=plan.move.last,where=last===6?'じぶんの ゴール':last===13?'あいての ゴール':last<6?'じぶんの あな':'あいての あな';
- return `${name}は ${entry.hole+1}ばんから ${count}こ。 さいごは ${where}！`;
+ const count=entry.board[entry.hole],last=plan.frames.at(-1).to;
+ return `${name}は ${boardNumber(plan.source)}ばんから ${count}こ。 さいごは ${boardNumber(last)}ばん${last===6||last===13?'の ゴール':''}！`;
 }
 
 // Notebook evidence is stricter than the ordinary review: no embedded opening
@@ -213,7 +214,7 @@ export function teacherWarning(side,choice,available=true){
  const good=side.turn===0?'じぶんから':'あいてから',bad=side.turn===0?'あいてから':'じぶんから';
  if(choice!=='random'&&(choice==='second'?1:0)===side.turn)return '';
  const state=choice==='random'?`じゃんけんで ${bad}に なったら、せんせいは まけない ならびだよ。`:'この ならびでは、せんせいは まけないよ。';
- const fallback='いまは こたえの データを よめないので、せんせいも まちがえる ことが あるよ。';
+ const fallback='いまは こたえを よめないので、せんせいも まちがえる ことが あるよ。';
  return `${available?state:(choice==='random'?`じゃんけんで ${bad}は、せんせいが まけない ならび。 `:'せんせいが まけない ならび。 ')+fallback} ${good}なら かてる みちが あるよ。`;
 }
 // Rule-only advice is deliberately separate from green solved-table marks.

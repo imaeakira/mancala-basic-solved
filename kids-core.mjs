@@ -1,6 +1,17 @@
 import {flip,sow,terminal,moveKind,validate} from './model.mjs';
 // 固定された表示上の位置：下の自分 0..5, 右ゴール6, 上の相手7..12, 左ゴール13。
 export const fixedSlot=(slot,turn)=>(slot+7*turn)%14;
+// Official numbers are for the fixed visible ring, never the mover-relative game keys.
+export const boardNumber=slot=>slot+1;
+export const holeNumber=(hole,turn=0)=>boardNumber(fixedSlot(hole,turn));
+export const orientNumber=(number,learner)=>holeNumber(number-1,learner===2?1:0);
+// Relative paths are persistent identifiers, not display numbers. Replaying the
+// short opening gives every historical mover's seat, even with an older JSON.
+export function openingPathNumbers(path,learner=null){
+ let board=Array(12).fill(4),turn=0;const numbers=[];
+ for(const digit of path){const h=Number(digit)-1;numbers.push(holeNumber(h,turn));const m=sow(board,h);board=m.board;if(!m.same)turn=1-turn}
+ return numbers.map(n=>orientNumber(n,learner??turn+1));
+}
 export function fixedRing(board,turn,goals=[0,0]){const p=turn===0?board:flip(board);return [...p.slice(0,6),goals[0],...p.slice(6),goals[1]]}
 // 唯一の着手計算 sow の path を再生する。途中の盤をゲームの状態として保存しない。
 export function planMove(board,turn,goals,h){
@@ -79,8 +90,12 @@ export const SHOP_ITEMS=Object.freeze([
  {id:'sunset',kind:'background',label:'ゆうやけ',price:80},
  {id:'cosmos',kind:'background',label:'ほしの そら',price:600,requiresTeacher:true}
 ]);
-// Gifts have their own last group; Array#sort is stable for equal prices.
-export function sortedShopItems(kind='all'){return SHOP_ITEMS.filter(item=>kind==='all'||item.kind===kind).slice().sort((a,b)=>Number(!!a.gift)-Number(!!b.gift)||(a.gift?0:a.price-b.price))}
+// The tab order is also the group order. Stable ties retain the catalog order.
+export const SHOP_KINDS=Object.freeze([['set','たまと ばんの セット'],['accessory','アクセサリー'],['clothes','ふく'],['food','たべもの'],['companion','なかま'],['background','ホームの かざり']]);
+export function sortedShopItems(kind='all'){
+ const groups=kind==='all'?SHOP_KINDS.map(([id])=>id):[kind];
+ return groups.flatMap(id=>SHOP_ITEMS.filter(item=>item.kind===id).sort((a,b)=>Number(!!a.gift)-Number(!!b.gift)||(a.gift?0:a.price-b.price)));
+}
 const nonnegative=v=>Number.isSafeInteger(v)&&v>=0?v:0;
 export const ownedChoices=(p,kind)=>SHOP_ITEMS.filter(x=>p.owned.includes(x.id)).map(x=>['accessory','clothes','background','companion'].includes(kind)?(x.kind===kind?x.id:null):x.kind==='set'?x[kind]:null).filter(Boolean);
 export const spendableStars=p=>Math.max(0,starCount(p)-Object.values(p.paid).reduce((n,v)=>n+v,0)-p.foodSpent);
