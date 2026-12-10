@@ -45,6 +45,9 @@ export function adultOfficialPathText(start,path,bottom=0){
  }
  return labels.join(' → ');
 }
+// 長い手順の表示は、手順の全部を初期盤面から指し直して番号（先手 1〜6・後手 8〜13）を決めてから、最後の n 手だけを出す。
+// （12/10：最後の8手だけを初期盤面から指し直していて、空の穴を指して止まった・止まらない手順でも番号が違った）
+export function adultOfficialPathTail(start,path,n,bottom=0){const text=adultOfficialPathText(start,path,bottom);return text==='初期盤面'?text:text.split(' → ').slice(-n).join(' → ')}
 export function adultSowFrames(p,goals,turn,m){
  const initial=[...p.slice(0,6),goals[turn],...p.slice(6),goals[1-turn]],lift=initial.slice();
  lift[m.hole]=0;const ring=lift.slice(),drops=m.path.map(slot=>{ring[slot]++;return {slot,ring:ring.slice()}});
@@ -501,7 +504,7 @@ function openingResults(d){
   const seat=turn+1,firstWin=value===null?null:turn===0?value:1-value;
   const summary=over?`終局：${firstWin===1?'先手':'後手'}の勝ち（ルールで確定）`:analysis.pending?`手番：${names[turn]} ／ 勝敗表を確認中…`:value===null?`手番：${names[turn]} ／ 勝敗は未確認です。`:`手番：${names[turn]} ／ 手番側は${valueText(value)} ／ 最善手なら${firstWin?'先手':'後手'}が勝つ`;
   const note=over?'自陣が空になったところで終局です。':analysis.pending?'この局面の各手を読み込んでいます。終わるまで少しお待ちください。':acts?.some(a=>a.value===null)?'読めない手の勝敗は未確認です。再取得するか、穴を自分で選んで先へ進めます。':state.mode==='strategy'?'先手は右端の勝ち手を1つ選び、後手はすべての応手を示します。最短・最長の手順ではありません。':'穴を選んで次の局面へ進めます。勝敗は、そこから両者が最善手を続けた場合の値です。';
-  const pathLabel=el('p','result-path',`${path.length>10?'… '+pathText(path.slice(-8),d.initial):pathText(path,d.initial)}　${path.length}着手　${sum(board)}石`);pathLabel.title=pathText(path,d.initial);
+  const pathLabel=el('p','result-path',`${path.length>10?'… '+adultOfficialPathTail(Array(12).fill(d.initial),path,8):pathText(path,d.initial)}　${path.length}着手　${sum(board)}石`);pathLabel.title=pathText(path,d.initial);
   const boardNode=boardView(board,{turn,bottom:0,goals,relative:false,values:acts,onHole:choose,allowedHoles:allowed.map(a=>a.hole)});
   treeHost.setAttribute('aria-busy',String(!!analysis.pending));treeHost.dataset.depth=String(path.length);treeHost.dataset.source=analysis.source;
   replace(treeHost,append(el('div','controls'),select(`次の木の範囲（今：${state.mode==='strategy'?'勝ち筋の例・全応手':'全合法着手の木'}）`,[['strategy','勝ち筋の例・全応手'],['all','全合法着手の木']],state.nextMode,v=>{state.nextMode=v}),btn('範囲を切り替える',()=>{if(state.mode!==state.nextMode&&state.nextMode==='strategy')state.path='';state.mode=state.nextMode;draw()}),btn('初期盤面',()=>{state.path='';draw()},'',!path),btn('1手戻る',()=>{state.path=path.slice(0,-1);draw()},'',!path)),pathLabel,status(summary),
