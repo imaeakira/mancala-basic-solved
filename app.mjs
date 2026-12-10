@@ -25,6 +25,26 @@ globalThis.window?.addEventListener('hashchange',()=>openTab(location.hash.slice
 async function coverage(){const e=document.querySelector('#coverage');if(table.busy()){e.textContent=table.busy();return}try{const m=await table.manifest(),n=m.blocks.reduce((s,b)=>s+(b.count??b.positions),0);e.textContent=m.blocks.length===1225?(m.dense_max===48?'48石以下全局面':`${m.dense_max}石以下全局面＋${m.dense_max+1}石以上到達局面`):`開発用 / ${fmt(n)} 局面収録`;e.title=`${m.blocks.length} 区画。個別の読み込み失敗は未確認と表示します。`}catch(e2){e.textContent=table.busy()||`勝敗表を読み込めません（対局可能・${FALLBACK_MAX}石以下は同梱表）`;e.title=e2.message}}
 // Presentation only. The model owns the route and final state; this expands its path into frames.
 // Exported for Node tests; importing this module without a DOM does not start the UI.
+export function adultOfficialHoleNumber(hole,turn=0,bottom=turn){
+ if(!Number.isInteger(hole)||hole<0||hole>5)throw Error('穴番号が不正です');
+ return (turn===bottom?1:8)+hole;
+}
+export function adultOfficialSlotNumber(slot,turn=0,bottom=turn){
+ if(!Number.isInteger(slot)||slot<0||slot>13)throw Error('盤上の番号が不正です');
+ if(slot<6)return adultOfficialHoleNumber(slot,turn,bottom);
+ if(slot===6)return turn===bottom?7:14;
+ if(slot<13)return turn===bottom?slot+1:slot-6;
+ return turn===bottom?14:7;
+}
+export function adultOfficialPathText(start,path,bottom=0){
+ const sequence=Array.isArray(path)?path.map(Number):[...String(path??'')].map(Number);
+ if(!sequence.length)return '初期盤面';
+ let board=validate([...start]),turn=0;const labels=[];
+ for(const value of sequence){const hole=value-1;if(!Number.isInteger(hole)||hole<0||hole>5)throw Error('着手列が不正です');
+  labels.push(adultOfficialHoleNumber(hole,turn,bottom));const move=sow(board,hole);board=move.board;if(!move.same)turn=1-turn;
+ }
+ return labels.join(' → ');
+}
 export function adultSowFrames(p,goals,turn,m){
  const initial=[...p.slice(0,6),goals[turn],...p.slice(6),goals[1-turn]],lift=initial.slice();
  lift[m.hole]=0;const ring=lift.slice(),drops=m.path.map(slot=>{ring[slot]++;return {slot,ring:ring.slice()}});
@@ -93,11 +113,11 @@ function boardView(p,{turn=0,bottom=turn,goals=[0,0],onHole=null,onSlot=null,mar
  const display=turn===bottom?p:flip(p),top=1-bottom,board=el('div','board'),playerNames=playerLabels||(relative?['手番側','相手']:names);board.setAttribute('role','group');board.setAttribute('aria-label','マンカラ盤');
  const label=(player,row,side)=>{const x=el('div','rowlabel '+side);x.style.gridRow=row;append(x,el('span','seat-light'+(turn===player?' lit':'')),el('span','',`${playerNames[player]}の陣${turn===player?' ・手番':''}`),el('span','direction',side==='top'?'←':'→'));board.append(x)};label(top,1,'top');label(bottom,4,'bottom');
  function slotToMover(player,h){return player===turn?h:h+7}
- function pit(player,h,col,row,count){const slot=slotToMover(player,h),m=values?.find(v=>v.hole===h&&player===turn);const click=onSlot?()=>onSlot(slot):onHole&&player===turn&&count>0&&(!allowedHoles||allowedHoles.includes(h))?()=>onHole(h):null;
-  const b=btn('',click||(()=>{}),'pit'+(marks.includes(slot)?' mark':'')+(m?.value===1?' win':m?.value===0?' loss':''),!click);b.style.setProperty('--col',col);b.style.gridRow=row;b.dataset.slot=slot;b.dataset.player=player;b.dataset.hole=h;b.dataset.name=`${playerNames[player]}の穴${h+1}`;b.dataset.evaluation=m?(m.absent?'未収録':valueText(m.value)):'';
-  const stones=el('span','stones');stones.setAttribute('aria-hidden','true');append(b,el('span','num',String(h+1)),stones,el('span','count'));if(m?.value===1)b.append(el('span','hole-eval','勝'));else if(m?.value===0)b.append(el('span','hole-eval','負'));paintSlot(b,count);board.append(b)}
+ function pit(player,h,col,row,count){const slot=slotToMover(player,h),number=player===bottom?h+1:h+8,m=values?.find(v=>v.hole===h&&player===turn);const click=onSlot?()=>onSlot(slot):onHole&&player===turn&&count>0&&(!allowedHoles||allowedHoles.includes(h))?()=>onHole(h):null;
+  const b=btn('',click||(()=>{}),'pit'+(marks.includes(slot)?' mark':'')+(m?.value===1?' win':m?.value===0?' loss':''),!click);b.style.setProperty('--col',col);b.style.gridRow=row;b.dataset.slot=slot;b.dataset.player=player;b.dataset.hole=h;b.dataset.number=String(number);b.dataset.name=`${playerNames[player]}の穴${number}番`;b.dataset.evaluation=m?(m.absent?'未収録':valueText(m.value)):'';
+  const stones=el('span','stones');stones.setAttribute('aria-hidden','true');append(b,el('span','num',String(number)),stones,el('span','count'));if(m?.value===1)b.append(el('span','hole-eval','勝'));else if(m?.value===0)b.append(el('span','hole-eval','負'));paintSlot(b,count);board.append(b)}
  for(let h=0;h<6;h++){pit(bottom,h,h+2,3,display[h]);pit(top,h,7-h,2,display[h+6])}
- for(const player of [top,bottom]){const slot=player===turn?6:13;const b=btn('',onSlot?()=>onSlot(slot):()=>{},'goal '+(player===bottom?'bottom-goal':'top-goal')+(marks.includes(slot)?' mark':''),!onSlot);b.dataset.slot=slot;b.dataset.player=player;b.dataset.name=`${playerNames[player]}のゴール`;const stones=el('span','stones');stones.setAttribute('aria-hidden','true');append(b,el('span','goal-label','ゴール'),stones,el('span','count'));paintSlot(b,goals[player]);board.append(b)}return board
+ for(const player of [top,bottom]){const slot=player===turn?6:13,number=player===bottom?7:14;const b=btn('',onSlot?()=>onSlot(slot):()=>{},'goal '+(player===bottom?'bottom-goal':'top-goal')+(marks.includes(slot)?' mark':''),!onSlot);b.dataset.slot=slot;b.dataset.player=player;b.dataset.number=String(number);b.dataset.name=`${playerNames[player]}のゴール（${number}番）`;const stones=el('span','stones');stones.setAttribute('aria-hidden','true');append(b,el('span','goal-number',String(number)),el('span','goal-label','ゴール'),stones,el('span','count'));paintSlot(b,goals[player]);board.append(b)}return board
 }
 // A single flying stone and a hand counter. Only changed holes are repainted on impact.
 // No state writes here: cancellation/skip can only dispose of the visual projection.
@@ -109,7 +129,7 @@ function animateAdultMove(board,hand,detail,projection,done){
  const center=slot=>{const a=board.getBoundingClientRect(),b=slots.get(slot).getBoundingClientRect();return [b.left-a.left+b.width/2,b.top-a.top+b.height/2]};
  function clean(){if(stopped)return;stopped=true;cancelAnimationFrame(raf);fly.remove();board.classList.remove('sowing');source.style.removeProperty('--lift');for(const b of slots.values())b.classList.remove('lifting','landing','aim')}
  function finish(){if(stopped)return;clean();done()}
- board.classList.add('sowing');source.classList.add('lifting');handCount(0);detail.textContent=`穴${m.hole+1}から石を持ち上げる`;
+ board.classList.add('sowing');source.classList.add('lifting');handCount(0);detail.textContent=`${source.dataset.number}番の穴から石を持ち上げる`;
  const tick=now=>{
   if(stopped)return;if(!allowMotion()){finish();return}if(start===null)start=now;
   if(speed!==visualSettings.speed){const next=adultMotionTiming(n,visualSettings.speed);start=now-adultRetime(now-start,n,timing,next);timing=next;speed=visualSettings.speed}
@@ -157,17 +177,17 @@ function researchSow(scope,board,experience,before,goals,turn,move,done){
  const effect={finish:view.finish,cancel:()=>{view.cancel();if(mountedMotion===effect)mountedMotion=null}};
  mountedMotion=effect;
 }
-function actionList(acts,onMove,show=true){const div=el('div','actions');for(const m of acts){const t=show?(m.absent?'未収録':valueText(m.value??null)):'配り先', cls=show?valueClass(m.value??null):'';const b=btn('',()=>onMove?.(m.hole),'action'+(show&&m.value===1?' win':''),!onMove);append(b,el('strong','',`穴${m.hole+1}`),append(el('div'),el('div','',{end:'終局',again:'連続着手',pass:'相手へ手番'}[moveKind(m)]),el('div','small',`盤上 ${sum(m.board)}石・ゴールへ${m.goals?sum(m.goals):'—'}石`)),el('span','tag '+cls,t));if(show&&m.reason)b.title=m.reason;div.append(b)}return div}
+function actionList(acts,onMove,show=true,{turn=0,bottom=turn}={}){const div=el('div','actions');for(const m of acts){const number=adultOfficialHoleNumber(m.hole,turn,bottom),t=show?(m.absent?'未収録':valueText(m.value??null)):'配り先', cls=show?valueClass(m.value??null):'';const b=btn('',()=>onMove?.(m.hole),'action'+(show&&m.value===1?' win':''),!onMove);b.dataset.number=String(number);b.dataset.hole=String(m.hole);append(b,el('strong','',`穴${number}番`),append(el('div'),el('div','',{end:'終局',again:'連続着手',pass:'相手へ手番'}[moveKind(m)]),el('div','small',`盤上 ${sum(m.board)}石・ゴールへ${m.goals?sum(m.goals):'—'}石`)),el('span','tag '+cls,t));if(show&&m.reason)b.title=m.reason;div.append(b)}return div}
 function actionSummary(acts){const w=acts.filter(x=>x.value===1).length,a=acts.filter(x=>x.absent).length,u=acts.filter(x=>x.value===null&&!x.absent).length;return `${u||a?'確認できた':''}勝ち手 ${w} / ${acts.length} 手${u?`・未確認 ${u} 手`:''}${a?`・未収録 ${a} 手`:''}`}
 function sideInfo(p){const {A,B,i}=locate(p);return `盤上 ${A+B}石 ／ 区画 (${A}, ${B}) ／ 番号 ${fmt(i)}`}
 function winnerText(p,turn){const t=terminal(p);return t===null?'':`${names[t===1?turn:1-turn]}の勝ち！ 自陣の穴が空になりました。`}
 // Lessons work without any fetch.
 const lessons=[
- {title:'石を配る向き',text:'自分の空でない穴を選び、次の穴から番号の増える向きに1個ずつ配ります。穴①の4個を配ると最後はどこ？',p:[...INITIAL],h:0},
- {title:'自分のゴール',text:'穴③の4個を配ります。最後が自分のゴールなら、同じ人がもう一度指せます。',p:[...INITIAL],h:2},
- {title:'相手のゴール',text:'相手の穴にも相手のゴールにも配ります。穴⑥の8個で、最後に入る場所を当てましょう。',p:[0,0,0,1,0,8,1,1,1,1,1,1],h:5},
- {title:'一周しても飛ばさない',text:'穴③の15個を配ると、元の穴にも石を入れてもう一周に入ります。ゴール2つも通ります。',p:[0,0,15,0,0,0,1,0,0,0,0,0],h:2},
- {title:'ゴールは得点ではない',text:'自陣6穴が空になった瞬間に勝ち。穴⑥の1個を配り、最後の場所を選びましょう。',p:[0,0,0,0,0,1,2,1,0,0,0,1],h:5}
+ {title:'石を配る向き',text:'自分の空でない穴を選び、次の穴から番号の増える向きに1個ずつ配ります。1番の穴の4個を配ると最後はどこ？',p:[...INITIAL],h:0},
+ {title:'自分のゴール',text:'3番の穴の4個を配ります。最後が自分のゴール7番なら、同じ人がもう一度指せます。',p:[...INITIAL],h:2},
+ {title:'相手のゴール',text:'相手の穴にも相手のゴールにも配ります。6番の穴の8個で、最後に入る場所を当てましょう。',p:[0,0,0,1,0,8,1,1,1,1,1,1],h:5},
+ {title:'一周しても飛ばさない',text:'3番の穴の15個を配ると、元の穴にも石を入れてもう一周に入ります。ゴール7番と14番も通ります。',p:[0,0,15,0,0,0,1,0,0,0,0,0],h:2},
+ {title:'ゴールは得点ではない',text:'自陣6穴が空になった瞬間に勝ち。6番の穴の1個を配り、最後の場所を選びましょう。',p:[0,0,0,0,0,1,2,1,0,0,0,1],h:5}
 ];
 let lessonIndex=0,lessonAnswer=null,lessonShown=false,lessonMotion=null;
 function resetLesson(i=lessonIndex){lessonIndex=i;lessonAnswer=null;lessonShown=false;lessonMotion=null;refresh()}
@@ -184,16 +204,16 @@ function renderLearn(){
  const steps=el('div','lessonsteps'),short=['配る向き','自分側','相手側','一周後','勝ち方'];
  lessons.forEach((x,i)=>{const b=btn(`${i+1}. ${short[i]}`,()=>resetLesson(i));b.setAttribute('aria-label',`${i+1}. ${x.title}`);b.setAttribute('aria-current',i===lessonIndex?'true':'false');steps.append(b)});
  const b=boardView(lessonShown&&!motion?m.physical:l.p,{turn:0,bottom:0,relative:false,goals:lessonShown&&!motion?m.goals:[0,0],marks:lessonShown&&!motion?[m.last]:[l.h],onSlot:lessonShown?null:showLesson});
- const dest=m.last===6?'自分のゴール':m.last===13?'相手のゴール':m.last<6?`自分の穴${m.last+1}`:`相手の穴${m.last-6}`;
+ const dest=m.last===6?'7番（自分のゴール）':m.last===13?'14番（相手のゴール）':m.last<6?`${m.last+1}番（自分の穴）`:`${m.last+1}番（相手の穴）`;
  const msg=motion?'石を配っています。最後の石の行き先を確かめましょう。':lessonShown?`${ok?'正解！':lessonAnswer===null?'答え：':'そこではありません。最後は'} ${dest}。${{end:'自陣が空なので勝ちです。',again:'同じ人がもう一度着手します。',pass:'相手に手番が移ります。'}[moveKind(m)]}`:'最後の石が入る穴またはゴールを選んでください。';
- const hand=el('span','hand-count',motion?'手元 0 石':''),detail=el('span','motion-detail',motion?'石を配ります':lessonShown?'金色の輪：最後の石':`金色の輪の穴${l.h+1}から配ります`),skip=btn('演出を飛ばす',()=>mountedMotion?.finish(),'skip-motion',!motion);skip.hidden=!motion;
+ const hand=el('span','hand-count',motion?'手元 0 石':''),detail=el('span','motion-detail',motion?'石を配ります':lessonShown?'金色の輪：最後の石':`金色の輪の${l.h+1}番から配ります`),skip=btn('演出を飛ばす',()=>mountedMotion?.finish(),'skip-motion',!motion);skip.hidden=!motion;
  const stage=append(el('div','game-stage lesson-stage'),b,append(el('div','motion-strip'),hand,detail,skip));
  const actions=append(el('div','controls lesson-controls'),btn('答えを見る',()=>showLesson(),'',lessonShown),btn('もう一度',()=>resetLesson()),btn(lessonIndex===4?'対局に進む':'次のルール',()=>{if(lessonIndex===4)location.hash='play';else resetLesson(lessonIndex+1)},'primary'));
  const sound=btn(visualSettings.sound?'音：オン':'音：オフ',()=>toggleAdultSound(sound));sound.setAttribute('aria-pressed',String(visualSettings.sound));
- const extra=append(el('details','lesson-more'),el('summary','','演出の設定・配った順番'),append(el('div','controls experience-controls'),select('演出の速さ',[['slow','ゆっくり'],['normal','標準'],['fast','速い'],['instant','演出なし']],visualSettings.speed,setAdultSpeed),sound),el('p','note',lessonShown&&!motion?'配った順番：'+m.path.map(s=>s===6?'自分のゴール':s===13?'相手のゴール':s<6?`自分${s+1}`:`相手${s-6}`).join(' → '):'答えを選ぶと、石を配った順番も確認できます。'));
+ const extra=append(el('details','lesson-more'),el('summary','','演出の設定・配った順番'),append(el('div','controls experience-controls'),select('演出の速さ',[['slow','ゆっくり'],['normal','標準'],['fast','速い'],['instant','演出なし']],visualSettings.speed,setAdultSpeed),sound),el('p','note',lessonShown&&!motion?'配った順番：'+m.path.map(s=>s===6?'7番（自分のゴール）':s===13?'14番（相手のゴール）':s<6?`${s+1}番（自分の陣）`:`${s+1}番（相手の陣）`).join(' → '):'答えを選ぶと、石を配った順番も確認できます。'));
  const source=el('a','','公益財団法人 日本レクリエーション協会「マンカラ・ベーシック」の遊び方（PDF）');source.href='https://recreation.or.jp/WP_ORJP/wp-content/uploads/mancala_basic.pdf';source.rel='noopener noreferrer';
  const main=panel(null,steps,el('p','lessonrule',l.text),stage,status(msg,!motion&&lessonAnswer!==null&&!ok),actions,extra);main.classList.add('lesson-panel');
- layout([main],[panel('5つの決まり',...['初期盤面は各穴4個。先手から始めます。','自分の穴を1つ選び、全部を反時計回りに1個ずつ配る。','両方のゴールにも配る。元の穴も飛ばさない。','最後がどちらかのゴールなら連続着手。','自陣が空になった人が、その場で勝つ。ゴールの数は得点ではない。'].map(x=>el('p','',x))),panel('ルールの出典',el('p','','このサイトは、次の遊び方に基づいています。'),source,el('p','note','特定の団体・製品の公式サイトではありません。')),panel('次にできること',btn('対局へ',()=>location.hash='play','primary'),btn('次の一手へ',()=>location.hash='puzzles'))]);
+ layout([main],[panel('5つの決まり',...['初期盤面は各穴4個。先手から始めます。','自分の穴を1つ選び、全部を反時計回りに1個ずつ配る。','両方のゴールにも配る。元の穴も飛ばさない。','最後がどちらかのゴールなら連続着手。','自陣が空になった人が、その場で勝つ。ゴールの数は得点ではない。'].map(x=>el('p','',x))),panel('穴とゴールの番号',el('p','','公益財団法人 日本レクリエーション協会のマニュアルと同じ番号です。手前の穴は左から1〜6番、右のゴールは7番。奥の穴は右から8〜13番、左のゴールは14番です。番号は石を配る向きに沿って増えます。'),el('p','note','最後の石の番号は、選んだ穴の番号に配る石の数を足し、14を超えるたびに14を引いて求められます。')),panel('ルールの出典',el('p','','このサイトは、次の遊び方に基づいています。'),source,el('p','note','特定の団体・製品の公式サイトではありません。')),panel('次にできること',btn('対局へ',()=>location.hash='play','primary'),btn('次の一手へ',()=>location.hash='puzzles'))]);
  page.querySelector('.columns').classList.add('learn-columns');
  if(motion){const view=animateAdultMove(b,hand,detail,motion,()=>{if(lessonMotion!==motion)return;lessonMotion=null;refresh()});mountedMotion={finish:view.finish,cancel:()=>{view.cancel();if(lessonMotion===motion)lessonMotion=null}}}
 }
@@ -214,7 +234,7 @@ function commit(g,m){
  g.rev++;g.pending=null;g.checking=false;g.data=null;g.show=false;refresh();
 }
 async function humanMove(g,h){if(g.turn!==g.human||g.pending||g.checking||g.motion||terminal(g.board)!==null||!g.board[h])return;const m=sow(g.board,h);if(!g.practice){g.note='';commit(g,m);return}
- const rev=g.rev;g.checking=true;g.note='勝ち筋を維持できるか確認中…';refresh();const acts=await table.actions(g.board);if(g.rev!==rev)return;g.checking=false;const chosen=acts.find(a=>a.hole===h);if(chosen.value===0&&acts.some(a=>a.value===1)){g.note=`穴${h+1}は勝ち筋を失う手です。勝ち手：${acts.filter(a=>a.value===1).map(a=>`穴${a.hole+1}`).join('、')}。盤面を変えずにやり直せます。`;g.show=true;g.data={rev,acts};if(active==='practice')refresh();return}
+ const rev=g.rev;g.checking=true;g.note='勝ち筋を維持できるか確認中…';refresh();const acts=await table.actions(g.board);if(g.rev!==rev)return;g.checking=false;const chosen=acts.find(a=>a.hole===h);if(chosen.value===0&&acts.some(a=>a.value===1)){const number=adultOfficialHoleNumber(h,g.turn,g.human);g.note=`${number}番は勝ち筋を失う手です。勝ち手：${acts.filter(a=>a.value===1).map(a=>`${adultOfficialHoleNumber(a.hole,g.turn,g.human)}番`).join('、')}。盤面を変えずにやり直せます。`;g.show=true;g.data={rev,acts};if(active==='practice')refresh();return}
  g.note=chosen.value===null?`勝ち筋を維持できるか未確認です。${chosen.reason}`:chosen.value===1?'勝ち筋を維持しました。':'この局面の選択は負けと確定しています。';if(active==='practice')commit(g,m);else{g.note='操作を中断しました。';g.rev++;g.data=null}}
 function undo(g){if(!g.history.length)return;let idx=g.history.length-1;while(idx>=0&&g.history[idx].turn!==g.human)idx--;if(idx<0)idx=0;const s=g.history[idx];g.board=s.board;g.turn=s.turn;g.goals=s.goals;g.history=g.history.slice(0,idx);g.rev++;g.pending=null;g.checking=false;g.data=null;g.note='着手を戻しました。';g.aiNote='';g.show=false;g.motion=null;g.mark=[];g.celebrate=false;g.event='undo';refresh()}
 function exportGame(g){const obj={version:1,rules:'mancala-basic-48',start:g.start,initialTurn:g.initialTurn,human:g.human,moves:g.history.map(x=>x.hole+1)};const url=URL.createObjectURL(new Blob([JSON.stringify(obj,null,2)],{type:'application/json'}));const a=el('a');a.href=url;a.download='mancala-game.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
@@ -243,12 +263,12 @@ function renderGame(g,token){
  const speed=select('演出の速さ',[['slow','ゆっくり'],['normal','標準'],['fast','速い'],['instant','演出なし']],visualSettings.speed,setAdultSpeed);
  const sound=btn(visualSettings.sound?'音：オン':'音：オフ',()=>toggleAdultSound(sound));sound.setAttribute('aria-pressed',String(visualSettings.sound));
  const stage=append(el('div','game-stage '+(over&&!motion?'finished '+(won?'victory':'defeat'):!motion&&g.event==='start'?'opening':'')),meta,event,boardHolder,strip,append(el('div','stage-key'),el('span','','● 金色の縁＝最後の石'),el('span','','緑の縁＝勝ち手（ヒント時）')));
- const history=el('div','history');g.history.forEach((s,i)=>history.append(el('span','',`${i+1}. ${names[s.turn]} 穴${s.hole+1}`)));if(!g.history.length)history.textContent='まだ着手はありません。';
+ const history=el('div','history');g.history.forEach((s,i)=>history.append(el('span','',`${i+1}. ${names[s.turn]} ${adultOfficialHoleNumber(s.hole,s.turn,g.human)}番`)));if(!g.history.length)history.textContent='まだ着手はありません。';
  const file=el('input');file.type='file';file.accept='.json,application/json';file.hidden=true;file.onchange=()=>importGame(g,file.files[0]);
- const hints=el('div');const fill=acts=>{hints.replaceChildren(el('p','',actionSummary(acts)),actionList(acts,human?h=>humanMove(g,h):null));for(const reason of new Set(acts.map(x=>x.reason).filter(x=>x?.includes('表の置き場が混んでいます')||x?.includes('同梱表で確定'))))hints.append(el('p','note',reason));if(acts.some(x=>x.value===null))hints.append(el('p','note','未確認は勝ち負けのどちらでもありません。表を取得できない局面でも対局は続けられます。'));draw(acts)};
+ const hints=el('div');const fill=acts=>{hints.replaceChildren(el('p','',actionSummary(acts)),actionList(acts,human?h=>humanMove(g,h):null,true,{turn:g.turn,bottom:g.human}));for(const reason of new Set(acts.map(x=>x.reason).filter(x=>x?.includes('表の置き場が混んでいます')||x?.includes('同梱表で確定'))))hints.append(el('p','note',reason));if(acts.some(x=>x.value===null))hints.append(el('p','note','未確認は勝ち負けのどちらでもありません。表を取得できない局面でも対局は続けられます。'));draw(acts)};
  if(motion)hints.append(el('p','small','配り終えてから勝敗を確認できます。'));else if(show){if(known)fill(known);else{hints.append(el('p','small','勝敗表を読み込み中…'));const rev=g.rev;table.actions(g.board).then(acts=>{if(g.rev===rev&&alive(token,tab)){g.data={rev,acts};fill(acts)}})}}else hints.append(el('p','small',over?'対局は終了しました。':'答えを表示すると、現在の手番から見た各着手の勝敗を確認できます。'));
  const feedback=g.note?status(g.note,g.note.includes('未確認')||g.note.includes('勝ち筋を失う')):null;feedback?.classList.add('game-feedback');
- layout([panel(null,controls,feedback,stage,append(el('div','controls experience-controls'),speed,sound),motionQuery?.matches?el('p','small','端末の設定により配る動きを省略します。'):null,el('p','small','下段はあなたの陣。番号は各自から見た順番です。'),g.aiNote?el('p','note',`相手の直前の判断：${g.aiNote}`):null,append(el('div','controls record-controls'),btn('待った',()=>undo(g),'',!g.history.length),btn('棋譜を書き出す',()=>exportGame(g)),btn('棋譜を読み込む',()=>file.click()),file)),panel('着手の記録',history)], [panel('次の一手',append(el('div','controls'),select('ヒント表示',[['always','常に'],['ask','求めた時だけ'],['off','なし']],g.hint,v=>{g.hint=v;g.show=false;refresh()}),btn(show?'答えを隠す':'ヒントを表示',()=>{g.show=!show;g.hint='ask';refresh()},'',g.hint==='off'||over||!!motion),show&&!motion?btn('再取得',()=>{g.data=null;coverage();refresh()}):null),hints),append(el('details','panel match-explanation'),el('summary','',g.practice?'練習の約束':'強さの違い'),el('p','',g.practice?'負けと確定した手を選び、勝てる別の手がある場合は盤面を変えずに知らせます。未確認の手は断定せずに進めます。':'上級・達人は勝ち手が確認できれば必ずその手を選びます。表が不足していれば中級で代行します。上級の「難しい手」は人間の実測ではありません。'))]);
+ layout([panel(null,controls,feedback,stage,append(el('div','controls experience-controls'),speed,sound),motionQuery?.matches?el('p','small','端末の設定により配る動きを省略します。'):null,el('p','small','下段はあなたの陣です。穴とゴールの番号は公式マニュアルと同じです。'),g.aiNote?el('p','note',`相手の直前の判断：${g.aiNote}`):null,append(el('div','controls record-controls'),btn('待った',()=>undo(g),'',!g.history.length),btn('棋譜を書き出す',()=>exportGame(g)),btn('棋譜を読み込む',()=>file.click()),file)),panel('着手の記録',history)], [panel('次の一手',append(el('div','controls'),select('ヒント表示',[['always','常に'],['ask','求めた時だけ'],['off','なし']],g.hint,v=>{g.hint=v;g.show=false;refresh()}),btn(show?'答えを隠す':'ヒントを表示',()=>{g.show=!show;g.hint='ask';refresh()},'',g.hint==='off'||over||!!motion),show&&!motion?btn('再取得',()=>{g.data=null;coverage();refresh()}):null),hints),append(el('details','panel match-explanation'),el('summary','',g.practice?'練習の約束':'強さの違い'),el('p','',g.practice?'負けと確定した手を選び、勝てる別の手がある場合は盤面を変えずに知らせます。未確認の手は断定せずに進めます。':'上級・達人は勝ち手が確認できれば必ずその手を選びます。表が不足していれば中級で代行します。上級の「難しい手」は人間の実測ではありません。'))]);
  page.querySelector('.columns')?.classList.add('game-columns');
  if(motion){const view=animateAdultMove(boardNode,hand,detail,motion,()=>{if(g.motion!==motion)return;g.motion=null;refresh()});mountedMotion={finish:view.finish,cancel:()=>{view.cancel();if(g.motion===motion)g.motion=null}}}else{showVictory(stage,g);scheduleAI(g)}
 }
@@ -341,7 +361,7 @@ function renderPuzzles(token){
   if(over&&!motion)s.auto=false;
   const winner=over?(terminal(pos.board)===1?pos.turn:1-pos.turn):null;
   const first=s.cursor?s.states[1].entry:null;
-  const verdict=p.study&&!p.quiz?(first?`最初の穴${first.hole+1}：着手した側から見て${valueText(first.value)}（表の値）。`:'研究結果の局面です。自由に着手を試せます。'):first?`最初の穴${first.hole+1}：${first.value===1?'正解！ 勝ち筋を維持する手です。':first.value===0?'不正解：負けと確定した手です。相手の勝ち手を体験しましょう。':'勝敗は未確認です。'}`:'手番側が勝てる穴を選んでください。';
+  const verdict=p.study&&!p.quiz?(first?`最初の${adultOfficialHoleNumber(first.hole,first.turn,0)}番：着手した側から見て${valueText(first.value)}（表の値）。`:'研究結果の局面です。自由に着手を試せます。'):first?`最初の${adultOfficialHoleNumber(first.hole,first.turn,0)}番：${first.value===1?'正解！ 勝ち筋を維持する手です。':first.value===0?'不正解：負けと確定した手です。相手の勝ち手を体験しましょう。':'勝敗は未確認です。'}`:'手番側が勝てる穴を選んでください。';
   const canManual=!motion&&!over&&!!acts&&!s.auto&&(pos.turn===0||!best);
   const choose=h=>{if(!current()||!canManual)return;s.paused=false;puzzleMove(s,h,pos.turn===0?'manual':'manual-other')};
   const board=motion?boardView(motion.before,{turn:motion.turn,bottom:0,relative:false,goals:motion.goals,playerLabels:p.labels}):boardView(pos.board,{turn:pos.turn,bottom:0,relative:false,goals:pos.goals,playerLabels:p.labels,marks:pos.mark,values:s.hints?acts:null,onHole:canManual?choose:null});
@@ -352,7 +372,7 @@ function renderPuzzles(token){
   const stage=append(el('div','game-stage puzzle-stage '+(over&&!motion?'finished '+(winner===0?'victory':'defeat'):'')),append(el('div','meta match-meta'),el('strong','',p.study?p.id:`${puzzleLevels.find(([v])=>v===puzzle.level)[1]}　第${puzzle.index%ps.length+1}問 / ${ps.length}問${solvedPuzzles.has(puzzleKey(p))?' ✓':''}`),el('span','',`盤上 ${sum(motion?motion.before:pos.board)}石 / ${s.cursor}手`)),event,append(el('div','board-holder'),board),append(el('div','motion-strip'),hand,detail,skip));
   stage.dataset.problemId=p.id;
   const v=adultPuzzleValue(acts),evaluation=over?`実際の終局：${winner===0?'あなた':'相手'}の勝ち（ルールで確定）`:v===null?(acts?'現在の局面：勝敗は未確認。':'現在の局面：表を読み込み中…'):`現在の局面：${(pos.turn===0?v:1-v)===1?'あなたが勝てる':'相手が勝てる'}（最善手を続けた場合・表で確定）`;
-  const prior=pos.entry;const last=prior?`${prior.turn===0?'あなた':'相手'}の穴${prior.hole+1} → ${{end:'終局',again:'連続着手',pass:'手番交代'}[prior.kind]}。着手した側から見て${valueText(prior.value)}${prior.value===null?'（勝敗表を参照できない場合を含みます）':'（表の値）'}。`:'';
+  const prior=pos.entry;const last=prior?`${prior.turn===0?'あなた':'相手'}の${adultOfficialHoleNumber(prior.hole,prior.turn,0)}番 → ${{end:'終局',again:'連続着手',pass:'手番交代'}[prior.kind]}。着手した側から見て${valueText(prior.value)}${prior.value===null?'（勝敗表を参照できない場合を含みます）':'（表の値）'}。`:'';
   const pausedAuto=()=>{s.auto=false;s.paused=true;refresh()};
   const step=()=>{if(!current())return;s.auto=false;s.paused=true;if(s.cursor+1<s.states.length){puzzleJump(s,s.cursor+1);return}if(best)puzzleMove(s,best.hole,'step',true)};
   const canStep=!motion&&(s.cursor+1<s.states.length||(!over&&!!best&&(!root||s.hints||(p.study&&!p.quiz))));
@@ -363,9 +383,9 @@ function renderPuzzles(token){
   const sound=btn(visualSettings.sound?'音：オン':'音：オフ',()=>toggleAdultSound(sound));sound.setAttribute('aria-pressed',String(visualSettings.sound));
   const reasons=acts?[...new Set(acts.filter(a=>a.value===null).map(a=>a.reason||'表は未確認'))]:[];
   const unknown=acts&&!best&&!over?el('p','note puzzle-unavailable','最善手を確定できないため、自動で先へ進めません。勝敗表を再取得するか、穴を自分で選んで進められます。未確認は負けではありません。'):null;
-  const hintPanel=panel('各手の勝敗',s.hints?(acts?actionList(acts,canManual?choose:null):el('p','small',over?'終局です。':'表を読み込み中…')):el('p','small','ヒントを表示すると、現在の手番から見た各着手の勝敗が分かります。'),...reasons.map(r=>el('p','note',r)),el('p','note','勝敗表は勝ち・負けの2値です。勝ち手があればその手、全手が負けならそのうち1手を選びます。同じ評価の手のうち、最短で勝つ手や最も長く粘る手は保証しません。'));
+  const hintPanel=panel('各手の勝敗',s.hints?(acts?actionList(acts,canManual?choose:null,true,{turn:pos.turn,bottom:0}):el('p','small',over?'終局です。':'表を読み込み中…')):el('p','small','ヒントを表示すると、現在の手番から見た各着手の勝敗が分かります。'),...reasons.map(r=>el('p','note',r)),el('p','note','勝敗表は勝ち・負けの2値です。勝ち手があればその手、全手が負けならそのうち1手を選びます。同じ評価の手のうち、最短で勝つ手や最も長く粘る手は保証しません。'));
   hintPanel.classList.add('puzzle-hints');
-  const history=el('div','history puzzle-history');if(!s.cursor)history.textContent='まだ着手はありません。';else s.states.slice(1,s.cursor+1).forEach((x,i)=>history.append(el('span','',`${i+1}. ${x.entry.turn===0?'あなた':'相手'} 穴${x.entry.hole+1}（${valueText(x.entry.value)}）`)));
+  const history=el('div','history puzzle-history');if(!s.cursor)history.textContent='まだ着手はありません。';else s.states.slice(1,s.cursor+1).forEach((x,i)=>history.append(el('span','',`${i+1}. ${x.entry.turn===0?'あなた':'相手'} ${adultOfficialHoleNumber(x.entry.hole,x.entry.turn,0)}番（${valueText(x.entry.value)}）`)));
   const primary=panel(null,controls,stage,status(verdict,first?.value===0),
    append(el('div','controls'),btn(s.hints?'ヒントを隠す':root?'答えを見る':'ヒントを表示',()=>{s.hints=!s.hints;refresh()},'',!!motion||over),acts?.some(a=>a.value===null)?btn('表を再取得',()=>{pos.acts=null;pos.request=null;coverage();refresh()},'',!!motion):null,btn('もう一度',()=>{puzzle.session=null;refresh()}),p.study?null:btn('前の問題',()=>previousPuzzle(ps)),p.study?null:btn('次の問題',()=>nextPuzzle(ps),'primary'),p.study?null:btn('問題一覧',()=>openPuzzleList(data.puzzles))),
    el('p','puzzle-evaluation',motion?'配り終えてから現在の局面を確認します。':evaluation),!motion&&last?el('p','note',last):null,unknown,navigation,
@@ -383,12 +403,12 @@ function renderPuzzles(token){
  }).catch(e=>{if(alive(token,'puzzles'))host.replaceChildren(panel(null,status(`問題を読めません：${e.message}`,true),btn('再取得',()=>{coverage();refresh()})))})
 }
 const research={mode:'edit',board:[...INITIAL],history:[],treeName:'opening',nextTreeName:'opening',path:[],note:''};
-function renderResearch(token){heading('05 / EXPLORE','盤面を調べる','上段は相手、下段は手番側。編集も同じ並びです。');const modes=append(el('div','tabs'),btn('自由盤面',()=>{research.mode='edit';refresh()},research.mode==='edit'?'primary':''),btn('序盤の木',()=>{research.mode='tree';refresh()},research.mode==='tree'?'primary':''));modes.classList.add('research-modes');page.append(modes);if(research.mode==='tree'){renderTree(token);return}
+function renderResearch(token){heading('05 / EXPLORE','盤面を調べる',research.mode==='tree'?'先手を下段に固定します。下段は1〜6番、上段は8〜13番。左ゴールは14番、右ゴールは7番です。':'手番側を下段に表示します。下段は1〜6番、上段は8〜13番。左ゴールは14番、右ゴールは7番です。');const modes=append(el('div','tabs'),btn('自由盤面',()=>{research.mode='edit';refresh()},research.mode==='edit'?'primary':''),btn('序盤の木',()=>{research.mode='tree';refresh()},research.mode==='tree'?'primary':''));modes.classList.add('research-modes');page.append(modes);if(research.mode==='tree'){renderTree(token);return}
  const p=research.board,inputs=[],positionValue=el('strong','research-position-value',terminal(p)===null?'勝敗表を確認中…':`手番側：${valueText(terminal(p))}（終局）`);positionValue.setAttribute('role','status');
  // The visual order mirrors boardView: top 6→1, bottom 1→6.
  // Store inputs by model index, not DOM order, so validate() always receives a then b.
- const inputRow=(side,indices)=>{const row=el('div','edit '+side);indices.forEach(i=>{const h=i%6+1,input=el('input');input.type='number';input.min='0';input.max='48';input.step='1';input.value=p[i];input.dataset.boardIndex=i;input.setAttribute('aria-label',`${i<6?'手番':'相手'}の穴${h}`);inputs[i]=input;row.append(append(el('label','',`穴${h}`),input))});return row};
- const experience=researchExperience();const edit=append(el('div','board-editor'),el('h3','','相手（b） ←'),inputRow('edit-top',[11,10,9,8,7,6]),el('h3','','手番側（a） →'),inputRow('edit-bottom',[0,1,2,3,4,5]));const current=()=>alive(token,'research')&&research.mode==='edit'&&research.board===p;const move=h=>{if(!current()||terminal(p)!==null||!p[h])return;const m=sow(p,h);research.history.push(p);research.board=m.board;research.note={end:'自陣が空になったため終局しました。',again:'同じ手番が続きます。',pass:'手番が移ったので、上下を入れ替えました。'}[moveKind(m)];positionValue.textContent='石を配っています…';researchSow(page,holder.querySelector('.board'),experience,p,[0,0],0,m,refresh)};const holder=el('div');holder.append(boardView(p,{onHole:terminal(p)===null?move:null}));const answers=append(el('div'),el('p','small','表を読み込み中…'));
+ const inputRow=(side,indices,title)=>{const wrap=el('div','edit-row '+side);wrap.append(el('div','edit-row-title',title));const row=el('div','edit '+side);indices.forEach(i=>{const number=i<6?i+1:i+2,input=el('input');input.type='number';input.min='0';input.max='48';input.step='1';input.value=p[i];input.dataset.boardIndex=i;input.dataset.boardNumber=String(number);input.setAttribute('aria-label',`${i<6?'手番側':'相手'}の穴${number}番`);inputs[i]=input;row.append(append(el('label','',`${number}番`),input))});wrap.append(row);return wrap};
+ const experience=researchExperience();const edit=append(el('div','board-editor'),el('h3','','盤の並びに合わせて入力'),append(el('div','edit-grid'),append(el('div','edit-goal edit-goal-14'),el('strong','','14'),el('span','','ゴール')),inputRow('edit-top',[11,10,9,8,7,6],'相手（奥）'),inputRow('edit-bottom',[0,1,2,3,4,5],'手番側（手前）'),append(el('div','edit-goal edit-goal-7'),el('strong','','7'),el('span','','ゴール'))));const current=()=>alive(token,'research')&&research.mode==='edit'&&research.board===p;const move=h=>{if(!current()||terminal(p)!==null||!p[h])return;const m=sow(p,h);research.history.push(p);research.board=m.board;research.note={end:'自陣が空になったため終局しました。',again:'同じ手番が続きます。',pass:'手番が移ったので、上下を入れ替えました。'}[moveKind(m)];positionValue.textContent='石を配っています…';researchSow(page,holder.querySelector('.board'),experience,p,[0,0],0,m,refresh)};const holder=el('div');holder.append(boardView(p,{onHole:terminal(p)===null?move:null}));const answers=append(el('div'),el('p','small','表を読み込み中…'));
  const update=()=>{try{const q=validate(inputs.map(x=>x.value.trim()===''?NaN:Number(x.value)));research.board=q;research.history=[];research.note='編集した局面です。';refresh()}catch(e){error.textContent=e.message}};const error=el('p','losstext');error.setAttribute('role','status');layout([panel(null,append(el('div','meta'),el('span','',`盤上 ${sum(p)}石`),positionValue),holder,experience.strip,research.note?el('p','note',research.note):null,append(el('div','controls'),btn('1手戻す',()=>{research.board=research.history.pop();research.note='';refresh()},'',!research.history.length),btn('初期盤面',()=>{research.board=[...INITIAL];research.history=[];research.note='';refresh()}),btn('小さい表の局面',()=>{research.board=SAMPLE.slice();research.history=[];research.note='';refresh()})),experience.controls),panel('盤面の編集',edit,error,append(el('div','controls'),btn('この盤面を調べる',update,'primary'),btn('手番を交換',()=>{research.board=flip(p);research.history=[];research.note='手番側と相手を入れ替えました。';refresh()})))],[panel('各手の勝敗',answers,btn('再取得',()=>{coverage();refresh()})),panel('自由盤面について',el('p','','48個以下で並びを作れます。初期盤面から到達できない局面も入力できます。公開された勝敗表にない局面は、勝敗を断定せず「未収録」と表示します。'))]);
  Promise.all([table.lookup(p,{coverage:true}),table.actions(p)]).then(([v,acts])=>{if(!current())return;positionValue.textContent=`手番側：${terminal(p)!==null?valueText(terminal(p))+'（終局）':v.absent?'未収録':valueText(v.value)}`;positionValue.className='research-position-value '+valueClass(terminal(p)??v.value);answers.replaceChildren(el('p','note',v.reason),el('p','',actionSummary(acts)),actionList(acts,move));holder.replaceChildren(boardView(p,{onHole:terminal(p)===null?move:null,values:acts}));for(const reason of new Set(acts.map(a=>a.reason).filter(r=>r===ABSENT||r?.includes('表の置き場が混んでいます')||r?.includes('同梱表で確定'))))if(reason!==v.reason)answers.append(el('p','note',reason));if(acts.some(a=>a.value===null&&!a.absent))answers.append(el('p','note','通信または未取得の手は未確認です。'))})}
 function renderTree(token){
@@ -399,14 +419,14 @@ function renderTree(token){
   const prepared=node?.moves?.length?node.moves.map(a=>({hole:a.hole-1,value:a.value})):null;
   const analysis=treeAnalysis.get(p,prepared),acts=analysis.acts,over=terminal(p)!==null,value=terminal(p)??node?.value??analysis.value;
   const current=()=>alive(token,'research')&&research.mode==='tree'&&research.path.join('')===key;
-  const experience=researchExperience(),relativeGoals=[pos.goals[pos.turn],pos.goals[1-pos.turn]];
-  const choose=h=>{if(!current()||!acts||over||!p[h])return;const m=sow(p,h);research.path.push(h+1);main.querySelector('.status').textContent='石を配っています…';researchSow(page,board,experience,p,relativeGoals,0,m,refresh)};
+  const experience=researchExperience(),goals=pos.goals;
+  const choose=h=>{if(!current()||!acts||over||!p[h])return;const m=sow(p,h);research.path.push(h+1);main.querySelector('.status').textContent='石を配っています…';researchSow(page,board,experience,p,goals,pos.turn,m,refresh)};
   const summary=over?`終局：${value===1?'手番側':'相手'}の勝ち（ルールで確定）`:analysis.pending?'勝敗表を確認中… 読み込み後に穴を選べます。':`手番側：${valueText(value)}`;
-  const board=boardView(p,{goals:relativeGoals,onHole:acts&&!over?choose:null,values:acts});
-  const main=panel(null,el('p','small tree-depth',`深さ ${path.length}着手（${tree.depth}着手まで事前に用意）　経路：${key?path.join(' → '):'初期盤面'}`),board,experience.strip,status(summary),append(el('div','controls'),btn('1手戻る',()=>{research.path.pop();refresh()},'',!path.length),btn('初期盤面に戻る',()=>{research.path=[];refresh()},'',!path.length),btn('自由盤面で調べる',()=>{research.board=p.slice();research.history=[];research.mode='edit';refresh()})),experience.controls);
+  const board=boardView(p,{turn:pos.turn,bottom:0,relative:false,goals,onHole:acts&&!over?choose:null,values:acts});
+  const main=panel(null,el('p','small tree-depth',`深さ ${path.length}着手（${tree.depth}着手まで事前に用意）　経路：${adultOfficialPathText(tree.nodes[tree.root].board,path,0)}`),board,experience.strip,status(summary),append(el('div','controls'),btn('1手戻る',()=>{research.path.pop();refresh()},'',!path.length),btn('初期盤面に戻る',()=>{research.path=[];refresh()},'',!path.length),btn('自由盤面で調べる',()=>{research.board=p.slice();research.history=[];research.mode='edit';refresh()})),experience.controls);
   main.classList.add('research-tree-panel');
   const settings=append(el('div','controls'),select(`次に開く木の種類（今：${research.treeName==='opening'?'初期盤面':'同梱表の例'}）`,[['opening','初期盤面'],['sample-tree','同梱表の例']],research.nextTreeName,v=>{research.nextTreeName=v}),btn('選んだ木を開く',()=>{if(research.treeName!==research.nextTreeName){research.treeName=research.nextTreeName;research.path=[];refresh()}}));
-  const side=panel('次の着手を選ぶ',analysis.pending?status('勝敗表を確認中…'):acts?.length?actionList(acts,choose):el('p','','終局です。'),acts?.some(a=>a.value===null)?append(el('div'),el('p','note','未確認は負けではありません。勝敗表を再取得するか、穴を自分で選んで先へ進めます。'),btn('表を再取得',()=>{treeAnalysis.retry(p);refresh()})):null,el('p','note','事前の木の先も、勝敗表を読みながら終局まで辿れます。勝敗表を読み込めない場合は勝敗を断定しません。'),settings);
+  const side=panel('次の着手を選ぶ',analysis.pending?status('勝敗表を確認中…'):acts?.length?actionList(acts,choose,true,{turn:pos.turn,bottom:0}):el('p','','終局です。'),acts?.some(a=>a.value===null)?append(el('div'),el('p','note','未確認は負けではありません。勝敗表を再取得するか、穴を自分で選んで先へ進めます。'),btn('表を再取得',()=>{treeAnalysis.retry(p);refresh()})):null,el('p','note','事前の木の先も、勝敗表を読みながら終局まで辿れます。勝敗表を読み込めない場合は勝敗を断定しません。'),settings);
   host.setAttribute('aria-busy',String(!!analysis.pending));host.dataset.depth=String(path.length);host.replaceChildren(append(el('div','columns'),append(el('div','stack'),main),append(el('div','stack'),side)));
   analysis.pending?.then(()=>{if(current())refresh()});
  }).catch(e=>{if(alive(token,'research'))host.replaceChildren(panel(null,status(`着手の木を読み込めません：${e.message}`,true),btn('再取得',()=>{coverage();refresh()})))})
@@ -452,7 +472,7 @@ const sourceNotes={reach_uniform:'初期盤面から到達可能な43〜48石の
 const ruleLabels={rightmost:'右端',leftmost:'左端',extra_right:'連続優先',fewest_own:'自陣残石最少',most_goals:'両ゴール最多',avoid_reply_extra:'相手の連続穴を減らす',finish_extra_own:'勝利・連続着手・自陣最少',finish_safe_extra_own:'安全複合'};
 const ruleNotes=['一番右の空でない穴を選ぶ。','一番左の空でない穴を選ぶ。','もう一度指せる手を優先し、その中で右端を選ぶ。','配った後、自分の陣に残る石が最も少ない手を選ぶ。','今回、両方のゴールへ入る石の合計が最も多い手を選ぶ。','相手が続けて指せる穴の数を最も少なくする。自分が続ける手と即勝ちは0として比べる。','今の手番で勝つ → 連続着手 → 自陣の石を減らす、の順で選ぶ。','今の手番で勝つ → 相手が次の手番で勝つ手を避ける → 連続着手 → 自陣の石を減らす → 相手の連続穴を減らす、の順で選ぶ。'];
 const pct=v=>v==null?'—':`${(v*100).toFixed(1)}%`, num=v=>v==null?'—':fmt(v), ci=(lo,hi)=>lo==null||hi==null?'—':`${pct(lo)}–${pct(hi)}`;
-const pathText=p=>p?[...p].map(x=>'①②③④⑤⑥'[+x-1]).join(' → '):'初期盤面';
+const pathText=(p,initial=4)=>adultOfficialPathText(Array(12).fill(initial),p,0);
 function resultTable(headers,rows,cls=''){
  const tab=el('table','result-table '+cls),tr=el('tr');headers.forEach(h=>{const t=el('th','',h);t.scope='col';tr.append(t)});tab.append(append(el('thead'),tr));
  const body=el('tbody');for(const row of rows){const r=el('tr');for(const [i,x] of row.entries()){const cell=el(i===0?'th':'td');if(i===0)cell.scope='row';if(x instanceof Node)cell.append(x);else cell.textContent=String(x);r.append(cell)}body.append(r)}tab.append(body);
@@ -464,7 +484,7 @@ function resultSection(id,k,title,...children){const s=panel(null,el('div','eyeb
 function openingResults(d){
  const state=resultsState,first=el('div','result-first-grid'),treeHost=el('div','result-opening-view');let drawId=0,localMotion=null;
  const root=d.tree[''],completed=d.first.filter(r=>r[1]),winning=completed.filter(r=>r[2]);
- const firstSection=resultSection('first','01 / FIRST TURN','初期盤面は'+(root[1]?'先手の勝ち':'後手の勝ち'),el('p','result-lead',`各穴${d.initial}石から、両者が最善手を続けた場合。最初の穴は ${root[2].split('').join('・')}。初回手番${completed.length}通りのうち、先手が勝てるのは ${winning.map(r=>pathText(r[0])).join(' と ')} です。`),first,el('p','note','③だけではまだ同じ手番です。上の着手列は初回手番が終わるまでの全経路。選ぶと次の「序盤の勝ち筋」の盤に反映されます。'));
+ const firstSection=resultSection('first','01 / FIRST TURN','初期盤面は'+(root[1]?'先手の勝ち':'後手の勝ち'),el('p','result-lead',`各穴${d.initial}石から、両者が最善手を続けた場合。最初の勝ち筋は ${root[2].split('').map(x=>`${x}番`).join('・')} から始まります。初回手番${completed.length}通りのうち、先手が勝てるのは ${winning.map(r=>pathText(r[0],d.initial)).join(' と ')} です。`),first,el('p','note','着手列の番号は盤に表示される番号です。先手の手は1〜6番、後手の手は8〜13番で表します。選ぶと「序盤の勝ち筋」の盤に反映されます。'));
  const treeSection=resultSection('opening','02 / OPENING','序盤の勝ち筋をたどる',el('p','','勝つ先手の手を1つ選んだ例と、相手のすべての応手を辿れます。全合法着手の木では、別の勝ち筋や間違えた手も試せます。'),treeHost);
  function draw(){
   localMotion?.cancel();localMotion=null;
@@ -474,18 +494,18 @@ function openingResults(d){
   const current=()=>treeHost.isConnected&&active==='results'&&serial===drawId&&state.path===path;
   const experience=researchExperience();
   const choose=h=>{if(!current()||!allowed.some(a=>a.hole===h))return;const m=sow(board,h);if(state.mode==='strategy'&&turn===0&&acts.find(a=>a.hole===h).value!==1){state.mode='all';state.nextMode='all'}state.path+=String(h+1);treeHost.querySelector('.status').textContent='石を配っています…';researchSow(treeHost,boardNode,experience,board,goals,turn,m,draw);localMotion=mountedMotion};
-  first.replaceChildren(...completed.map(([p,,v])=>{const b=btn('',()=>{state.path=p;state.mode=p in d.strategy?'strategy':'all';state.nextMode=state.mode;draw();treeSection.scrollIntoView({block:'start'})},'result-first-choice '+(v?'is-win':'is-loss'));b.setAttribute('aria-pressed',String(path===p));append(b,el('strong','',pathText(p)),el('span',v?'wintext':'losstext',v?'先手 勝ち':'先手 負け'));return b}));
-  const actionButtons=el('div','result-branch-grid');for(const a of acts||[]){const available=allowed.includes(a),b=btn('',()=>choose(a.hole),'result-branch '+(a.value===1?'is-win':a.value===0?'is-loss':'is-unknown'),!available);append(b,el('strong','',`穴${a.hole+1}　${a.absent?'未収録':valueText(a.value)}`),el('span','small',available?(state.mode==='strategy'&&turn===0&&a.value===1?'この勝ち筋の手':moveKind(a)==='again'?'連続着手':'次の局面へ'):'全合法着手の木で試せます'));actionButtons.append(b)}
+  first.replaceChildren(...completed.map(([p,,v])=>{const b=btn('',()=>{state.path=p;state.mode=p in d.strategy?'strategy':'all';state.nextMode=state.mode;draw();treeSection.scrollIntoView({block:'start'})},'result-first-choice '+(v?'is-win':'is-loss'));b.dataset.path=p;b.setAttribute('aria-pressed',String(path===p));append(b,el('strong','',pathText(p,d.initial)),el('span',v?'wintext':'losstext',v?'先手 勝ち':'先手 負け'));return b}));
+  const actionButtons=el('div','result-branch-grid');for(const a of acts||[]){const number=adultOfficialHoleNumber(a.hole,turn,0),available=allowed.includes(a),b=btn('',()=>choose(a.hole),'result-branch '+(a.value===1?'is-win':a.value===0?'is-loss':'is-unknown'),!available);b.dataset.number=String(number);b.dataset.hole=String(a.hole);append(b,el('strong','',`${number}番　${a.absent?'未収録':valueText(a.value)}`),el('span','small',available?(state.mode==='strategy'&&turn===0&&a.value===1?'この勝ち筋の手':moveKind(a)==='again'?'連続着手':'次の局面へ'):'全合法着手の木で試せます'));actionButtons.append(b)}
   const seat=turn+1,firstWin=value===null?null:turn===0?value:1-value;
   const summary=over?`終局：${firstWin===1?'先手':'後手'}の勝ち（ルールで確定）`:analysis.pending?`手番：${names[turn]} ／ 勝敗表を確認中…`:value===null?`手番：${names[turn]} ／ 勝敗は未確認です。`:`手番：${names[turn]} ／ 手番側は${valueText(value)} ／ 最善手なら${firstWin?'先手':'後手'}が勝つ`;
   const note=over?'自陣が空になったところで終局です。':analysis.pending?'この局面の各手を読み込んでいます。終わるまで少しお待ちください。':acts?.some(a=>a.value===null)?'読めない手の勝敗は未確認です。再取得するか、穴を自分で選んで先へ進めます。':state.mode==='strategy'?'先手は右端の勝ち手を1つ選び、後手はすべての応手を示します。最短・最長の手順ではありません。':'穴を選んで次の局面へ進めます。勝敗は、そこから両者が最善手を続けた場合の値です。';
-  const pathLabel=el('p','result-path',`${path.length>10?'… '+pathText(path.slice(-8)):pathText(path)}　${path.length}着手　${sum(board)}石`);pathLabel.title=pathText(path);
+  const pathLabel=el('p','result-path',`${path.length>10?'… '+pathText(path.slice(-8),d.initial):pathText(path,d.initial)}　${path.length}着手　${sum(board)}石`);pathLabel.title=pathText(path,d.initial);
   const boardNode=boardView(board,{turn,bottom:0,goals,relative:false,values:acts,onHole:choose,allowedHoles:allowed.map(a=>a.hole)});
   treeHost.setAttribute('aria-busy',String(!!analysis.pending));treeHost.dataset.depth=String(path.length);treeHost.dataset.source=analysis.source;
   replace(treeHost,append(el('div','controls'),select(`次の木の範囲（今：${state.mode==='strategy'?'勝ち筋の例・全応手':'全合法着手の木'}）`,[['strategy','勝ち筋の例・全応手'],['all','全合法着手の木']],state.nextMode,v=>{state.nextMode=v}),btn('範囲を切り替える',()=>{if(state.mode!==state.nextMode&&state.nextMode==='strategy')state.path='';state.mode=state.nextMode;draw()}),btn('初期盤面',()=>{state.path='';draw()},'',!path),btn('1手戻る',()=>{state.path=path.slice(0,-1);draw()},'',!path)),pathLabel,status(summary),
    append(el('div','result-board-stage'),boardNode,experience.strip,experience.controls),el('p','note',note),actionButtons,
    acts?.some(a=>a.value===null)?btn('表を再取得',()=>{treeAnalysis.retry(board);draw()}):null,
-   append(el('div','controls'),!over?btn('手番側で続きを体験',()=>startResearchStudy(board,acts.filter(a=>a.value===1).map(a=>a.hole+1),{seat,goals,title:pathText(path),actions:acts}),'primary',!acts):null,!over&&seat===2?btn('先手側で続きを体験',()=>startResearchStudy(board,acts.filter(a=>a.value===1).map(a=>a.hole+1),{seat,goals,human:1,title:pathText(path),actions:acts}),'',!acts):null,btn('自由盤面で調べる',()=>{research.board=board.slice();research.mode='edit';research.history=[];research.note='研究結果の局面（手番側を下段に表示）';location.hash='research'})),
+   append(el('div','controls'),!over?btn('手番側で続きを体験',()=>startResearchStudy(board,acts.filter(a=>a.value===1).map(a=>a.hole+1),{seat,goals,title:pathText(path,d.initial),actions:acts}),'primary',!acts):null,!over&&seat===2?btn('先手側で続きを体験',()=>startResearchStudy(board,acts.filter(a=>a.value===1).map(a=>a.hole+1),{seat,goals,human:1,title:pathText(path,d.initial),actions:acts}),'',!acts):null,btn('自由盤面で調べる',()=>{research.board=board.slice();research.mode='edit';research.history=[];research.note='研究結果の局面（手番側を下段に表示）';location.hash='research'})),
    el('p','note',`最初の${d.depth}着手はすぐ表示できます。その先も深さの上限なく、勝敗表を読みながら終局まで辿れます。勝敗表を参照できない場合は未確認と表示し、最善手とは断定しません。`));
   analysis.pending?.then(()=>{if(current())draw()});
  }
@@ -517,7 +537,7 @@ function endgameResults(d){
 function mistakesResults(d){
  const state=resultsState,host=el('div','result-mistake-view');
  function draw(){const [source,n,p,bad,winning,trap]=d.examples[state.example];const [k,den,errors,rate,lo,hi]=trap,reveal=state.revealed.has(state.example);
-  replace(host,append(el('div','controls'),select('例題',d.examples.map((x,i)=>[i,`例${i+1}・${x[1]}石・${sourceLabels[x[0]]}`]),state.example,v=>{state.example=+v;draw()})),el('p','','安全複合が選ぶ穴：'+bad+'。本当に勝ち手でしょうか？'),append(el('div','result-board-stage'),boardView(p,{values:reveal?researchActions(p,winning):null})),append(el('div','controls'),btn(reveal?'答えを隠す':'答えを見る',()=>{if(reveal)state.revealed.delete(state.example);else state.revealed.add(state.example);draw()}),btn('次の一手として試す',()=>startResearchStudy(p,winning,{seat:0,title:`誤答例${state.example+1}`,quiz:true}),'primary')),reveal?status(`穴${bad}は負け。勝ち手は ${winning.map(x=>'穴'+x).join('・')}。`):null,
+  replace(host,append(el('div','controls'),select('例題',d.examples.map((x,i)=>[i,`例${i+1}・${x[1]}石・${sourceLabels[x[0]]}`]),state.example,v=>{state.example=+v;draw()})),el('p','','安全複合が選ぶ穴：'+bad+'番。本当に勝ち手でしょうか？'),append(el('div','result-board-stage'),boardView(p,{values:reveal?researchActions(p,winning):null})),append(el('div','controls'),btn(reveal?'答えを隠す':'答えを見る',()=>{if(reveal)state.revealed.delete(state.example);else state.revealed.add(state.example);draw()}),btn('次の一手として試す',()=>startResearchStudy(p,winning,{seat:0,title:`誤答例${state.example+1}`,quiz:true}),'primary')),reveal?status(`${bad}番は負け。勝ち手は ${winning.map(x=>`${x}番`).join('・')}。`):null,
    el('p','note',`同じ集め方・${n}石・勝ち手${k}通りの盤で、安全複合が負け手を選んだ割合：${num(errors)} / ${num(den)}件（${pct(rate)}、95%区間 ${ci(lo,hi)}）。`));}
  draw();return resultSection('mistakes','05 / TRAPS','間違えやすい局面を試す',el('p','','「安全複合」でも負け手を選ぶ例です。目安だけで決めず、盤で続きを試してみましょう。選んで載せた例なので、間違いの起こりやすさ全体を表すものではありません。'),host,el('p','note','8石以下の例は、初期盤面から到達可能かどうかを問わず、すべての配置を対象に選んでいます。'));
 }
