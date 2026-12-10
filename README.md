@@ -1,4 +1,4 @@
-# マンカラ・ベーシックを全局面まで解く
+# マンカラ・ベーシックの全局面を解く
 
 英語の説明は、このページの下にあります（English description is [below](#english)）。
 
@@ -47,12 +47,10 @@
 
 ## 検証
 
-- 22石以下の全276区画で、別々に書いた2つの解析器の結果が SHA-256 まで一致しました（[`verify/independent/tests/results/04_ref_solver_n22_manifest.tsv`](verify/independent/tests/results/04_ref_solver_n22_manifest.tsv) と [`solver/evidence/full48_manifest.tsv`](solver/evidence/full48_manifest.tsv)）。
-- 27石以下の全局面（約39億）で、以前の別の研究の表との不一致は0件でした（[`solver/evidence/r2/server_r1_results.txt`](solver/evidence/r2/server_r1_results.txt)）。
-- 43〜48石の到達可能な局面（208,980,935局面）は、別々の2つの実装で数え上げ、各層の局面数・終局の数・2種類の集約の指紋（hsum・hxor。[`docs/format.md`](docs/format.md) 追補 v1.1）が一致しました（全番号列の SHA-256 の照合とは別です）。
-- 48石から0石までの到達可能な局面の数え上げ（[`research/reach42/`](research/reach42/)）：各穴1・2・3石の小さい版で全層を参照器と局面の番号まで照合しました。各穴4石の43〜48石では、各層の局面数・終局の数・2種類の指紋が上の2つの実装の値と一致し、解析器の作った一覧の目録（[`solver/evidence/r2/reach48_43_manifest.tsv`](solver/evidence/r2/reach48_43_manifest.tsv)）と、区画ごとの局面数が全279区画で一致し（到達できる局面が無い128区画は、どちらも0）、空でない151区画では局面の番号の一覧の SHA-256 も一致しました。42石以下の数は、この道具だけの数です（別の実装での照合はしていません）。
-- 48石以下の全局面の表（1,225区画・1,399,358,844,975局面）：解析器とは別に書いた検査器で、すべての局面の勝敗と、区画ごとの目録（局面数・勝ちの数・SHA-256）を確かめ、不一致は0件でした（2026年12月10日）。勝敗は、終局ではルールで決まる勝敗と合うこと、それ以外の局面では、勝ちを保てる手が1つでもあれば勝ち、1つも無ければ負けになっていることを確かめています。記録は [`verify/independent/evidence/full48/`](verify/independent/evidence/full48/) にあります。同じ局面に戻らない（[`docs/rules.md`](docs/rules.md)）ことと合わせると、表のすべての値がルールどおりの勝敗と一致します。
-- Hugging Face で公開している形式に変えるときは、区画ごとに元の表と照らし合わせました。42石以下の区画は、変換した物を全部展開し直し、SHA-256・勝ちの数・大きさが元の表の目録と一致することを、43〜48石の区画は、収めた局面の番号と勝敗の値が元の一覧と元の表に一致することを確かめています。
+- 表のすべての局面（48石以下の 1,399,358,844,975局面）を、解析器とは別に書いた検査器で確かめ、誤りは0件でした。終局ではルールで決まる勝敗、それ以外の局面では「勝ちを保てる手が1つでもあれば勝ち、1つも無ければ負け」になっていることを確かめています。局面は同じ形に戻らない（[`docs/rules.md`](docs/rules.md)）ので、これで表のすべての値がルールどおりの勝敗だと言えます（[記録](verify/independent/evidence/full48/)）。
+- 22石以下の全局面では、別々に書いた2つの解析器の結果が一致しました（[記録](verify/independent/tests/results/04_ref_solver_n22_manifest.tsv)）。27石以下の全局面（約39億）では、作者がこの解析の前に別のプログラムで作った表とも一致しました（[記録](solver/evidence/r2/server_r1_results.txt)）。
+- 到達可能な局面の数は、43〜48石では別々に書いた道具の値が一致しました。42石以下は1つの道具で数えた値です（[記録](research/reach42/results/)）。
+- Hugging Face で公開している形式に変えた表は、元の表と照らし合わせて一致を確かめています（方法は [`docs/web-format.md`](docs/web-format.md)）。
 
 ## 作り直し方
 
@@ -119,12 +117,10 @@ The full table of all 1,399,358,844,975 positions with at most 48 stones can be 
 
 ### Verification
 
-- On all 276 blocks with at most 22 stones, the results of two independently written solvers match down to the SHA-256 hash ([`verify/independent/tests/results/04_ref_solver_n22_manifest.tsv`](verify/independent/tests/results/04_ref_solver_n22_manifest.tsv) and [`solver/evidence/full48_manifest.tsv`](solver/evidence/full48_manifest.tsv)).
-- All positions with at most 27 stones (about 3.9 billion) agree with an earlier independent table, with zero mismatches ([`solver/evidence/r2/server_r1_results.txt`](solver/evidence/r2/server_r1_results.txt)).
-- For the reachable positions with 43–48 stones (208,980,935), two independent implementations agree on the per-layer counts, the terminal counts and two aggregate 64-bit fingerprints (hsum and hxor; [`docs/format.md`](docs/format.md), addendum v1.1). This is not a byte-level SHA-256 comparison of the full lists.
-- A third tool counts the reachable positions on every layer from 48 down to 0 stones ([`research/reach42/`](research/reach42/)). It matches a reference position by position on every layer of the 1-, 2- and 3-stones-per-pit variants. For 43–48 stones with four stones per pit, its per-layer counts, terminal counts and both fingerprints match the values above. Compared with the manifest of the solver's list ([`solver/evidence/r2/reach48_43_manifest.tsv`](solver/evidence/r2/reach48_43_manifest.tsv)), its per-block counts match on all 279 blocks (the 128 blocks with no reachable position are empty in both), and the SHA-256 of the position-ID list also matches on each of the 151 nonempty blocks. Its count for at most 42 stones has not been checked by a second implementation.
-- The table of all positions with at most 48 stones (1,225 blocks, 1,399,358,844,975 positions): an independently written checker confirmed every value and the per-block manifest (counts, wins and SHA-256), with zero mismatches (10 December 2026). A terminal position must have the value the rules assign; any other position must be a win if at least one legal move keeps the win, and a loss if none does. The records are in [`verify/independent/evidence/full48/`](verify/independent/evidence/full48/). Together with the fact that a position never repeats ([`docs/rules.md`](docs/rules.md)), every value in the table is the game-theoretic value under the rules.
-- The conversion to the format published on Hugging Face is checked against the source, block by block. For blocks with at most 42 stones, the converted data is decompressed in full and its SHA-256, win count and size must match the source manifest; for blocks with 43–48 stones, every stored position ID and value must match the source list and the source table.
+- An independently written checker examined every position in the table (all 1,399,358,844,975 positions with at most 48 stones) and found no errors: every terminal position has the value the rules assign, and every other position is a win if at least one legal move keeps the win, and a loss if none does. Since a position never repeats ([`docs/rules.md`](docs/rules.md)), this shows that every value in the table is the game-theoretic value under the rules ([records](verify/independent/evidence/full48/)).
+- For all positions with at most 22 stones, two independently written solvers agree ([record](verify/independent/tests/results/04_ref_solver_n22_manifest.tsv)). For all positions with at most 27 stones (about 3.9 billion), the table also agrees with a table the author had built earlier with a different program ([record](solver/evidence/r2/server_r1_results.txt)).
+- The reachable counts for 43–48 stones agree between independently written tools; the count for at most 42 stones comes from a single tool ([records](research/reach42/results/)).
+- The table converted to the format published on Hugging Face was checked against the source table (method: [`docs/web-format.md`](docs/web-format.md)).
 
 ### Regenerating the table
 
