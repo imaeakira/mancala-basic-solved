@@ -1,0 +1,5 @@
+top=12 bitmap_bytes=633720 max_4_matrices=118272 n=12 A=6 B=6
+top=24 bitmap_bytes=169547216 max_4_matrices=19207552 n=24 A=12 B=12
+top=36 bitmap_bytes=8856928872 max_4_matrices=566379968 n=36 A=18 B=18
+top=42 bitmap_bytes=43261226544 max_4_matrices=2163898880 n=42 A=21 B=21
+full_disk_payload_upper=44933074024 margin=67108864 default_cap=60000000000

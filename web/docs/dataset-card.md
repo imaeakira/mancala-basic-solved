@@ -48,8 +48,10 @@ configs:
 
 | 盤上の石 | 収録した局面 |
 |---|---|
-| 42個以下 | すべての並び（343,006,888,770局面。初期盤面から到達可能な局面は、すべてこの中に含まれます） |
+| 42個以下 | すべての並び（343,006,888,770局面。初期盤面から到達可能な局面は、すべてこの中に含まれます。そのうち到達可能なのは 130,335,884,226局面・38.00%） |
 | 43〜48個 | 初期盤面から到達可能な局面だけ（208,980,935局面） |
+
+初期盤面から到達可能な局面は、48個以下の全体で 130,544,865,161局面（全局面の約9.33%）です。数え方と、石の数ごとの数は [GitHub の research/reach42/results](https://github.com/imaeakira/mancala-basic-solved/tree/main/research/reach42/results) にあります。42個以下の到達可能な数は1つの道具だけの数で、別の実装での照合はしていません（43〜48個の数は、別々の2つの実装で一致しています）。
 
 勝敗の値は、手番の人から見て 1＝勝ち、0＝負けです。ゴールの石は得点ではありません（自分の側の6つの穴を先に空にした人の勝ち）。43〜48個で表に無い局面は、初期盤面から到達できない局面です（負けという意味ではありません）。42個以下は、到達できない並びも含めてすべてを収めているので、盤を自由に置いた局面の勝敗も分かります。
 
@@ -102,7 +104,7 @@ This dataset gives the game-theoretic result (a win or a loss for the player to 
 
 **Result.** The initial position is a first-player win. Of the 10 ways to play the first turn (counting the extra turns earned when the last stone lands in a goal), only 3→5 and 3→6 win; the other 8 lose (pits are numbered 1–6 from each player's left).
 
-**Coverage.** All arrangements with at most 42 stones on the board (343,006,888,770 positions, reachable or not, so every position reachable from the initial position is included) and the positions with 43–48 stones that are reachable from the initial position (208,980,935). Values are 1 = win and 0 = loss for the player to move. Stones in the goals are not points: the first player whose six pits are all empty wins. Positions with 43–48 stones that are missing from the table are unreachable, not losses.
+**Coverage.** All arrangements with at most 42 stones on the board (343,006,888,770 positions, reachable or not, so every position reachable from the initial position is included; 130,335,884,226 of them, 38.00%, are reachable — see [research/reach42/results](https://github.com/imaeakira/mancala-basic-solved/tree/main/research/reach42/results); this count comes from a single tool and has not been checked by a second implementation) and the positions with 43–48 stones that are reachable from the initial position (208,980,935). Values are 1 = win and 0 = loss for the player to move. Stones in the goals are not points: the first player whose six pits are all empty wins. Positions with 43–48 stones that are missing from the table are unreachable, not losses.
 
 **Dataset Viewer.** The full table uses a custom binary format for byte-range reads, so the viewer shows two small tables derived from it (made by `web/tools/make_viewer_tables.py` in the code repository): `summary` (1,097 rows: the number of positions and the wins for the player to move, by stones on the board and by how they are split between the two sides) and `opening` (5,958 rows: every position after up to five sowings from the start, with the result and the winning pits).
 

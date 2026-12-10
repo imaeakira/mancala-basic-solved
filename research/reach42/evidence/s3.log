@@ -1,0 +1,421 @@
+pair n=36 A=0 B=36 count=0 seconds=0.0207041
+pair n=36 A=1 B=35 count=0 seconds=0.0548774
+pair n=36 A=2 B=34 count=0 seconds=0.157001
+pair n=36 A=3 B=33 count=0 seconds=0.180325
+pair n=36 A=4 B=32 count=0 seconds=0.228085
+pair n=36 A=5 B=31 count=0 seconds=0.31141
+pair n=36 A=6 B=30 count=0 seconds=0.469172
+pair n=36 A=7 B=29 count=0 seconds=0.722161
+pair n=36 A=8 B=28 count=0 seconds=1.0075
+pair n=36 A=9 B=27 count=0 seconds=1.37819
+pair n=36 A=10 B=26 count=0 seconds=1.91394
+pair n=36 A=11 B=25 count=0 seconds=2.54434
+pair n=36 A=12 B=24 count=0 seconds=3.4719
+pair n=36 A=13 B=23 count=0 seconds=4.26788
+pair n=36 A=14 B=22 count=0 seconds=5.15124
+pair n=36 A=15 B=21 count=0 seconds=6.71218
+pair n=36 A=16 B=20 count=0 seconds=8.77074
+pair n=36 A=17 B=19 count=0 seconds=11.8508
+pair n=36 A=18 B=18 count=193 seconds=14.5163
+layer n=36 count=193 terminal=0 hsum=8879b1fba73f92a4 hxor=e893a6b503e7fd8c seconds=14.521 disk_bytes=141594992 peak=141594992
+pair n=35 A=0 B=35 count=0 seconds=0.0252924
+pair n=35 A=1 B=34 count=0 seconds=0.0543567
+pair n=35 A=2 B=33 count=0 seconds=0.0760372
+pair n=35 A=3 B=32 count=0 seconds=0.0990289
+pair n=35 A=4 B=31 count=0 seconds=0.142994
+pair n=35 A=5 B=30 count=0 seconds=0.20659
+pair n=35 A=6 B=29 count=0 seconds=0.288286
+pair n=35 A=7 B=28 count=0 seconds=0.483956
+pair n=35 A=8 B=27 count=0 seconds=0.817084
+pair n=35 A=9 B=26 count=0 seconds=1.12641
+pair n=35 A=10 B=25 count=0 seconds=1.51063
+pair n=35 A=11 B=24 count=4 seconds=3.80016
+pair n=35 A=12 B=23 count=258 seconds=6.14834
+pair n=35 A=13 B=22 count=1457 seconds=8.46718
+pair n=35 A=14 B=21 count=6099 seconds=11.305
+pair n=35 A=15 B=20 count=3748 seconds=15.3642
+pair n=35 A=16 B=19 count=2146 seconds=20.7715
+pair n=35 A=17 B=18 count=1660 seconds=25.333
+layer n=35 count=15372 terminal=0 hsum=657da98c17c90f0d hxor=e975a820310cff27 seconds=25.3454 disk_bytes=1433219424 peak=1433219424
+pair n=34 A=0 B=34 count=0 seconds=0.025356
+pair n=34 A=1 B=33 count=0 seconds=0.0504599
+pair n=34 A=2 B=32 count=0 seconds=0.0699752
+pair n=34 A=3 B=31 count=0 seconds=0.0860303
+pair n=34 A=4 B=30 count=0 seconds=0.197945
+pair n=34 A=5 B=29 count=0 seconds=0.406571
+pair n=34 A=6 B=28 count=307 seconds=0.701611
+pair n=34 A=7 B=27 count=5237 seconds=1.17346
+pair n=34 A=8 B=26 count=20358 seconds=2.14826
+pair n=34 A=9 B=25 count=39430 seconds=3.11748
+pair n=34 A=10 B=24 count=50774 seconds=4.21654
+pair n=34 A=11 B=23 count=44669 seconds=5.81236
+pair n=34 A=12 B=22 count=43798 seconds=7.48561
+pair n=34 A=13 B=21 count=32764 seconds=9.46533
+pair n=34 A=14 B=20 count=69685 seconds=13.154
+pair n=34 A=15 B=19 count=134059 seconds=16.0594
+pair n=34 A=16 B=18 count=203567 seconds=20.935
+pair n=34 A=17 B=17 count=119798 seconds=24.793
+layer n=34 count=764446 terminal=0 hsum=130f12ffc663ebc2 hxor=c9b7c0841ec81184 seconds=24.8009 disk_bytes=2672092664 peak=2672092664
+pair n=33 A=0 B=33 count=485 seconds=0.13172
+pair n=33 A=1 B=32 count=14753 seconds=0.344852
+pair n=33 A=2 B=31 count=42062 seconds=0.468619
+pair n=33 A=3 B=30 count=78619 seconds=0.785615
+pair n=33 A=4 B=29 count=117319 seconds=1.31623
+pair n=33 A=5 B=28 count=136814 seconds=1.87657
+pair n=33 A=6 B=27 count=142892 seconds=2.83825
+pair n=33 A=7 B=26 count=185371 seconds=3.93042
+pair n=33 A=8 B=25 count=361542 seconds=5.24901
+pair n=33 A=9 B=24 count=802604 seconds=6.24496
+pair n=33 A=10 B=23 count=1401160 seconds=7.9374
+pair n=33 A=11 B=22 count=2069085 seconds=9.72368
+pair n=33 A=12 B=21 count=2559249 seconds=11.7042
+pair n=33 A=13 B=20 count=2708893 seconds=13.8303
+pair n=33 A=14 B=19 count=2513442 seconds=16.9034
+pair n=33 A=15 B=18 count=2268065 seconds=19.7347
+pair n=33 A=16 B=17 count=2004082 seconds=21.9314
+layer n=33 count=17406437 terminal=485 hsum=93c1ae5d6479b1ac hxor=e0bbbb822bcb4dda seconds=21.9374 disk_bytes=3645546560 peak=3645546560
+pair n=32 A=0 B=32 count=9026 seconds=0.10481
+pair n=32 A=1 B=31 count=185473 seconds=0.291443
+pair n=32 A=2 B=30 count=626582 seconds=0.450996
+pair n=32 A=3 B=29 count=1456683 seconds=0.803587
+pair n=32 A=4 B=28 count=2694750 seconds=1.17135
+pair n=32 A=5 B=27 count=4081743 seconds=1.61138
+pair n=32 A=6 B=26 count=5426309 seconds=2.46983
+pair n=32 A=7 B=25 count=6504361 seconds=3.35941
+pair n=32 A=8 B=24 count=7508722 seconds=4.42803
+pair n=32 A=9 B=23 count=8739107 seconds=5.77143
+pair n=32 A=10 B=22 count=10397489 seconds=7.49395
+pair n=32 A=11 B=21 count=12717824 seconds=9.27486
+pair n=32 A=12 B=20 count=16153022 seconds=12.1755
+pair n=32 A=13 B=19 count=20609121 seconds=13.8841
+pair n=32 A=14 B=18 count=25139828 seconds=16.2843
+pair n=32 A=15 B=17 count=28135820 seconds=18.2151
+pair n=32 A=16 B=16 count=14561118 seconds=19.5043
+layer n=32 count=164946978 terminal=9026 hsum=1c39d068478b3ea8 hxor=ea1dafcf8c7a29d8 seconds=19.5187 disk_bytes=4377177600 peak=4377177600
+pair n=31 A=0 B=31 count=55637 seconds=0.14655
+pair n=31 A=1 B=30 count=629117 seconds=0.386714
+pair n=31 A=2 B=29 count=2073879 seconds=0.734226
+pair n=31 A=3 B=28 count=4948264 seconds=1.02694
+pair n=31 A=4 B=27 count=9557671 seconds=1.53636
+pair n=31 A=5 B=26 count=15967040 seconds=2.296
+pair n=31 A=6 B=25 count=24473072 seconds=3.96195
+pair n=31 A=7 B=24 count=34457731 seconds=5.8143
+pair n=31 A=8 B=23 count=45011104 seconds=7.33015
+pair n=31 A=9 B=22 count=55384153 seconds=8.59861
+pair n=31 A=10 B=21 count=64292576 seconds=10.2149
+pair n=31 A=11 B=20 count=70764215 seconds=12.1276
+pair n=31 A=12 B=19 count=75265415 seconds=14.6573
+pair n=31 A=13 B=18 count=78155863 seconds=16.7064
+pair n=31 A=14 B=17 count=79576321 seconds=19.7099
+pair n=31 A=15 B=16 count=79787933 seconds=22.1674
+layer n=31 count=640399991 terminal=55637 hsum=cd37e5fb03c95717 hxor=0313d1c1ca5d6dc9 seconds=22.1746 disk_bytes=4922942296 peak=4922942296
+pair n=30 A=0 B=30 count=141445 seconds=0.106253
+pair n=30 A=1 B=29 count=1137366 seconds=0.240935
+pair n=30 A=2 B=28 count=3644156 seconds=0.577885
+pair n=30 A=3 B=27 count=8662509 seconds=1.1433
+pair n=30 A=4 B=26 count=16830553 seconds=1.95988
+pair n=30 A=5 B=25 count=28576900 seconds=2.45225
+pair n=30 A=6 B=24 count=43754242 seconds=3.93852
+pair n=30 A=7 B=23 count=61817168 seconds=5.46261
+pair n=30 A=8 B=22 count=81876945 seconds=6.95645
+pair n=30 A=9 B=21 count=102416024 seconds=9.14601
+pair n=30 A=10 B=20 count=122165261 seconds=10.9271
+pair n=30 A=11 B=19 count=139792174 seconds=14.1192
+pair n=30 A=12 B=18 count=154264850 seconds=17.6838
+pair n=30 A=13 B=17 count=164876353 seconds=20.8498
+pair n=30 A=14 B=16 count=171306990 seconds=23.9981
+pair n=30 A=15 B=15 count=86688444 seconds=26.9325
+layer n=30 count=1187951380 terminal=141445 hsum=48225afc695ca1a1 hxor=a81ad80aca8b90f5 seconds=26.9402 disk_bytes=5326886872 peak=5326886872
+pair n=29 A=0 B=29 count=209534 seconds=0.113053
+pair n=29 A=1 B=28 count=1393626 seconds=0.264188
+pair n=29 A=2 B=27 count=4369266 seconds=0.527538
+pair n=29 A=3 B=26 count=10221599 seconds=0.934453
+pair n=29 A=4 B=25 count=19934036 seconds=1.53204
+pair n=29 A=5 B=24 count=34186567 seconds=2.23361
+pair n=29 A=6 B=23 count=53205754 seconds=3.50314
+pair n=29 A=7 B=22 count=76785252 seconds=5.60555
+pair n=29 A=8 B=21 count=103988451 seconds=7.35729
+pair n=29 A=9 B=20 count=133314350 seconds=9.63208
+pair n=29 A=10 B=19 count=162938645 seconds=12.1411
+pair n=29 A=11 B=18 count=190698000 seconds=14.8197
+pair n=29 A=12 B=17 count=214400811 seconds=17.7223
+pair n=29 A=13 B=16 count=231884791 seconds=20.499
+pair n=29 A=14 B=15 count=241045613 seconds=26.3417
+layer n=29 count=1478576295 terminal=209534 hsum=356f1dfc3d2e0a5c hxor=1b377bb57a691eb6 seconds=26.3789 disk_bytes=5623417320 peak=5623417320
+pair n=28 A=0 B=28 count=237411 seconds=0.165555
+pair n=28 A=1 B=27 count=1488239 seconds=0.288441
+pair n=28 A=2 B=26 count=4629219 seconds=0.506248
+pair n=28 A=3 B=25 count=10790169 seconds=0.906951
+pair n=28 A=4 B=24 count=20984560 seconds=1.99576
+pair n=28 A=5 B=23 count=35918026 seconds=2.87288
+pair n=28 A=6 B=22 count=55764566 seconds=6.04255
+pair n=28 A=7 B=21 count=80298280 seconds=7.86298
+pair n=28 A=8 B=20 count=108305010 seconds=10.7954
+pair n=28 A=9 B=19 count=138188800 seconds=14.6046
+pair n=28 A=10 B=18 count=167679609 seconds=18.5471
+pair n=28 A=11 B=17 count=194103580 seconds=21.9439
+pair n=28 A=12 B=16 count=215054842 seconds=26.4997
+pair n=28 A=13 B=15 count=228427014 seconds=31.3938
+pair n=28 A=14 B=14 count=116495452 seconds=33.9979
+layer n=28 count=1378364777 terminal=237411 hsum=90a97fd50f4d92df hxor=dd64685b5031872d seconds=34.0038 disk_bytes=5839224248 peak=5839224248
+pair n=27 A=0 B=27 count=244957 seconds=0.0461719
+pair n=27 A=1 B=26 count=1487156 seconds=0.130711
+pair n=27 A=2 B=25 count=4560240 seconds=0.280447
+pair n=27 A=3 B=24 count=10505758 seconds=0.495966
+pair n=27 A=4 B=23 count=20209545 seconds=0.969864
+pair n=27 A=5 B=22 count=34192400 seconds=2.05085
+pair n=27 A=6 B=21 count=52392875 seconds=3.05607
+pair n=27 A=7 B=20 count=74242070 seconds=4.14919
+pair n=27 A=8 B=19 count=98382313 seconds=5.81651
+pair n=27 A=9 B=18 count=123076750 seconds=8.93704
+pair n=27 A=10 B=17 count=146340490 seconds=12.909
+pair n=27 A=11 B=16 count=166079651 seconds=16.7785
+pair n=27 A=12 B=15 count=180413428 seconds=20.5771
+pair n=27 A=13 B=14 count=187941119 seconds=22.3892
+layer n=27 count=1100068752 terminal=244957 hsum=738d78da8033a32a hxor=00810266b32f018e seconds=22.3944 disk_bytes=5994862520 peak=5994862520
+pair n=26 A=0 B=26 count=234952 seconds=0.0865119
+pair n=26 A=1 B=25 count=1394760 seconds=0.156085
+pair n=26 A=2 B=24 count=4220229 seconds=0.285278
+pair n=26 A=3 B=23 count=9580970 seconds=0.474615
+pair n=26 A=4 B=22 count=18133527 seconds=0.755088
+pair n=26 A=5 B=21 count=30151272 seconds=1.22341
+pair n=26 A=6 B=20 count=45374416 seconds=1.9103
+pair n=26 A=7 B=19 count=63116651 seconds=2.74266
+pair n=26 A=8 B=18 count=82117114 seconds=3.83009
+pair n=26 A=9 B=17 count=100912924 seconds=4.9339
+pair n=26 A=10 B=16 count=117815634 seconds=6.31663
+pair n=26 A=11 B=15 count=131240796 seconds=7.6873
+pair n=26 A=12 B=14 count=139895846 seconds=9.98419
+pair n=26 A=13 B=13 count=71439869 seconds=10.9446
+layer n=26 count=815628960 terminal=234952 hsum=d6af1d9084ed57c3 hxor=ce1e9e6ece1606ad seconds=10.9509 disk_bytes=6106040176 peak=6106040176
+pair n=25 A=0 B=25 count=213193 seconds=0.0268133
+pair n=25 A=1 B=24 count=1243779 seconds=0.0867641
+pair n=25 A=2 B=23 count=3703885 seconds=0.179575
+pair n=25 A=3 B=22 count=8279086 seconds=0.334338
+pair n=25 A=4 B=21 count=15429666 seconds=0.580607
+pair n=25 A=5 B=20 count=25272043 seconds=0.980144
+pair n=25 A=6 B=19 count=37486783 seconds=1.51243
+pair n=25 A=7 B=18 count=51391124 seconds=2.18968
+pair n=25 A=8 B=17 count=65846531 seconds=3.15563
+pair n=25 A=9 B=16 count=79590448 seconds=3.90538
+pair n=25 A=10 B=15 count=91326349 seconds=4.72132
+pair n=25 A=11 B=14 count=99880848 seconds=5.78235
+pair n=25 A=12 B=13 count=104391655 seconds=6.73102
+layer n=25 count=584055390 terminal=213193 hsum=ec5c11edd179d016 hxor=e0a7b573bfe0bcc6 seconds=6.74168 disk_bytes=6184663760 peak=6184663760
+pair n=24 A=0 B=24 count=185704 seconds=0.0807708
+pair n=24 A=1 B=23 count=1069579 seconds=0.152346
+pair n=24 A=2 B=22 count=3139618 seconds=0.273161
+pair n=24 A=3 B=21 count=6929622 seconds=0.525798
+pair n=24 A=4 B=20 count=12758893 seconds=1.3019
+pair n=24 A=5 B=19 count=20638872 seconds=1.81271
+pair n=24 A=6 B=18 count=30210987 seconds=2.57859
+pair n=24 A=7 B=17 count=40824126 seconds=3.28939
+pair n=24 A=8 B=16 count=51508904 seconds=3.98371
+pair n=24 A=9 B=15 count=61245795 seconds=4.69337
+pair n=24 A=10 B=14 count=69040374 seconds=5.2909
+pair n=24 A=11 B=13 count=74074070 seconds=5.77122
+pair n=24 A=12 B=12 count=37905049 seconds=6.15331
+layer n=24 count=409531593 terminal=185704 hsum=35bc81a4c3ae7110 hxor=5d81a90a1e16f25e seconds=6.1578 disk_bytes=6239680640 peak=6239680640
+pair n=23 A=0 B=23 count=157425 seconds=0.0170414
+pair n=23 A=1 B=22 count=898300 seconds=0.04412
+pair n=23 A=2 B=21 count=2606292 seconds=0.0988271
+pair n=23 A=3 B=20 count=5688422 seconds=0.202673
+pair n=23 A=4 B=19 count=10353077 seconds=0.309088
+pair n=23 A=5 B=18 count=16539888 seconds=0.480787
+pair n=23 A=6 B=17 count=23884336 seconds=0.789521
+pair n=23 A=7 B=16 count=31797644 seconds=1.23993
+pair n=23 A=8 B=15 count=39487337 seconds=1.65162
+pair n=23 A=9 B=14 count=46159562 seconds=2.05874
+pair n=23 A=10 B=13 count=51082344 seconds=2.52912
+pair n=23 A=11 B=12 count=53694343 seconds=3.04899
+layer n=23 count=282348970 terminal=157425 hsum=e0399a3a2d9e949e hxor=3947cbd05fb99280 seconds=3.05314 disk_bytes=6277753104 peak=6277753104
+pair n=22 A=0 B=22 count=131045 seconds=0.0192318
+pair n=22 A=1 B=21 count=741604 seconds=0.046075
+pair n=22 A=2 B=20 count=2128999 seconds=0.0847488
+pair n=22 A=3 B=19 count=4597757 seconds=0.151797
+pair n=22 A=4 B=18 count=8269966 seconds=0.25119
+pair n=22 A=5 B=17 count=13039047 seconds=0.390144
+pair n=22 A=6 B=16 count=18557740 seconds=0.566758
+pair n=22 A=7 B=15 count=24327360 seconds=0.79188
+pair n=22 A=8 B=14 count=29717885 seconds=1.06628
+pair n=22 A=9 B=13 count=34116003 seconds=1.33496
+pair n=22 A=10 B=12 count=36990255 seconds=1.63258
+pair n=22 A=11 B=11 count=18994812 seconds=1.83526
+layer n=22 count=191612473 terminal=131045 hsum=612ff6e495d681d5 hxor=0394a3814b8d6f23 seconds=1.83928 disk_bytes=6303793904 peak=6303793904
+pair n=21 A=0 B=21 count=107504 seconds=0.0108212
+pair n=21 A=1 B=20 count=603655 seconds=0.0314663
+pair n=21 A=2 B=19 count=1715324 seconds=0.0636787
+pair n=21 A=3 B=18 count=3663365 seconds=0.120961
+pair n=21 A=4 B=17 count=6507217 seconds=0.205154
+pair n=21 A=5 B=16 count=10118265 seconds=0.296757
+pair n=21 A=6 B=15 count=14189837 seconds=0.425345
+pair n=21 A=7 B=14 count=18304566 seconds=0.599486
+pair n=21 A=8 B=13 count=21961689 seconds=0.82629
+pair n=21 A=9 B=12 count=24701618 seconds=1.07431
+pair n=21 A=10 B=11 count=26168356 seconds=1.34535
+layer n=21 count=128041396 terminal=107504 hsum=4e13392806eaa076 hxor=a2b735508883d574 seconds=1.34966 disk_bytes=6321388424 peak=6321388424
+pair n=20 A=0 B=20 count=87714 seconds=0.0101356
+pair n=20 A=1 B=19 count=485884 seconds=0.0447002
+pair n=20 A=2 B=18 count=1365680 seconds=0.0852995
+pair n=20 A=3 B=17 count=2881855 seconds=0.129611
+pair n=20 A=4 B=16 count=5049522 seconds=0.197697
+pair n=20 A=5 B=15 count=7735279 seconds=0.28342
+pair n=20 A=6 B=14 count=10673944 seconds=0.391688
+pair n=20 A=7 B=13 count=13521682 seconds=0.52583
+pair n=20 A=8 B=12 count=15891592 seconds=0.680041
+pair n=20 A=9 B=11 count=17461630 seconds=0.891742
+pair n=20 A=10 B=10 count=9005332 seconds=1.01754
+layer n=20 count=84160114 terminal=87714 hsum=d84fc595386ac1a4 hxor=176b5d89667c7706 seconds=1.02108 disk_bytes=6333124712 peak=6333124712
+pair n=19 A=0 B=19 count=71062 seconds=0.0074061
+pair n=19 A=1 B=18 count=387933 seconds=0.0221217
+pair n=19 A=2 B=17 count=1075763 seconds=0.0425132
+pair n=19 A=3 B=16 count=2237147 seconds=0.0728367
+pair n=19 A=4 B=15 count=3860953 seconds=0.122524
+pair n=19 A=5 B=14 count=5820921 seconds=0.180662
+pair n=19 A=6 B=13 count=7887589 seconds=0.262179
+pair n=19 A=7 B=12 count=9784073 seconds=0.357957
+pair n=19 A=8 B=11 count=11231124 seconds=0.475805
+pair n=19 A=9 B=10 count=12014198 seconds=0.59866
+layer n=19 count=54370763 terminal=71062 hsum=cf16bae444eab48c hxor=df520e1972711cac seconds=0.602293 disk_bytes=6340849192 peak=6340849192
+pair n=18 A=0 B=18 count=56487 seconds=0.00814283
+pair n=18 A=1 B=17 count=304757 seconds=0.0193436
+pair n=18 A=2 B=16 count=834080 seconds=0.0368275
+pair n=18 A=3 B=15 count=1709848 seconds=0.0657668
+pair n=18 A=4 B=14 count=2906235 seconds=0.0999934
+pair n=18 A=5 B=13 count=4302543 seconds=0.150441
+pair n=18 A=6 B=12 count=5707471 seconds=0.19967
+pair n=18 A=7 B=11 count=6914014 seconds=0.278221
+pair n=18 A=8 B=10 count=7726313 seconds=0.351807
+pair n=18 A=9 B=9 count=4006476 seconds=0.409896
+layer n=18 count=34468224 terminal=56487 hsum=768693b04a95e651 hxor=62b0b26070bec299 seconds=0.414198 disk_bytes=6345862904 peak=6345862904
+pair n=17 A=0 B=17 count=44085 seconds=0.00610967
+pair n=17 A=1 B=16 count=236019 seconds=0.0147498
+pair n=17 A=2 B=15 count=638088 seconds=0.028778
+pair n=17 A=3 B=14 count=1289365 seconds=0.072845
+pair n=17 A=4 B=13 count=2150972 seconds=0.10132
+pair n=17 A=5 B=12 count=3114655 seconds=0.139319
+pair n=17 A=6 B=11 count=4033131 seconds=0.176268
+pair n=17 A=7 B=10 count=4755677 seconds=0.232296
+pair n=17 A=8 B=9 count=5152353 seconds=0.28473
+layer n=17 count=21414345 terminal=44085 hsum=2954bdbeaed1915d hxor=15ed54f82b790031 seconds=0.294043 disk_bytes=6349070560 peak=6349070560
+pair n=16 A=0 B=16 count=33884 seconds=0.00724039
+pair n=16 A=1 B=15 count=180713 seconds=0.0169777
+pair n=16 A=2 B=14 count=481745 seconds=0.0277745
+pair n=16 A=3 B=13 count=954968 seconds=0.0428979
+pair n=16 A=4 B=12 count=1557395 seconds=0.0655367
+pair n=16 A=5 B=11 count=2200917 seconds=0.0903297
+pair n=16 A=6 B=10 count=2774023 seconds=0.119849
+pair n=16 A=7 B=9 count=3171116 seconds=0.158869
+pair n=16 A=8 B=8 count=1656351 seconds=0.18887
+layer n=16 count=13011112 terminal=33884 hsum=f75a82c54dc698a2 hxor=f2b3e10b4e737fec seconds=0.19175 disk_bytes=6351092512 peak=6351092512
+pair n=15 A=0 B=15 count=26234 seconds=0.00396726
+pair n=15 A=1 B=14 count=137673 seconds=0.00978448
+pair n=15 A=2 B=13 count=358101 seconds=0.0193244
+pair n=15 A=3 B=12 count=692003 seconds=0.0307878
+pair n=15 A=4 B=11 count=1100378 seconds=0.0498636
+pair n=15 A=5 B=10 count=1513454 seconds=0.0725045
+pair n=15 A=6 B=9 count=1849464 seconds=0.0981841
+pair n=15 A=7 B=8 count=2038608 seconds=0.128558
+layer n=15 count=7715915 terminal=26234 hsum=2256dc1d4650f82a hxor=90ba8b5b8360e6f6 seconds=0.131568 disk_bytes=6352347856 peak=6352347856
+pair n=14 A=0 B=14 count=20026 seconds=0.0033799
+pair n=14 A=1 B=13 count=102537 seconds=0.00882844
+pair n=14 A=2 B=12 count=259680 seconds=0.0160098
+pair n=14 A=3 B=11 count=489112 seconds=0.0256084
+pair n=14 A=4 B=10 count=756722 seconds=0.0389297
+pair n=14 A=5 B=9 count=1009007 seconds=0.0534796
+pair n=14 A=6 B=8 count=1188944 seconds=0.0814259
+pair n=14 A=7 B=7 count=627264 seconds=0.0967578
+layer n=14 count=4453292 terminal=20026 hsum=0dc474f22819b918 hxor=cff1c9b47bb346ce seconds=0.0997792 disk_bytes=6353115320 peak=6353115320
+pair n=13 A=0 B=13 count=14733 seconds=0.00318244
+pair n=13 A=1 B=12 count=74222 seconds=0.00767635
+pair n=13 A=2 B=11 count=183427 seconds=0.0129901
+pair n=13 A=3 B=10 count=336323 seconds=0.0211702
+pair n=13 A=4 B=9 count=504503 seconds=0.0304718
+pair n=13 A=5 B=8 count=648648 seconds=0.0429723
+pair n=13 A=6 B=7 count=731655 seconds=0.0564632
+layer n=13 count=2493511 terminal=14733 hsum=813d267d9a486189 hxor=e64791192a73f465 seconds=0.0596836 disk_bytes=6353577256 peak=6353577256
+pair n=12 A=0 B=12 count=10551 seconds=0.00307539
+pair n=12 A=1 B=11 count=52409 seconds=0.00689651
+pair n=12 A=2 B=10 count=126122 seconds=0.0114047
+pair n=12 A=3 B=9 count=224224 seconds=0.017753
+pair n=12 A=4 B=8 count=324324 seconds=0.0261599
+pair n=12 A=5 B=7 count=399168 seconds=0.035341
+pair n=12 A=6 B=6 count=213345 seconds=0.0460044
+layer n=12 count=1350143 terminal=10551 hsum=f213bab1f82c75c6 hxor=35692c4f59110830 seconds=0.0487636 disk_bytes=6353850944 peak=6353850944
+pair n=11 A=0 B=11 count=7370 seconds=0.00259821
+pair n=11 A=1 B=10 count=36036 seconds=0.00587496
+pair n=11 A=2 B=9 count=84084 seconds=0.0100482
+pair n=11 A=3 B=8 count=144144 seconds=0.015542
+pair n=11 A=4 B=7 count=199584 seconds=0.0227806
+pair n=11 A=5 B=6 count=232789 seconds=0.0292294
+layer n=11 count=704007 terminal=7370 hsum=f4c5933c7d68257d hxor=4855ba97fd859567 seconds=0.0324298 disk_bytes=6354010504 peak=6354010504
+pair n=10 A=0 B=10 count=5005 seconds=0.00272714
+pair n=10 A=1 B=9 count=24024 seconds=0.00557301
+pair n=10 A=2 B=8 count=54054 seconds=0.00912916
+pair n=10 A=3 B=7 count=88704 seconds=0.0135293
+pair n=10 A=4 B=6 count=116393 seconds=0.0184397
+pair n=10 A=5 B=5 count=63504 seconds=0.0218345
+layer n=10 count=351684 terminal=5005 hsum=8cdc5c25f08c21b6 hxor=37ba5e37eb42fee4 seconds=0.0245291 disk_bytes=6354101960 peak=6354101960
+pair n=9 A=0 B=9 count=3289 seconds=0.0022075
+pair n=9 A=1 B=8 count=15444 seconds=0.00467764
+pair n=9 A=2 B=7 count=33264 seconds=0.00724079
+pair n=9 A=3 B=6 count=51731 seconds=0.0103107
+pair n=9 A=4 B=5 count=63504 seconds=0.014143
+layer n=9 count=167232 terminal=3289 hsum=02f8b405a3fe6c62 hxor=d2d5941962d700ba seconds=0.0173634 disk_bytes=6354153400 peak=6354153400
+pair n=8 A=0 B=8 count=2079 seconds=0.00200873
+pair n=8 A=1 B=7 count=9504 seconds=0.0042032
+pair n=8 A=2 B=6 count=19399 seconds=0.00673163
+pair n=8 A=3 B=5 count=28224 seconds=0.00954662
+pair n=8 A=4 B=4 count=15876 seconds=0.0118672
+layer n=8 count=75082 terminal=2079 hsum=3ce78db22e6fbe36 hxor=f737604c07b59676 seconds=0.0145175 disk_bytes=6354181688 peak=6354181688
+pair n=7 A=0 B=7 count=1254 seconds=0.00201816
+pair n=7 A=1 B=6 count=5543 seconds=0.00409735
+pair n=7 A=2 B=5 count=10584 seconds=0.00611537
+pair n=7 A=3 B=4 count=14112 seconds=0.00921081
+layer n=7 count=31493 terminal=1254 hsum=694e0e922c070850 hxor=606e5459de0b024c seconds=0.0120276 disk_bytes=6354196800 peak=6354196800
+pair n=6 A=0 B=6 count=714 seconds=0.00167409
+pair n=6 A=1 B=5 count=3024 seconds=0.00297936
+pair n=6 A=2 B=4 count=5292 seconds=0.00437065
+pair n=6 A=3 B=3 count=3136 seconds=0.00565952
+layer n=6 count=12166 terminal=714 hsum=a0e3173a4694f213 hxor=7d0c1f9ab5a9019b seconds=0.00825889 disk_bytes=6354204560 peak=6354204560
+pair n=5 A=0 B=5 count=378 seconds=0.00135352
+pair n=5 A=1 B=4 count=1512 seconds=0.00262639
+pair n=5 A=2 B=3 count=2352 seconds=0.00384565
+layer n=5 count=4242 terminal=378 hsum=c16a388a374a7473 hxor=c22b3efae38cb9a5 seconds=0.00637428 disk_bytes=6354208328 peak=6354208328
+pair n=4 A=0 B=4 count=182 seconds=0.00139107
+pair n=4 A=1 B=3 count=672 seconds=0.00240301
+pair n=4 A=2 B=2 count=441 seconds=0.00312
+layer n=4 count=1295 terminal=182 hsum=73d17b5271f9a5ac hxor=3e567c4b41216c5c seconds=0.00562752 disk_bytes=6354210016 peak=6354210016
+pair n=3 A=0 B=3 count=77 seconds=0.00110108
+pair n=3 A=1 B=2 count=252 seconds=0.00200592
+layer n=3 count=329 terminal=77 hsum=8f61f174d3b5f55a hxor=3999e8f0cf20132a seconds=0.0047967 disk_bytes=6354210688 peak=6354210688
+pair n=2 A=0 B=2 count=27 seconds=0.000974815
+pair n=2 A=1 B=1 count=36 seconds=0.00148645
+layer n=2 count=63 terminal=27 hsum=54d933575207ebe3 hxor=c2146b545708767f seconds=0.00467858 disk_bytes=6354210912 peak=6354210912
+pair n=1 A=0 B=1 count=6 seconds=0.000624778
+layer n=1 count=6 terminal=6 hsum=922b64b537beb9f8 hxor=9851678cbfac00e4 seconds=0.00373785 disk_bytes=6354210920 peak=6354210920
+pair n=0 A=0 B=0 count=0 seconds=3.0808e-05
+layer n=0 count=0 terminal=0 hsum=0000000000000000 hxor=0000000000000000 seconds=0.00332382 disk_bytes=6354210920 peak=6354210920
+	Command being timed: "python research/reach42/run.py --out /mnt/data/reach42_tests/s3 --initial-stones-per-hole 3 --threads 4 --memory-mib 3000"
+	User time (seconds): 389.42
+	System time (seconds): 82.84
+	Percent of CPU this job got: 173%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 4:31.84
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 588404
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 8432720
+	Voluntary context switches: 145604
+	Involuntary context switches: 31800
+	Swaps: 0
+	File system inputs: 7157736
+	File system outputs: 12419696
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

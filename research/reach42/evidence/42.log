@@ -1,0 +1,46 @@
+pair n=42 A=0 B=42 count=10034 seconds=0.137399
+pair n=42 A=1 B=41 count=166193 seconds=0.376032
+pair n=42 A=2 B=40 count=681252 seconds=0.762964
+pair n=42 A=3 B=39 count=1855529 seconds=1.18268
+pair n=42 A=4 B=38 count=3944600 seconds=1.74016
+pair n=42 A=5 B=37 count=6882776 seconds=2.78474
+pair n=42 A=6 B=36 count=10323914 seconds=4.33059
+pair n=42 A=7 B=35 count=14147313 seconds=6.44144
+pair n=42 A=8 B=34 count=17954018 seconds=8.82805
+pair n=42 A=9 B=33 count=22556598 seconds=11.6706
+pair n=42 A=10 B=32 count=28354355 seconds=15.2469
+pair n=42 A=11 B=31 count=36219890 seconds=19.978
+pair n=42 A=12 B=30 count=46512933 seconds=25.5018
+pair n=42 A=13 B=29 count=58794877 seconds=32.3222
+pair n=42 A=14 B=28 count=71996080 seconds=40.2403
+pair n=42 A=15 B=27 count=86399288 seconds=49.1158
+pair n=42 A=16 B=26 count=100459967 seconds=59.8141
+pair n=42 A=17 B=25 count=113014922 seconds=70.4201
+pair n=42 A=18 B=24 count=122871885 seconds=81.551
+pair n=42 A=19 B=23 count=129966672 seconds=93.5018
+pair n=42 A=20 B=22 count=134327702 seconds=106.117
+pair n=42 A=21 B=21 count=67915007 seconds=114.882
+layer n=42 count=1075355805 terminal=10034 hsum=dc0a67e1419c69a0 hxor=a9ce65286cee4b0e seconds=114.887 disk_bytes=11253568656 peak=11253568656
+	Command being timed: "python research/reach42/run.py --out /mnt/data/reach42_tests/high --threads 4 --memory-mib 3000 --min-stones 42"
+	User time (seconds): 152.28
+	System time (seconds): 39.37
+	Percent of CPU this job got: 153%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 2:04.79
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 2165780
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 2
+	Minor (reclaiming a frame) page faults: 6311745
+	Voluntary context switches: 87431
+	Involuntary context switches: 11704
+	Swaps: 0
+	File system inputs: 4929880
+	File system outputs: 18715560
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

@@ -1,0 +1,42 @@
+make -C ../../solver
+make[1]: Entering directory '/mnt/data/reach42_work/solver'
+make[1]: Nothing to be done for 'all'.
+make[1]: Leaving directory '/mnt/data/reach42_work/solver'
+python3 test_reach42.py quick --work-parent /mnt/data/reach42_tests
+MATCH layers=13 partitions=91 ids=623551
+PASS attached initial=1 counts and all 76 nonempty list SHA-256
+MATCH layers=13 partitions=91 ids=623551
+MATCH layers=13 partitions=91 ids=623551
+MATCH layers=13 partitions=91 ids=623551
+PASS compact reference adapter, logical list SHA matches original reach
+PASS thread/memory/representation, layer resume, corrupted/missing commit rejection
+MATCH layers=13 partitions=91 ids=623551 synthetic wins also matched
+PASS mixed v2 dense/sparse wins and truncated data refusal
+MATCH layers=3 partitions=72 ids=5440688
+MATCH layers=3 partitions=72 ids=5440688
+MATCH layers=3 partitions=72 ids=5440688 synthetic wins also matched
+PASS multiple dense chunks, real SIGKILL and resume
+ALL REQUESTED TESTS PASSED
+	Command being timed: "make test ARGS=--work-parent /mnt/data/reach42_tests"
+	User time (seconds): 28.57
+	System time (seconds): 5.01
+	Percent of CPU this job got: 108%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:30.84
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 111728
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 2
+	Minor (reclaiming a frame) page faults: 640572
+	Voluntary context switches: 49034
+	Involuntary context switches: 6854
+	Swaps: 0
+	File system inputs: 1016
+	File system outputs: 745872
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

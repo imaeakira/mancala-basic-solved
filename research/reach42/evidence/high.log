@@ -1,0 +1,170 @@
+pair n=48 A=0 B=48 count=0 seconds=0.000190494
+pair n=48 A=1 B=47 count=0 seconds=0.00023728
+pair n=48 A=2 B=46 count=0 seconds=0.000257994
+pair n=48 A=3 B=45 count=0 seconds=0.000294411
+pair n=48 A=4 B=44 count=0 seconds=0.000373717
+pair n=48 A=5 B=43 count=0 seconds=0.000508164
+pair n=48 A=6 B=42 count=0 seconds=0.000919896
+pair n=48 A=7 B=41 count=0 seconds=0.00129046
+pair n=48 A=8 B=40 count=0 seconds=0.00168423
+pair n=48 A=9 B=39 count=0 seconds=0.00253137
+pair n=48 A=10 B=38 count=0 seconds=0.00420687
+pair n=48 A=11 B=37 count=0 seconds=0.00576473
+pair n=48 A=12 B=36 count=0 seconds=0.00869909
+pair n=48 A=13 B=35 count=0 seconds=0.0118045
+pair n=48 A=14 B=34 count=0 seconds=0.014139
+pair n=48 A=15 B=33 count=0 seconds=0.0171535
+pair n=48 A=16 B=32 count=0 seconds=0.0204978
+pair n=48 A=17 B=31 count=0 seconds=0.0242105
+pair n=48 A=18 B=30 count=0 seconds=0.0281991
+pair n=48 A=19 B=29 count=0 seconds=0.0320925
+pair n=48 A=20 B=28 count=0 seconds=0.0364734
+pair n=48 A=21 B=27 count=0 seconds=0.0417478
+pair n=48 A=22 B=26 count=0 seconds=0.0469201
+pair n=48 A=23 B=25 count=0 seconds=0.0518203
+pair n=48 A=24 B=24 count=12 seconds=0.06428
+layer n=48 count=12 terminal=0 hsum=961882e3dd156e33 hxor=54a6869055b8b17f seconds=0.0691124 disk_bytes=96 peak=96
+pair n=47 A=0 B=47 count=0 seconds=0.000113069
+pair n=47 A=1 B=46 count=0 seconds=0.000126032
+pair n=47 A=2 B=45 count=0 seconds=0.00013985
+pair n=47 A=3 B=44 count=0 seconds=0.000166178
+pair n=47 A=4 B=43 count=0 seconds=0.000219136
+pair n=47 A=5 B=42 count=0 seconds=0.000304077
+pair n=47 A=6 B=41 count=0 seconds=0.000457706
+pair n=47 A=7 B=40 count=0 seconds=0.00069996
+pair n=47 A=8 B=39 count=0 seconds=0.00135468
+pair n=47 A=9 B=38 count=0 seconds=0.00169455
+pair n=47 A=10 B=37 count=0 seconds=0.00219676
+pair n=47 A=11 B=36 count=0 seconds=0.00287682
+pair n=47 A=12 B=35 count=0 seconds=0.00400015
+pair n=47 A=13 B=34 count=0 seconds=0.00518415
+pair n=47 A=14 B=33 count=0 seconds=0.00649156
+pair n=47 A=15 B=32 count=0 seconds=0.00786983
+pair n=47 A=16 B=31 count=0 seconds=0.00944948
+pair n=47 A=17 B=30 count=0 seconds=0.0153277
+pair n=47 A=18 B=29 count=0 seconds=0.022244
+pair n=47 A=19 B=28 count=56 seconds=0.0463412
+pair n=47 A=20 B=27 count=90 seconds=0.0646017
+pair n=47 A=21 B=26 count=89 seconds=0.0831643
+pair n=47 A=22 B=25 count=62 seconds=0.100857
+pair n=47 A=23 B=24 count=46 seconds=0.119138
+layer n=47 count=343 terminal=0 hsum=32082536e258b32a hxor=b43ae6a9a96752e8 seconds=0.122872 disk_bytes=2840 peak=2840
+pair n=46 A=0 B=46 count=0 seconds=4.092e-05
+pair n=46 A=1 B=45 count=0 seconds=8.5729e-05
+pair n=46 A=2 B=44 count=0 seconds=0.00010157
+pair n=46 A=3 B=43 count=0 seconds=0.000126994
+pair n=46 A=4 B=42 count=0 seconds=0.000166441
+pair n=46 A=5 B=41 count=0 seconds=0.000242526
+pair n=46 A=6 B=40 count=0 seconds=0.00034326
+pair n=46 A=7 B=39 count=0 seconds=0.000501773
+pair n=46 A=8 B=38 count=0 seconds=0.000830205
+pair n=46 A=9 B=37 count=0 seconds=0.00120958
+pair n=46 A=10 B=36 count=0 seconds=0.0020103
+pair n=46 A=11 B=35 count=0 seconds=0.00291585
+pair n=46 A=12 B=34 count=0 seconds=0.0061351
+pair n=46 A=13 B=33 count=57 seconds=0.030707
+pair n=46 A=14 B=32 count=284 seconds=0.0523225
+pair n=46 A=15 B=31 count=607 seconds=0.0750199
+pair n=46 A=16 B=30 count=777 seconds=0.109799
+pair n=46 A=17 B=29 count=863 seconds=0.144214
+pair n=46 A=18 B=28 count=705 seconds=0.177721
+pair n=46 A=19 B=27 count=695 seconds=0.227395
+pair n=46 A=20 B=26 count=1108 seconds=0.287325
+pair n=46 A=21 B=25 count=2135 seconds=0.357389
+pair n=46 A=22 B=24 count=3335 seconds=0.431717
+pair n=46 A=23 B=23 count=2069 seconds=0.473625
+layer n=46 count=12635 terminal=0 hsum=86aff43a06910c08 hxor=5f7a0c9a310ab592 seconds=0.476801 disk_bytes=103920 peak=103920
+pair n=45 A=0 B=45 count=0 seconds=6.4482e-05
+pair n=45 A=1 B=44 count=0 seconds=7.9003e-05
+pair n=45 A=2 B=43 count=0 seconds=9.5193e-05
+pair n=45 A=3 B=42 count=0 seconds=0.000121013
+pair n=45 A=4 B=41 count=0 seconds=0.000165577
+pair n=45 A=5 B=40 count=0 seconds=0.000233898
+pair n=45 A=6 B=39 count=0 seconds=0.00265967
+pair n=45 A=7 B=38 count=137 seconds=0.0426186
+pair n=45 A=8 B=37 count=777 seconds=0.0748238
+pair n=45 A=9 B=36 count=2379 seconds=0.105793
+pair n=45 A=10 B=35 count=4685 seconds=0.136846
+pair n=45 A=11 B=34 count=6006 seconds=0.172126
+pair n=45 A=12 B=33 count=5305 seconds=0.205907
+pair n=45 A=13 B=32 count=4648 seconds=0.257643
+pair n=45 A=14 B=31 count=6764 seconds=0.326635
+pair n=45 A=15 B=30 count=16549 seconds=0.410677
+pair n=45 A=16 B=29 count=42903 seconds=0.511668
+pair n=45 A=17 B=28 count=72371 seconds=0.636343
+pair n=45 A=18 B=27 count=94103 seconds=0.764048
+pair n=45 A=19 B=26 count=94373 seconds=0.895367
+pair n=45 A=20 B=25 count=82246 seconds=1.02376
+pair n=45 A=21 B=24 count=63515 seconds=1.14437
+pair n=45 A=22 B=23 count=51864 seconds=1.25829
+layer n=45 count=548625 terminal=0 hsum=f0b3aaa4ba6ef271 hxor=7cfffd52cf39473d seconds=1.26419 disk_bytes=4492920 peak=4492920
+pair n=44 A=0 B=44 count=0 seconds=0.00416952
+pair n=44 A=1 B=43 count=33 seconds=0.0901517
+pair n=44 A=2 B=42 count=849 seconds=0.145783
+pair n=44 A=3 B=41 count=3063 seconds=0.201067
+pair n=44 A=4 B=40 count=6548 seconds=0.254691
+pair n=44 A=5 B=39 count=9566 seconds=0.303484
+pair n=44 A=6 B=38 count=10376 seconds=0.351342
+pair n=44 A=7 B=37 count=11641 seconds=0.430336
+pair n=44 A=8 B=36 count=25371 seconds=0.543827
+pair n=44 A=9 B=35 count=100396 seconds=0.71285
+pair n=44 A=10 B=34 count=265648 seconds=0.962393
+pair n=44 A=11 B=33 count=479382 seconds=1.22052
+pair n=44 A=12 B=32 count=667156 seconds=1.61413
+pair n=44 A=13 B=31 count=788622 seconds=1.94854
+pair n=44 A=14 B=30 count=816279 seconds=2.23072
+pair n=44 A=15 B=29 count=824670 seconds=2.52428
+pair n=44 A=16 B=28 count=817300 seconds=2.8041
+pair n=44 A=17 B=27 count=1012149 seconds=3.09873
+pair n=44 A=18 B=26 count=1342058 seconds=3.41949
+pair n=44 A=19 B=25 count=1801316 seconds=3.77075
+pair n=44 A=20 B=24 count=2331864 seconds=4.14966
+pair n=44 A=21 B=23 count=2764663 seconds=4.55332
+pair n=44 A=22 B=22 count=1445908 seconds=4.7543
+layer n=44 count=15524858 terminal=0 hsum=7eee55f80d810d25 hxor=66b29b278823d1a9 seconds=4.75998 disk_bytes=128691784 peak=128691784
+pair n=43 A=0 B=43 count=262 seconds=0.0420033
+pair n=43 A=1 B=42 count=6032 seconds=0.375771
+pair n=43 A=2 B=41 count=48872 seconds=0.576648
+pair n=43 A=3 B=40 count=178842 seconds=0.863537
+pair n=43 A=4 B=39 count=398014 seconds=1.15416
+pair n=43 A=5 B=38 count=674645 seconds=1.53726
+pair n=43 A=6 B=37 count=946073 seconds=2.0323
+pair n=43 A=7 B=36 count=1177656 seconds=2.59654
+pair n=43 A=8 B=35 count=1406109 seconds=3.21432
+pair n=43 A=9 B=34 count=1875790 seconds=3.70903
+pair n=43 A=10 B=33 count=3032499 seconds=4.23528
+pair n=43 A=11 B=32 count=5062835 seconds=4.88018
+pair n=43 A=12 B=31 count=7736204 seconds=5.81168
+pair n=43 A=13 B=30 count=10991034 seconds=6.95568
+pair n=43 A=14 B=29 count=14379630 seconds=8.40168
+pair n=43 A=15 B=28 count=17331599 seconds=10.1013
+pair n=43 A=16 B=27 count=19784480 seconds=11.9545
+pair n=43 A=17 B=26 count=21241095 seconds=13.9352
+pair n=43 A=18 B=25 count=21951743 seconds=15.956
+pair n=43 A=19 B=24 count=21911627 seconds=18.6014
+pair n=43 A=20 B=23 count=21521485 seconds=21.5858
+pair n=43 A=21 B=22 count=21237936 seconds=24.3771
+layer n=43 count=192894462 terminal=262 hsum=439c42a3b2d58fa9 hxor=530246c407173f89 seconds=24.3817 disk_bytes=1671847480 peak=1671847480
+	Command being timed: "research/reach42/reach42 --out /mnt/data/reach42_tests/high --threads 4 --memory-mib 3000 --min-stones 43 --reference-tsv extra/published_reach_43_48.tsv"
+	User time (seconds): 58.61
+	System time (seconds): 4.06
+	Percent of CPU this job got: 201%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:31.10
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 389676
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 362654
+	Voluntary context switches: 44485
+	Involuntary context switches: 875
+	Swaps: 0
+	File system inputs: 32
+	File system outputs: 3266656
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

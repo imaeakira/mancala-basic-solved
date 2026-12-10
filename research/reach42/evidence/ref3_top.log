@@ -1,0 +1,87 @@
+reach_pair n=36 A=18 B=18 layer_count=193 seconds=0.0282711
+reach_layer n=36 count=193 terminal=0 seeds=1 seconds=0.0931042
+reach_pair n=35 A=11 B=24 layer_count=4 seconds=0.0261508
+reach_pair n=35 A=12 B=23 layer_count=262 seconds=0.0467536
+reach_pair n=35 A=13 B=22 layer_count=1719 seconds=0.0636092
+reach_pair n=35 A=14 B=21 layer_count=7818 seconds=0.0992558
+reach_pair n=35 A=15 B=20 layer_count=11566 seconds=0.113472
+reach_pair n=35 A=16 B=19 layer_count=13712 seconds=0.125345
+reach_pair n=35 A=17 B=18 layer_count=15372 seconds=0.135604
+reach_layer n=35 count=15372 terminal=0 seeds=621 seconds=0.140313
+reach_pair n=34 A=6 B=28 layer_count=307 seconds=0.109766
+reach_pair n=34 A=7 B=27 layer_count=5544 seconds=0.167105
+reach_pair n=34 A=8 B=26 layer_count=25902 seconds=0.225064
+reach_pair n=34 A=9 B=25 layer_count=65332 seconds=0.326696
+reach_pair n=34 A=10 B=24 layer_count=116106 seconds=0.486427
+reach_pair n=34 A=11 B=23 layer_count=160775 seconds=0.693737
+reach_pair n=34 A=12 B=22 layer_count=204573 seconds=0.836857
+reach_pair n=34 A=13 B=21 layer_count=237337 seconds=0.873318
+reach_pair n=34 A=14 B=20 layer_count=307022 seconds=0.948497
+reach_pair n=34 A=15 B=19 layer_count=441081 seconds=1.26918
+reach_pair n=34 A=16 B=18 layer_count=644648 seconds=1.52308
+reach_pair n=34 A=17 B=17 layer_count=764446 seconds=1.62826
+reach_layer n=34 count=764446 terminal=0 seeds=41701 seconds=1.67477
+reach_pair n=33 A=0 B=33 layer_count=485 seconds=0.283685
+reach_pair n=33 A=1 B=32 layer_count=15238 seconds=0.359445
+reach_pair n=33 A=2 B=31 layer_count=57300 seconds=0.406929
+reach_pair n=33 A=3 B=30 layer_count=135919 seconds=0.554747
+reach_pair n=33 A=4 B=29 layer_count=253238 seconds=0.673796
+reach_pair n=33 A=5 B=28 layer_count=390052 seconds=0.744188
+reach_pair n=33 A=6 B=27 layer_count=532944 seconds=0.811018
+reach_pair n=33 A=7 B=26 layer_count=718315 seconds=0.873505
+reach_pair n=33 A=8 B=25 layer_count=1079857 seconds=0.984994
+reach_pair n=33 A=9 B=24 layer_count=1882461 seconds=1.1816
+reach_pair n=33 A=10 B=23 layer_count=3283621 seconds=1.49107
+reach_pair n=33 A=11 B=22 layer_count=5352706 seconds=1.77213
+reach_pair n=33 A=12 B=21 layer_count=7911955 seconds=2.93527
+reach_pair n=33 A=13 B=20 layer_count=10620848 seconds=3.34413
+reach_pair n=33 A=14 B=19 layer_count=13134290 seconds=3.82896
+reach_pair n=33 A=15 B=18 layer_count=15402355 seconds=4.37506
+reach_pair n=33 A=16 B=17 layer_count=17406437 seconds=5.14917
+reach_layer n=33 count=17406437 terminal=485 seeds=1678921 seconds=5.19266
+reach_pair n=32 A=0 B=32 layer_count=9026 seconds=1.82294
+reach_pair n=32 A=1 B=31 layer_count=194499 seconds=1.89154
+reach_pair n=32 A=2 B=30 layer_count=821081 seconds=2.05102
+reach_pair n=32 A=3 B=29 layer_count=2277764 seconds=2.35048
+reach_pair n=32 A=4 B=28 layer_count=4972514 seconds=2.74626
+reach_pair n=32 A=5 B=27 layer_count=9054257 seconds=4.26531
+reach_pair n=32 A=6 B=26 layer_count=14480566 seconds=5.13917
+reach_pair n=32 A=7 B=25 layer_count=20984927 seconds=5.82471
+reach_pair n=32 A=8 B=24 layer_count=28493649 seconds=6.81408
+reach_pair n=32 A=9 B=23 layer_count=37232756 seconds=8.00813
+reach_pair n=32 A=10 B=22 layer_count=47630245 seconds=10.1335
+reach_pair n=32 A=11 B=21 layer_count=60348069 seconds=12.103
+reach_pair n=32 A=12 B=20 layer_count=76501091 seconds=14.7296
+reach_pair n=32 A=13 B=19 layer_count=97110212 seconds=27.0643
+reach_pair n=32 A=14 B=18 layer_count=122250040 seconds=31.5297
+reach_pair n=32 A=15 B=17 layer_count=150385860 seconds=35.6625
+reach_pair n=32 A=16 B=16 layer_count=164946978 seconds=37.4083
+reach_layer n=32 count=164946978 terminal=9026 seeds=32247132 seconds=37.4214
+reach_count n=32 count=164946978 terminal=9026
+reach_count n=33 count=17406437 terminal=485
+reach_count n=34 count=764446 terminal=0
+reach_count n=35 count=15372 terminal=0
+reach_count n=36 count=193 terminal=0
+	Command being timed: "solver/mancala reach --reach-dir /mnt/data/reach42_tests/ref3_top --initial-stones-per-hole 3 --min-stones 32 --threads 4 --disk-limit-gb 5"
+	User time (seconds): 42.78
+	System time (seconds): 4.85
+	Percent of CPU this job got: 106%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 0:44.56
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 214776
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 2
+	Minor (reclaiming a frame) page faults: 76087
+	Voluntary context switches: 9124
+	Involuntary context switches: 8853
+	Swaps: 0
+	File system inputs: 438696
+	File system outputs: 3394976
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
