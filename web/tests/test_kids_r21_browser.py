@@ -109,8 +109,8 @@ def run():
                         if p.locator('.board-wrap.resist').count():assert p.locator('.kid-pit.marked').count()>0;shot(p,label+'_ordinary_wait');break
                     p.locator(f'[data-slot="{a[0]["hole"]-1}"]').click();ready(p)
                 else:raise AssertionError('no purple position')
-                # Unknown at 48 stones in the bundled-only site; no verdict.
-                setup(p,h,0,4);ready(p);status(p,'unknown');expect(p.locator('.position-line')).to_contain_text('わからない');shot(p,label+'_unknown')
+                # The opening is documented even offline. A non-opening high-stone position is not.
+                setup(p,h,0,4);ready(p);status(p,'win');p.locator('[data-slot="2"]').click();ready(p);status(p,'unknown');expect(p.locator('.position-line')).to_contain_text('わからない');shot(p,label+'_unknown')
                 h.child_text(p);p.close()
             for w,height in [(390,844),(1366,657)]:
                 label=f'{w}x{height}'

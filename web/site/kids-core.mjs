@@ -221,3 +221,38 @@ export const LESSONS=[
 
 // The old wins+badges formula is the migration baseline; only new bonuses are added.
 export function recordWin(progress,level,turn,n){const reward=winReward(level,n);progress.wins[level]++;if(level>=2)progress.teacherMet=true;progress.sideWins[turn]++;progress.bonusStars+=reward-1;if(level===3){progress.teacherWin=true;if(n===4)progress.teacherLongWin=true}return reward}
+
+// R25: the current round lives only in the tab, separate from exported progress.
+// Save stable positions and the credit already used by an undo/replay. Old saves
+// have no such key and simply open the home screen.
+export const ROUND_KEY='mancala-kids-round-v1';
+export function clearRound(storage){try{storage?.removeItem(ROUND_KEY)}catch{}}
+export function saveRound(storage,round){try{storage?.setItem(ROUND_KEY,JSON.stringify({version:1,...round}));return !!storage}catch{clearRound(storage);return false}}
+export function loadRound(storage){
+ try{
+  const r=JSON.parse(storage?.getItem(ROUND_KEY)||'null');if(!r)return null;
+  const o=r.options,turn=t=>t===0||t===1;
+  if(r.version!==1||!Number.isInteger(r.level)||r.level<0||r.level>3||![1,2,3,4].includes(r.n)||!o||!turn(o.turn)||!['first','second','random'].includes(o.source)||typeof o.friend!=='boolean'||typeof o.challenge!=='boolean'||o.friend&&o.challenge)throw Error('round');
+  if(o.friend&&(!Array.isArray(o.friendAvatars)||o.friendAvatars.length!==2||!o.friendAvatars.every(x=>AVATAR_IDS.includes(x))))throw Error('avatars');
+  const validPos=p=>!!p&&turn(p.turn)&&Array.isArray(p.goals)&&p.goals.length===2&&p.goals.every(x=>Number.isInteger(x)&&x>=0&&x<=48)&&validate(p.board).reduce((a,b)=>a+b,0)+p.goals[0]+p.goals[1]<=48&&terminal(p.board)===null;
+  if(!validPos(r.position)||o.snapshot&&!validPos(o.snapshot)||!Array.isArray(r.history))throw Error('position');
+  const same=(a,b)=>a.turn===b.turn&&a.board.every((x,i)=>x===b.board[i])&&a.goals.every((x,i)=>x===b.goals[i]);
+  let pos=o.snapshot||{board:Array(12).fill(r.n),turn:o.turn,goals:[0,0]};
+  for(const e of r.history){if(!validPos(e)||!same(pos,e)||!e.committed||!Number.isInteger(e.hole)||e.hole<0||e.hole>5||!e.board[e.hole])throw Error('history');pos=planMove(e.board,e.turn,e.goals,e.hole);if(pos.kind==='end'||pos.kind!==e.kind)throw Error('move')}
+  if(!same(pos,r.position))throw Error('continuity');
+  const c=r.credit;if(c===null?!o.snapshot:!c||typeof c.claimed!=='boolean'||typeof c.winMemory!=='boolean'||!Number.isInteger(c.growth)||c.growth<0||c.growth>3)throw Error('credit');
+  return r;
+ }catch{clearRound(storage);return null}
+}
+// A known opening fact describes the mover-relative all-n board, not a
+// heuristic for any later position. A confirmed conflict must stay unknown.
+export function documentedOpeningOutcome(board,n,side){
+ return board.length===12&&board.every(x=>x===n)&&side?.reason!=='conflict'&&(side?.turn===0||side?.turn===1)?(side.turn===0?1:0):null;
+}
+export function bundledTableDescription({EARLY_BASE,EARLY_MIN,FALLBACK_MAX,FALLBACK_SPARSE_MIN}){
+ const parts=[];
+ if(FALLBACK_MAX>0)parts.push(`盤上の玉が${FALLBACK_MAX}個以下の全局面`);
+ if(FALLBACK_SPARSE_MIN<=48)parts.push(`${FALLBACK_SPARSE_MIN}〜48個で、はじめの盤から実際に現れる局面`);
+ if(EARLY_BASE&&EARLY_MIN<=48)parts.push(`${EARLY_MIN}〜48個の序盤の同梱表にある局面`);
+ return parts.length?`サイト内の表は${parts.join('、')}に使います。`:'サイト内の勝敗表は設定されていません。';
+}

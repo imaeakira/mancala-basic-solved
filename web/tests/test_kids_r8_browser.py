@@ -88,7 +88,10 @@ def run():
         q.set_viewport_size({'width':1366,'height':900});shot(q,'dress_pc',full=False);q.get_by_role('button',name='けってい',exact=True).click();assert q.locator('#kids').get_attribute('data-screen')=='home';assert saved(q)['avatar']=='berry' and saved(q)['boardTheme']=='sky' and saved(q)['stoneTheme']=='jewel';q.get_by_role('button',name='すぐ あそぶ！',exact=False).click();assert ring(q)==[1]*6+[0]+[1]*6+[0];assert '#ac4280' in q.locator('.player').last.locator('svg').evaluate('x=>x.outerHTML');assert q.locator('#kids').get_attribute('data-board-theme')=='sky' and q.locator('#kids').get_attribute('data-stone-theme')=='jewel';shot(q,'dress_game',full=False)
         if bridge:
             shared=q.evaluate('Object.fromEntries(window.__store)');z=b.new_page(viewport={'width':390,'height':844},has_touch=True,reduced_motion='reduce');boot(z,shared)
-        else:q.reload();z=q
+        else:
+            # R25: reloading the same tab resumes the round in progress (the quick game started above), so go home
+            # first; this part checks that the dress-up choices read back after a reload.
+            q.reload();z=q;expect(z.locator('#kids')).to_have_attribute('data-screen','game');home(z)
         z.get_by_role('button',name='きせかえ',exact=False).click();assert ring(z)==sample;assert z.locator('[data-avatar=berry]').get_attribute('aria-pressed')=='true';assert z.locator('[data-board-theme=sky].dress-choice').get_attribute('aria-pressed')=='true';assert z.locator('[data-stone-theme=jewel].dress-choice').get_attribute('aria-pressed')=='true';assert saved(z)['speed']=='slow';z.close()
         print('PASS R8 avatar, board and stone swatches, real preview and game, independent readback')
         # 24 stones, first-leftmost game used in the feedback: child actually wins despite proven bad opening.

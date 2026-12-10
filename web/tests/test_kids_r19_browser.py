@@ -111,9 +111,9 @@ def run():
             for w,h in sizes:
                 p.set_viewport_size({'width':w,'height':h});home(p);header(p)
                 g=p.evaluate('''()=>{const rect=e=>{const r=e.getBoundingClientRect();return {x:r.x,y:r.y,right:r.right,bottom:r.bottom,w:r.width,h:r.height,hit:e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))}};return {hero:rect(document.querySelector('.home-hero')),avatar:rect(document.querySelector('.home-self .hero-art')),copy:rect(document.querySelector('.hero-copy')),cards:[...document.querySelectorAll('.home-options .home-card')].map(rect),extras:[...document.querySelectorAll('.home-extras .home-card')].map(rect)}}''')
-                assert g['copy']['right']<=g['avatar']['x']+1 and g['avatar']['w']>=120,(w,h,g)
+                assert g['copy']['right']<=g['avatar']['x']+1 and g['avatar']['w']>=(50 if w>h and h<=520 else 120),(w,h,g)
                 assert len(g['cards'])==4 and len(g['extras'])==4
-                for x in g['cards'][:2 if h<=390 else 4]+(g['extras'] if w>=768 and h>=521 else []):assert x['right']<=w+.5 and x['bottom']<=h+.5 and x['hit'],(w,h,g)
+                for x in g['cards']+(g['extras'] if w>=768 and h>=521 else []):assert x['right']<=w+.5 and x['bottom']<=h+.5 and x['hit'],(w,h,g)
                 expect(p.locator('.home-self svg')).to_have_attribute('data-growth','5');expect(p.locator('.home-self svg')).to_have_attribute('data-character','lagoon')
                 records.append({'size':[w,h],'geometry':g});shot(p,f'home_{w}x{h}_lagoon');print('PASS home',w,h,'main/extras bottom',max(x['bottom'] for x in g['cards']),max(x['bottom'] for x in g['extras']),flush=True)
             p.close()

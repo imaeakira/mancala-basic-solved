@@ -101,7 +101,8 @@ def run():
         board,turn,goals,h=last
         undo=button(p,'ひとつ もどす'); expect(undo).to_have_count(1); expect(undo).to_be_enabled()
         a=target(p,undo); b=target(p,button(p,'もういっかい！'))
-        assert p.evaluate('scrollY===0 && document.body.scrollTop===0')
+        # R25 brings the result into view; on compact displays this may scroll.
+        assert p.locator('.game-message').is_visible()
         shot(p,label+'_loss')
         # Actual coordinate tap: locator.click could scroll and mask the original bug.
         p.touchscreen.tap(a['x']+a['w']/2,a['y']+a['h']/2)

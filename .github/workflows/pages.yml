@@ -1,0 +1,32 @@
+# Deploys the practice site (the contents of the gh-pages branch) to GitHub Pages.
+# The site bundles part of the win/loss table (about 0.8 GB), so the default Pages
+# deployment (cancelled after 10 minutes) can run out of time. This workflow waits up to 30 minutes.
+# It is started by the maintainer's publishing script after gh-pages is updated, or by hand from the Actions tab.
+name: Deploy practice site to GitHub Pages
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: gh-pages
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: .
+      - id: deployment
+        uses: actions/deploy-pages@v5
+        with:
+          timeout: 1800000

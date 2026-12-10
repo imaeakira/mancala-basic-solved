@@ -51,7 +51,7 @@ class KidsBrowser:
         self.server.shutdown()
         self.server.server_close()
 
-    def boot(self, p, stored=None, offline=False):
+    def boot(self, p, stored=None, offline=False, round_record=None):
         stored = {'sound':False,'speed':'instant','speedVersion':2} if stored is None else stored
         p.on('pageerror',lambda e:self.errors.append(str(e)))
         p.expose_function('__reportKidsHan',lambda event:self.errors.append('child text: '+json.dumps(event,ensure_ascii=False)))
@@ -77,8 +77,9 @@ class KidsBrowser:
             p.set_content(html)
             p.evaluate(HAN_MONITOR)
             p.evaluate('''([key,saved])=>{const m=new Map([[key,JSON.stringify(saved)]]);window.__store=m;Object.defineProperty(window,'localStorage',{value:{getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,String(v)),removeItem:k=>m.delete(k)},configurable:true});window.fetch=async(path,opt={})=>{const x=await window.__http(path,opt.headers||{});return new Response(Uint8Array.from(x.body),{status:x.status,headers:x.headers})};Math.random=()=>0}''',[KEY,stored])
+            p.evaluate('''r=>{const m=new Map(r?[['mancala-kids-round-v1',JSON.stringify(r)]]:[]);Object.defineProperty(window,'sessionStorage',{value:{getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,String(v)),removeItem:k=>m.delete(k)},configurable:true})}''',round_record)
             p.add_script_tag(content=self.code)
-        expect(p.locator('#kids')).to_have_attribute('data-screen','home')
+        expect(p.locator('#kids')).to_have_attribute('data-screen','game' if round_record else 'home')
 
     @staticmethod
     def saved(p):

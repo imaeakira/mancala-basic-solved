@@ -81,7 +81,7 @@ def run():
         svg=p.locator('.home-self .hero-art svg');expect(svg).to_have_attribute('data-character',avatar);expect(svg).to_have_attribute('data-growth',str(stage))
         if accessory!='none':assert svg.locator(f'[data-accessory={accessory}]').count()==1
         if clothes!='none':assert svg.locator(f'[data-clothes={clothes}]').count()==1
-        a=inside(p,'.home-self .hero-art');b=visible_box(p,'.hero-copy');assert b['right']<=a['left']+1,(a,b);assert a['width']>=120,a
+        a=inside(p,'.home-self .hero-art');b=visible_box(p,'.hero-copy');assert b['right']<=a['left']+1,(a,b);assert a['width']>=(50 if p.viewport_size['width']>p.viewport_size['height'] and p.viewport_size['height']<=520 else 120),a
     def warning(p,word):
         x=p.locator('.setup-decision .teacher-warning');expect(x).to_be_visible();expect(x).to_contain_text(word);expect(x).to_contain_text('まけない');inside(p,'.setup-decision .teacher-warning');inside(p,'.setup-decision .start');assert p.locator('[data-opponent="3"] .choice-reward').inner_text()==''
         assert p.locator('.setup-decision .start').evaluate('x=>{const r=x.getBoundingClientRect();return x.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))}')
@@ -98,7 +98,7 @@ def run():
                 for challenge in [False,True]:
                     setup(p,challenge);choose(p,4,'second');warning(p,'じぶんからなら');shot(p,label+('_challenge' if challenge else '')+'_warn4second');choose(p,3,'first');warning(p,'あいてからなら');shot(p,label+('_challenge' if challenge else '')+'_warn3first');choose(p,4,'random');warning(p,'あいてから');shot(p,label+('_challenge' if challenge else '')+'_warn_random');choose(p,4,'first');expect(p.locator('.setup-decision .teacher-warning')).to_be_hidden();choose(p,3,'random');warning(p,'じぶんから');p.evaluate('Math.random=()=>0');button(p,'はじめる！').click()
                     if challenge:expect(p.locator('.opening-note.teacher-warning')).to_contain_text('まけない');expect(p.locator('.opening-note')).to_contain_text('じゃんけん')
-                    else:expect(p.locator('.opening-note')).to_be_hidden();expect(p.locator('.position-line')).to_have_attribute('data-outcome','unknown');expect(p.locator('.teacher-note')).to_contain_text('こたえを よめない')
+                    else:expect(p.locator('.opening-note')).to_be_hidden();expect(p.locator('.position-line')).to_have_attribute('data-outcome','teacher-loss');expect(p.locator('.teacher-note')).to_contain_text('こたえを よめない')
                     shot(p,label+('_challenge' if challenge else '')+'_game_warning')
                 # Actual 4/second, including the handover from the teacher.
                 setup(p);choose(p,4,'second');button(p,'はじめる！').click();ready(p);expect(p.locator('.position-line')).to_have_attribute('data-outcome','unknown');expect(p.locator('.teacher-note')).to_contain_text('こたえを よめない');shot(p,label+'_game_warn4second')

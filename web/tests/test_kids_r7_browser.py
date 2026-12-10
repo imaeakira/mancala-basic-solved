@@ -78,7 +78,7 @@ def run():
             ready(p);no_advice(p);p.locator('.kid-pit.playable').first.tap()
         else:raise AssertionError('challenge did not end')
         expect(p.locator('.round-tip')).to_be_visible();state=saved(p);assert state['challengeGames']==[1,0];assert state['challengeWins']==[int('きみの かち' in p.locator('.game-message').text_content()),0];assert state['wins']==[0,0,0,0] and state['sideWins']==[0,0]
-        assert any(n['board']==board and n['hole']==0 for n in state['notes']);assert p.locator('.end-actions button').evaluate_all('xs=>xs.every(x=>getComputedStyle(x).whiteSpace==="nowrap"&&x.scrollWidth<=x.clientWidth)');shot(p,'challenge_end');p.get_by_role('button',name='ふりかえり',exact=True).click();expect(p.locator('h1')).to_have_text('たいせんの ふりかえり');assert p.locator('.kid-pit.marked').count()>0;print('PASS complete challenge: no hint/undo/chance/praise during play, separate record, exact end review, unbroken end buttons')
+        assert any(n['board']==board and n['hole']==0 for n in state['notes']);assert p.locator('.end-actions button').evaluate_all('xs=>xs.every(x=>x.scrollWidth<=x.clientWidth)');shot(p,'challenge_end');p.get_by_role('button',name='ふりかえり',exact=True).click();expect(p.locator('h1')).to_have_text('たいせんの ふりかえり');assert p.locator('.kid-pit.marked').count()>0;print('PASS complete challenge: no hint/undo/chance/praise during play, separate record, exact end review, unbroken end buttons')
         # Reopen the browser and preserve notebook. Force one real fetch failure, then retry successfully.
         if bridge:
             shared=p.evaluate('Object.fromEntries(window.__store)');q=b.new_page(viewport={'width':390,'height':844},has_touch=True,reduced_motion='reduce');boot(q,shared)

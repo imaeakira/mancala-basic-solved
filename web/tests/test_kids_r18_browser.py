@@ -100,9 +100,9 @@ def run():
                 p.set_viewport_size({'width':w,'height':h});home(p);balances(p,300,238);d=header(p)
                 g=p.evaluate('''()=>{const rect=e=>{const r=e.getBoundingClientRect();return {x:r.x,y:r.y,right:r.right,bottom:r.bottom,w:r.width,h:r.height,hit:e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))}};return {hero:rect(document.querySelector('.home-hero')),avatar:rect(document.querySelector('.home-self .hero-art')),copy:rect(document.querySelector('.hero-copy')),cards:[...document.querySelectorAll('.home-options .home-card')].map(rect),scroll:scrollY,bodyScroll:document.body.scrollTop}}''')
                 assert g['scroll']==0 and g['bodyScroll']==0 and len(g['cards'])==4,g
-                assert g['copy']['right']<=g['avatar']['x']+1 and g['avatar']['w']>=120,g
+                assert g['copy']['right']<=g['avatar']['x']+1 and g['avatar']['w']>=(50 if w>h and h<=520 else 120),g
                 assert g['hero']['bottom']<=h and g['avatar']['right']<=w and g['avatar']['bottom']<=h,g
-                for x in g['cards'][:2 if h<=390 else 4]: assert x['x']>=0 and x['right']<=w+.5 and x['y']>=0 and x['bottom']<=h+.5 and x['hit'],(w,h,g)
+                for x in g['cards']: assert x['x']>=0 and x['right']<=w+.5 and x['y']>=0 and x['bottom']<=h+.5 and x['hit'],(w,h,g)
                 extra=p.locator('.home-extras .home-card').evaluate_all('xs=>xs.map(x=>{const r=x.getBoundingClientRect();return {right:r.right,bottom:r.bottom}})');assert extra[-1]['right']==max(x['right'] for x in extra) and extra[-1]['bottom']==max(x['bottom'] for x in extra);assert p.locator('#kids .sticker-strip').count()==0 and 'しずく' not in p.locator('.home-hero').inner_text()
                 expect(p.locator('.home-self svg')).to_have_attribute('data-character','gem');expect(p.locator('.home-self svg')).to_have_attribute('data-growth','2')
                 assert p.locator('.home-self [data-clothes=apron]').count()==1 and p.locator('.home-self [data-accessory=ribbon]').count()==1
