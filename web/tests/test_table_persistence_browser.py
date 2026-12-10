@@ -79,6 +79,10 @@ def run():
             page.goto(origin + '__cache_test__.html')
             table_script = """async ({offline,commit='5723b7b3607be81d3e86b05ab5107b27afd23059',folder='v2'}) => {
                 const {Table}=await import('./data.mjs');const {INITIAL}=await import('./model.mjs');
+                // 保存の部品の読み込みを先に済ませる（呼ぶ側が persistenceReady を待たない形は変えない）。
+                // Table は保存の準備を 30ms だけ待ち、遅ければ保存を使わずに通信で読む（初めの画面を待たせないため）。
+                // PC が重い時に、部品の読み込み（このサーバーへの往復）が 30ms を超え、通信を止めた読みが落ちた（12/10）。
+                await import('./table-cache.mjs');
                 let calls=0;
                 const fetcher=async (url,options) => {
                     calls++;if(offline)throw Error('offline test: table network disabled');

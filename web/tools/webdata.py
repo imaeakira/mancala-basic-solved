@@ -82,7 +82,8 @@ def convert_block(src,root,row,level=6):
 
 class Reader:
     def __init__(self,root):
-        root=Path(root); self.root=root/('v2' if (root/'v2').exists() else 'v1')
+        # 目録は、渡したフォルダの直下・data/（公開のデータセットの形）・v2/・v1/（変換の出力の形）の順に探す（12/10 の独立レビュー）
+        root=Path(root); self.root=next((d for d in (root,root/'data',root/'v2') if (d/'manifest.json').exists()),root/'v1')
         self._init(json.loads((self.root/'manifest.json').read_text(encoding='utf-8')))
     @classmethod
     def from_manifest(cls,root,m):

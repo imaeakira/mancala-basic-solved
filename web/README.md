@@ -59,10 +59,13 @@ python tools/check_kid_openings.py <出力のフォルダ>
 
 公開しているサイトは、次の手順で組み立てたフォルダーです。問題と序盤の木を公開の表から作り、`prepare_pages.py` が `site/` を写して、`config.mjs` を Hugging Face のデータセットの決まったコミット（40桁）の表を読む設定に書き換えます（出力のフォルダは、まだ無い新しいフォルダを指定します）。
 
+公開中のサイトは、データセットのコミット `0673c8a5c39e659e37ad8c9074224670d7c14c5d`（表は `data/`）を読み、表の索引（約6MB）をサイトに同梱して、表を読む時の往復を減らしています（`make_index_bundle.py` と `--indexes`）。最初のコミット `5723b7b3607be81d3e86b05ab5107b27afd23059` は表が `v2/` にあるので、そのコミットで組み立てる時は `--data-folder v2` を付けます。node の試験は、名前が `test_` で始まるファイルだけを渡します（`tests/` には、試験ではない補助のサーバーもあります）。
+
 ```
 python tools/make_puzzles.py <変換の出力のフォルダ> <問題の JSON> --per-level 200 --attempts 50000 --require-count
 python tools/make_opening_tree.py <変換の出力のフォルダ> <序盤の木の JSON> --depth 4 --budget 10000 --require-complete
-python tools/prepare_pages.py <ページの出力のフォルダ> --dataset imaeakira/mancala-basic-solved --commit <データセットのコミット40桁> --puzzles <問題の JSON> --opening <序盤の木の JSON> --github https://github.com/imaeakira/mancala-basic-solved
+python tools/make_index_bundle.py <データセットの data フォルダの写し> <索引の束のフォルダ> --dataset imaeakira/mancala-basic-solved --commit 0673c8a5c39e659e37ad8c9074224670d7c14c5d --data-folder data
+python tools/prepare_pages.py <ページの出力のフォルダ> --dataset imaeakira/mancala-basic-solved --commit 0673c8a5c39e659e37ad8c9074224670d7c14c5d --data-folder data --indexes <索引の束のフォルダ> --puzzles <問題の JSON> --opening <序盤の木の JSON> --github https://github.com/imaeakira/mancala-basic-solved
 python tools/serve.py --directory <ページの出力のフォルダ> --port 8765
 ```
 
@@ -70,7 +73,7 @@ python tools/serve.py --directory <ページの出力のフォルダ> --port 876
 
 ```
 python -m unittest discover -s tests -p "test_*.py" -v
-node --test tests/*.mjs
+node --test tests/test_*.mjs
 ```
 
 ブラウザーの試験（`tests/test_*_browser.py`）には Playwright（`python -m pip install playwright` と `python -m playwright install chromium`）が要ります。
