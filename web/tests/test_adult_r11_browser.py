@@ -158,7 +158,7 @@ def compare_motion(page,mode,tag,reduced=False):
     host,board=research_mode(page,mode)
     speed=host.get_by_label('演出の速さ')
     speed.select_option('normal')
-    chosen=2 if mode=='results' else 0  # result root's prepared winning move is ③
+    chosen=2 if mode=='results' else 0  # result root's prepared winning move starts at official hole 3
     pit=board.locator(f'[data-slot="{chosen}"]')
     expect(pit).to_be_enabled();before=ring(board)
     freeze(page);pit.click()

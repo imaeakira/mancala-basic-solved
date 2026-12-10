@@ -115,7 +115,7 @@ def run():
                     for field,v in zip(p.locator('.edit-'+side+' input').all(),values):field.fill(str(v))
                 p.get_by_role('button',name='この盤面を調べる').click();expect(p.get_by_text('編集した局面です。')).to_be_visible();order(p,a+opp)
                 p.get_by_role('button',name='手番を交換').click();order(p,opp+a);p.get_by_role('button',name='手番を交換').click();order(p,a+opp)
-                p.get_by_label('相手の穴6',exact=True).fill('49');p.get_by_role('button',name='この盤面を調べる').click();expect(p.get_by_text('合計48以下にしてください')).to_be_visible();p.get_by_label('相手の穴6',exact=True).fill('5');p.get_by_role('button',name='この盤面を調べる').click();order(p,a+opp)
+                p.get_by_label('相手の穴13番',exact=True).fill('49');p.get_by_role('button',name='この盤面を調べる').click();expect(p.get_by_text('合計48以下にしてください')).to_be_visible();p.get_by_label('相手の穴13番',exact=True).fill('5');p.get_by_role('button',name='この盤面を調べる').click();order(p,a+opp)
                 p.evaluate('window.scrollTo(0,0)');p.screenshot(path=str(OUT/(name+'_editor_full.png')),full_page=True);p.locator('.board-editor').scroll_into_view_if_needed();p.screenshot(path=str(OUT/(name+'_editor_view.png')));p.close();print(f'PASS {name}: physical editor order, 12 values, swap, validation, no overflow',flush=True)
             assert not errors,errors;assert all(x.startswith(url) or x.startswith(('about:','data:','blob:')) for x in requests),requests;assert not any('kids' in x or x.endswith('/index.html') for x in requests),requests;b.close()
         (OUT/'victory_metrics.json').write_text(json.dumps(reports,ensure_ascii=False,indent=2)+'\n',encoding='utf-8');print('BROWSER PASS: 7 groups; no page errors, offsite or child requests',flush=True)

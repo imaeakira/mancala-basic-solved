@@ -51,14 +51,14 @@ def run():
                 window.__treeRestore=()=>{T.prototype.actions=native};
             }''', BRIDGE)
             for depth, hole in enumerate([3, 6, 1, 5, 1], 1):
-                opening.get_by_role('button', name=re.compile(rf'^穴{hole}\s')).click()
+                opening.locator(f'.result-branch[data-hole="{hole-1}"]').click()
                 expect(view).to_have_attribute('data-depth', str(depth))
                 expect(view).to_have_attribute('data-source', 'prepared')
                 expect(view).to_have_attribute('aria-busy', 'false')
             assert page.evaluate('window.__treeGates.length') == 0
             branch = opening.locator('.result-branch:enabled').first
             assert opening.locator('.result-branch:enabled').count() > 0
-            chosen = int(re.match(r'穴(\d+)', branch.inner_text()).group(1))
+            chosen = int(branch.get_attribute('data-hole'))
             before = ring(opening.locator('.board'))
             branch.click()
             expect(view).to_have_attribute('data-depth', '6')
@@ -75,7 +75,7 @@ def run():
             assert ring(opening.locator('.board')) == before
             print('PASS prepared 5 plies, sixth-ply loading, back during request ignores late response', flush=True)
 
-            opening.get_by_role('button', name=re.compile(rf'^穴{chosen}\s')).click()
+            opening.locator(f'.result-branch[data-hole="{chosen}"]').click()
             expect(view).to_have_attribute('data-depth', '6')
             expect(view).to_have_attribute('aria-busy', 'false')
             expect(opening.locator('.status')).to_contain_text('未確認')
@@ -103,9 +103,9 @@ def run():
                 expect(view).to_have_attribute('data-depth', str(depth))
                 assert ring(opening.locator('.board')) == current[:6] + [goals[turn]] + current[6:] + [goals[1-turn]]
                 branch = opening.locator('.result-branch:enabled').first
-                hole = int(re.match(r'穴(\d+)', branch.inner_text()).group(1))
+                hole = int(branch.get_attribute('data-hole'))
                 branch.click()
-                child, same, _, added = sow(current, hole-1)
+                child, same, _, added = sow(current, hole)
                 goals[turn] += added[0]
                 goals[1-turn] += added[1]
                 current, turn = list(child), turn if same else 1-turn
@@ -133,10 +133,9 @@ def run():
                 tags = choices.locator('.tag').all_text_contents()
                 assert tags and all(x in ('勝ち', '負け') for x in tags), tags
                 chosen_index = tags.index('勝ち') if '勝ち' in tags else 0
-                text = choices.nth(chosen_index).locator('strong').inner_text()
-                hole = int(re.match(r'穴(\d+)', text).group(1))
+                hole = int(choices.nth(chosen_index).get_attribute('data-hole'))
                 choices.nth(chosen_index).click()
-                child, same, _, added = sow(current, hole-1)
+                child, same, _, added = sow(current, hole)
                 goals[turn] += added[0]
                 goals[1-turn] += added[1]
                 current, turn = list(child), turn if same else 1-turn

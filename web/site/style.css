@@ -416,3 +416,25 @@ body[data-tab=research] .motion-strip:not([hidden]),.result-board-stage .motion-
 .result-board-stage .research-experience label{color:#f3e5cb}
 
 .result-board-stage .research-experience select{color:var(--ink)}
+
+/* R12: official physical hole and goal numbers. The goal number remains
+   horizontal even when the goal label is vertical on a narrow screen. */
+.goal-number{position:absolute;top:5px;left:50%;transform:translateX(-50%);z-index:3;color:#ffe5bd;font-size:10px;font-weight:850;line-height:1;text-shadow:0 1px 2px #24160f;white-space:nowrap;font-variant-numeric:tabular-nums}
+.goal-label{top:23px}
+@media(max-width:650px){.goal-number{top:4px;font-size:8px}.goal-label{top:19px}}
+@media(max-width:375px){.goal-number{top:3px;font-size:7px}.goal-label{top:16px}}
+
+/* R12: the research editor mirrors the board, including both side goals. */
+.board-editor .edit-grid{display:grid;grid-template-columns:minmax(24px,.62fr) repeat(6,minmax(0,1fr)) minmax(24px,.62fr);grid-template-rows:auto auto;gap:8px;align-items:stretch;min-width:0}
+.board-editor .edit-row{min-width:0}
+.board-editor .edit-row.edit-top{grid-column:2/8;grid-row:1}
+.board-editor .edit-row.edit-bottom{grid-column:2/8;grid-row:2}
+.board-editor .edit-row-title{font-size:12px;font-weight:700;color:var(--muted);margin:0 0 3px;text-align:center}
+.board-editor .edit-row .edit{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;padding:0;margin:0;border:0}
+.board-editor .edit-goal{grid-row:1/3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:0;border:1px solid #b79b75;border-radius:10px;background:#e3d5bd;color:#523b2a;font-size:11px;text-align:center}
+.board-editor .edit-goal strong{font-size:16px;font-variant-numeric:tabular-nums}
+.board-editor .edit-goal-14{grid-column:1}
+.board-editor .edit-goal-7{grid-column:8}
+.board-editor .edit label{font-size:11px;text-align:center;align-items:stretch;gap:2px}
+.board-editor .edit input{width:100%;box-sizing:border-box;padding-inline:2px;text-align:center}
+@media(max-width:650px){.board-editor .edit-grid{grid-template-columns:minmax(22px,.55fr) repeat(6,minmax(0,1fr)) minmax(22px,.55fr);gap:4px}.board-editor .edit-row .edit{gap:3px}.board-editor .edit input{font-size:15px;min-height:42px}.board-editor .edit-goal{font-size:9px}.board-editor .edit-goal strong{font-size:14px}}

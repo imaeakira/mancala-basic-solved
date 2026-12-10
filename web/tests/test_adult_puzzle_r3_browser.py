@@ -46,8 +46,8 @@ def run():
     def verify_line(p,expected_first=None):
         board=q['board'];turn=0;goals=[0,0]
         for i,row in enumerate(read_line(p)):
-            match=re.match(r'\d+\. (あなた|相手) 穴(\d+)（(勝ち|負け|未確認)）',row);assert match,row
-            who,h,value=match.groups();h=int(h);assert who==('あなた' if turn==0 else '相手')
+            match=re.match(r'\d+\. (あなた|相手) (\d+)番（(勝ち|負け|未確認)）',row);assert match,row
+            who,number,value=match.groups();number=int(number);h=number if turn==0 else number-7;assert 1<=h<=6;assert who==('あなた' if turn==0 else '相手')
             acts=fixture.actions(board);a=next(a for a in acts if a['hole']==h);assert value==('勝ち' if a['value']==1 else '負け'),row
             if i==0 and expected_first is not None:assert h==expected_first
             if i>0 and turn==1:assert a['value']==max(x['value'] for x in acts)
@@ -88,7 +88,7 @@ def run():
             p.get_by_role('button',name='もう一度').click();root(p);choose(p,good);ready(p)
             p.get_by_role('button',name='1手戻る').click();p.get_by_role('button',name='1手戻る').click();root(p);choose(p,bad);ready(p);verify_line(p,bad);p.get_by_role('button',name='ヒントを表示').click()
             board,turn,_=verify_line(p,bad);h=fixture.actions(board)[-1]['hole'];choose(p,h)
-            expect(p.locator('.puzzle-history span').nth(2)).to_contain_text(f'穴{h}');expect(p.locator('.puzzle-evaluation')).not_to_contain_text('読み込み中')
+            expect(p.locator('.puzzle-history span').nth(2)).to_contain_text(f'{h if turn==0 else h+7}番');expect(p.locator('.puzzle-evaluation')).not_to_contain_text('読み込み中')
             p.get_by_role('button',name='最後まで自動で進める').click();p.get_by_role('button',name='自動を止める').click();expect(p.get_by_role('button',name='最後まで自動で進める')).to_be_visible();n=len(read_line(p));p.wait_for_timeout(450);assert len(read_line(p))==n
             p.get_by_role('button',name='次の問題').click();expect(p.locator('.puzzle-stage')).not_to_have_attribute('data-problem-id',q['id']);expect(p.locator('.puzzle-history')).to_contain_text('まだ着手')
             print('PASS branch, manual play, auto pause and next problem')

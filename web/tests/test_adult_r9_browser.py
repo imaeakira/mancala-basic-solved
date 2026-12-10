@@ -127,7 +127,7 @@ def run():
             print('PASS completed match, practice settings preserve board',flush=True)
             go(p,'puzzles');expect(p.locator('.puzzle-stage')).to_have_attribute('data-problem-id','L1-0001')
             p.locator('.board [data-slot="1"]').click()
-            expect(p.locator('.puzzle-history span').first).to_contain_text('穴2')
+            expect(p.locator('.puzzle-history span').first).to_contain_text('2番')
             # Wait for the automatic reply or terminal, not an arbitrary delay.
             p.wait_for_function("()=>document.querySelector('.puzzle-stage.finished')||document.querySelector('.puzzle-stage .board .pit:enabled')",timeout=20000)
             before=snap(p,history='.puzzle-history');verdict=p.locator('.puzzle-host .status').first.inner_text()
@@ -149,7 +149,7 @@ def run():
             assert ring(p.locator('.board'))==old;expect(p.get_by_text('深さ 1着手',exact=False)).to_be_visible()
             button(p,'選んだ木を開く').click();expect(p.get_by_text('深さ 0着手（4着手まで事前に用意）',exact=False)).to_be_visible()
             go(p,'results');first=p.locator('#result-first');opening=p.locator('#result-opening')
-            first.get_by_role('button',name='③ → ⑤ 先手 勝ち').click()
+            first.get_by_role('button',name='3 → 5 先手 勝ち').click()
             old=ring(opening.locator('.board'));path=opening.locator('.result-path').inner_text()
             opening.get_by_label('木の範囲').select_option('strategy')
             assert ring(opening.locator('.board'))==old and opening.locator('.result-path').inner_text()==path
