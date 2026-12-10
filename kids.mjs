@@ -47,17 +47,17 @@ function heading(title,fn=home){return add(el('div','screen-heading'),el('h1',''
 function homeCard(icon,title,sub,fn,primary=false){const art=icon instanceof Element?icon:typeof icon==='object'?mascot(icon,false,'cheer'):el('span','card-icon',icon);art.setAttribute('aria-hidden','true');return add(button('',fn,`home-card${primary?' primary':''}`),art,add(el('span'),el('strong','',title),el('span','sub',sub)))}
 function collectionArt(){const x=el('span','collection-icon');x.append(mascot(friendLook('amber')),mascot(friendLook('indigo')));return x}
 function home(){
- enter('home');const self=add(button('',()=>friendship(progress.avatar),'home-self'),mascot(me(),true,'cheer'),el('span','self-caption',`じぶん：${KID_AVATARS[progress.avatar].label}`));self.setAttribute('aria-label',`${KID_AVATARS[progress.avatar].label}の なかよしを みる`);self.title='なかよしを みる';
+ enter('home');const self=add(button('',()=>friendship(progress.avatar,home),'home-self'),mascot(me(),true,'cheer'),el('span','self-caption',`じぶん：${KID_AVATARS[progress.avatar].label}`));self.setAttribute('aria-label',`${KID_AVATARS[progress.avatar].label}の なかよしを みる`);self.title='なかよしを みる';
  const hero=add(el('section','home-hero'),add(el('div','hero-copy'),el('div','eyebrow','たまを くばって あそぼう'),el('h1','','マンカラの もり\nようこそ！'),el('p','','あそんで つよく なろう！')),self);
  root.append(hero,add(el('section','home-options'),homeCard(opponents[0],'すぐ あそぶ！','まめと 1こずつ・じぶんから',quickPlay,true),homeCard(opponents[2],'じぶんで えらぶ','ともだち・たまの かず・ばん',()=>setup()),homeCard(KID_GUIDE,'れんしゅう','あそびかた・クイズ',practiceMenu),homeCard(metTeacher()?opponents[3]:homeIllustration('daily'),'ヒントなしで ちょうせん','じぶんの ちからで！',()=>setup(false,true))),add(el('section','home-extras'),homeCard(homeIllustration('book'),'シールちょう','こつを あつめよう',stickerBook),homeCard(me(),'きせかえ','じぶん・ばん・たま',dressUp),homeCard(collectionArt(),'なかま・ずかん','そだてる・あつめる',collection),homeCard(homeIllustration('shop'),'ショップ','ほしで かおう',shop)));
 }
-function quickPlay(returnTo=home){selected=0;size=1;sideChoice='first';startGame(0,1,{turn:0,source:'first',quick:true,returnTo})}
-const TEACHER_COPY='せんせいは ぜんぶの こたえを しっているよ。 かてる てを のがさないよ。 まけそうな ときも、ねばるよ。';
+function quickPlay(returnTo=home){selected=0;size=1;sideChoice='first';startGame(0,1,{turn:0,source:'first',quick:true,returnTo,selectOpponent:()=>setup(false,false,returnTo)})}
+const TEACHER_COPY='せんせいは ぜんぶの こたえを しっているよ。 かてる てを のがさないよ。 かてる てが ない ときは、さきを かんがえて うつよ。';
 const TEACHER_OFFLINE='いまは こたえを よめないよ。 せんせいは さきを かんがえて うつので、まちがえる ことも あるよ。';
 async function teacherReady(board){try{return positionOutcome(board,await table.actions(board))!==null}catch{return false}}
 let friendAvatars=null;
 function friendLook(id){return {...KID_AVATARS[id],accessory:progress.accessory,clothes:progress.clothes,stage:appearanceStage(progress,id)}}
-function setup(friend=false,challenge=false,returnTo=home){
+function setup(friend=false,challenge=false,returnTo=home,singleOrigin=returnTo){
  const token=enter('setup');let check=0;if(selected===3&&!metTeacher())selected=2;
  if(!friendAvatars)friendAvatars=[progress.avatar,availableAvatars(progress).find(id=>id!==progress.avatar)||progress.avatar];
  friendAvatars=friendAvatars.map(id=>availableAvatars(progress).includes(id)?id:progress.avatar);
@@ -80,12 +80,12 @@ function setup(friend=false,challenge=false,returnTo=home){
   if(!friend&&table.autoPrefetch)table.schedulePrepare(Array(12).fill(size));
   if(!friend&&selected===3)void Promise.all([checkOpening(size),teacherReady(Array(12).fill(size))]).then(([side,ready])=>{if(active(token)&&check===rev){teacherNote.textContent=ready?TEACHER_COPY:TEACHER_OFFLINE;teacherNote.dataset.mode=ready?'exact':'approximate';renderWarning(side,ready)}}).catch(()=>{});
  }
- function begin(){const turn=friend?0:chooseStartSide(sideChoice);startGame(selected,size,{friend,friendAvatars:friend?friendAvatars.slice():undefined,challenge,turn,source:friend?'first':sideChoice,returnTo:()=>setup(friend,challenge,returnTo)})}
+ function begin(){const turn=friend?0:chooseStartSide(sideChoice),reopen=()=>setup(friend,challenge,returnTo,singleOrigin);startGame(selected,size,{friend,friendAvatars:friend?friendAvatars.slice():undefined,challenge,turn,source:friend?'first':sideChoice,returnTo:reopen,selectOpponent:reopen})}
  const panel=el('section','setup');
  if(!friend)panel.append(el('h2','','ともだちを えらぼう'),list,teacherNote);
  else{for(const [seat,label] of [[0,'さきの ばん・した'],[1,'あとの ばん・うえ']]){const row=el('div','friend-choices');row.setAttribute('role','group');row.setAttribute('aria-label',label);panel.append(el('h2','',label),row);for(const id of availableAvatars(progress)){const b=button('',()=>{friendAvatars[seat]=id;row.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.avatar===id)))},'dress-choice');b.dataset.friendSeat=seat;b.dataset.avatar=id;b.setAttribute('aria-pressed',String(friendAvatars[seat]===id));add(b,mascot(friendLook(id)),el('strong','',KID_AVATARS[id].label));row.append(b)}}}
  panel.append(el('h2','','たまの かず'),sizes);if(!friend)panel.append(el('h2','','どっちから はじめる？'),sides);panel.append(note);
- if(!friend&&!challenge)panel.append(button('ふたりで あそぶ',()=>setup(true,false,()=>setup(false,false,returnTo)),'secondary-start'));else if(friend)panel.append(button('ひとりで あそぶ',()=>setup(false,false,returnTo),'secondary-start'));
+ if(!friend&&!challenge)panel.append(button('ふたりで あそぶ',()=>setup(true,false,()=>setup(false,false,returnTo),returnTo),'secondary-start'));else if(friend)panel.append(button('ひとりで あそぶ',()=>setup(false,false,singleOrigin),'secondary-start'));
  root.append(panel);update();selectionAction(add(el('div','setup-decision'),warning,start));
 }
 function player(c,name){const chip=el('span','turn-chip'),art=mascot(c);const node=add(el('div','player'),art,el('span','who',name),chip);return {node,set(on,label){node.classList.toggle('active',on);chip.textContent=label||(on?'いまの ばん':'まっているよ')},mood(value){setMood(art,c,value)},refresh(next){c=next;art.innerHTML=seedSVG(c,art.dataset.mood)}}}
@@ -128,7 +128,7 @@ function startGame(level,n,options){
  const recap=el('section','round-tip');recap.hidden=true;info.insertBefore(recap,ends);info.insertBefore(moreEnds,ends);if(assisted){info.insertBefore(positionLine,actions);info.insertBefore(rewind,actions)}
  
  const topName=friend?'あとの ばん':o.name,bottomName=friend?'さきの ばん':'きみ';const actor=t=>t===0?bottomName:topName;
- function restart(){startGame(level,n,friend?{friend:true,friendAvatars:options.friendAvatars,turn:0,returnTo:options.returnTo}:{turn:options.turn,source:options.source,challenge,quick:options.quick,returnTo:options.returnTo})}
+ function restart(){startGame(level,n,friend?{friend:true,friendAvatars:options.friendAvatars,turn:0,returnTo:options.returnTo,selectOpponent:options.selectOpponent}:{turn:options.turn,source:options.source,challenge,quick:options.quick,returnTo:options.returnTo,selectOpponent:options.selectOpponent})}
  // One eligibility check and one snapshot restoration for both ordinary and post-loss undo.
  function undoIndex(){if(g.busy||challenge||(g.done&&(friend||g.winner!==1)))return -1;let i=g.history.length-1;while(i>=0&&!friend&&g.history[i].turn!==0)i--;return i}
  function showFaces(){for(const [side,p] of [[0,ui.bottom],[1,ui.top]])p.mood(g.done?(g.winner===side?'joy':'oops'):g.turn===side?(g.lastKind==='again'?'joy':'think'):'happy')}
@@ -166,7 +166,7 @@ function startGame(level,n,options){
  function resetHint(){g.rev++;g.marks=[];g.markKind='win';g.hintPending=false;g.analysis=null;g.analysisBoard=null;g.outcome=null;g.statusBoard=null;g.statusPending=false;hintNote.textContent='';chance.textContent=''}
  function getAnalysis(){if(!g.analysis||g.analysisBoard!==g.board){const p=g.board;g.analysisBoard=p;g.analysis=Promise.resolve().then(()=>kidActions(p,table)).catch(()=>[])}return g.analysis}
  async function getHint(){if(g.busy||g.done||g.turn!==0||g.hintPending||friend||challenge)return;const rev=g.rev;g.hintPending=true;if(!g.analysis)g.statusBoard=null;hintNote.textContent='いい てを さがしているよ…';show();try{const values=await getAnalysis();let a=level===3&&positionOutcome(g.board,values)===0?{kind:'teacher-loss',holes:[]}:await hintAdvice(values,table);if(a.kind==='unknown')a=ruleHint(g.board);if(!active(token)||g.rev!==rev)return;if(!values.length||values.some(v=>v.value!==0&&v.value!==1))g.analysis=null;g.outcome=resolvePosition(g.board,values);if(assisted)renderPosition();g.marks=a.holes;g.markKind=a.kind;hintNote.textContent=a.kind==='teacher-loss'?(teacherExact===true?'かてる ては ないよ。 せんせいは まちがえないよ。':teacherExact===false?'かてる ては ないよ。 '+TEACHER_OFFLINE:'かてる ては ないよ。'):a.kind==='win'?'みどりに ひかる ところは、かてる てだよ！'+(a.holes.some(h=>exactRuleCue(g.board,h).startsWith('この'))?' この ばんで ぜんぶ なくせる ても あるよ。':''):a.kind==='rule'?'かてる ては まだ わからないよ。 '+a.text:a.kind==='resist'?`むらさきは ねばる て。 すぐ あいての ばんに なる ての なかで、あいての かてる てが いちばん すくないよ。`:'いまは かてる てが ないよ。 あいての まちがいを まって、ねばろう！'}catch{if(active(token)&&g.rev===rev){const a=ruleHint(g.board);g.marks=a.holes;g.markKind=a.kind;hintNote.textContent='かてる ては まだ わからないよ。 '+a.text}}finally{if(active(token)&&g.rev===rev){g.hintPending=false;show()}}}
- function finish(winner){if(g.done)return;clearRound(roundStorage);let reward=0;g.winner=winner;g.done=true;g.busy=false;const wasMet=metTeacher(),eligible=!friend&&credit&&!credit.claimed;if(eligible){const desired=winner===0?(challenge?3:2):1;if(desired>credit.growth){const before=progress.growth[progress.avatar],first=credit.growth===0,r=growPet(progress,desired-credit.growth,first?'games':null);credit.growth=desired;if(winner===0&&!credit.winMemory){progress.memories[progress.avatar].wins++;credit.winMemory=true}ui.bottom.refresh(me());growthFeedback(ui.msg.node,r,r.points-before);persist()}}show();if(challenge&&!replay){if(winner===0)claimRoundWin(credit);const earned=winner===0&&!progress.challengeWins[options.turn];reward=recordChallenge(progress,options.turn,winner===0,level,n);persist();if(earned)showStickerReward(ui.msg.node,`challenge${options.turn}`,'ヒントなしで かてた！')}coach.textContent='';praise.textContent='';chance.textContent='';if(friend){ui.msg.set(`${actor(winner)}の かち！ ふたりとも よく あそんだね！`,true);tone([523,659,784,1047],.14);celebration(ui.msg.node)}else if(winner===0){if(!challenge&&claimRoundWin(credit)){const earned=[];if(!progress.wins[level])earned.push([`friend${level}`,`${o.name}に かてた！`]);if(!progress.sideWins[options.turn])earned.push([options.turn===0?'first':'second',options.turn===0?'さきから かてた！':'あとから でも かてた！']);reward=recordWin(progress,level,options.turn,n);persist();for(const [id,label] of earned)showStickerReward(ui.msg.node,id,label)}ui.msg.set(replay&&!reward?(credit?'やったね！ きみの かち！ この たいせんの ★は もう もらったよ。':'やったね！ れんしゅうで かてたよ！'):challenge?`やったね！ きみの かち！ ★ ${reward}こ ゲット！ ちょうせんの シールに きろくしたよ！`:`やったね！ きみの かち！ ★ ${reward}こ ゲット！${options.turn===1?' あとから でも かてたね！':''}`,true);announceTeacher(ui.msg.node,wasMet);tone([523,659,784,1047],.14);celebration(ui.msg.node)}else{ui.msg.set(`${actor(winner)}の かち！ きみも よく がんばったね！`,false,'cheer');tone([523,659],.12)}const rematch=button('もういっかい！',restart,'primary-action');const nextOpponent=button(winner===0&&!friend&&level<3?'つぎの ともだちを えらぶ':'ともだちを えらぶ',()=>{if(winner===0&&!friend&&level<3)selected=level+1;setup(friend,challenge)},'next-opponent');ends.replaceChildren(rematch,nextOpponent);ui.msg.node.after(ends);ui.msg.node.parentElement.classList.add('round-result');actions.hidden=true;hintNote.textContent='';if(g.done&&undoIndex()>=0){ui.section.classList.add('loss-ended');lossBand=selectionAction(add(el('div','loss-controls'),rematch,undo,nextOpponent,rewind));refreshRewind();info.scrollTop=0;}if(replay&&credit)moreEnds.append(button('ここから もういっかい',()=>startGame(level,n,{...options,roundCredit:credit,challenge:false}),'review-button'));moreEnds.append(button('ふりかえり',()=>reviewGame(token,g,level,n,{...options,roundCredit:credit},g.recapMatch),'review-button'));if(!friend){showRecap()}else{recap.hidden=false;recap.replaceChildren(el('h2','','きょうの こつ'),el('p','',ruleRecap(g.history.at(-1))))}revealResult(ui.msg.node,ends,{move:false});}
+ function finish(winner){if(g.done)return;clearRound(roundStorage);let reward=0;g.winner=winner;g.done=true;g.busy=false;const wasMet=metTeacher(),eligible=!friend&&credit&&!credit.claimed;if(eligible){const desired=winner===0?(challenge?3:2):1;if(desired>credit.growth){const before=progress.growth[progress.avatar],first=credit.growth===0,r=growPet(progress,desired-credit.growth,first?'games':null);credit.growth=desired;if(winner===0&&!credit.winMemory){progress.memories[progress.avatar].wins++;credit.winMemory=true}ui.bottom.refresh(me());growthFeedback(ui.msg.node,r,r.points-before);persist()}}show();if(challenge&&!replay){if(winner===0)claimRoundWin(credit);const earned=winner===0&&!progress.challengeWins[options.turn];reward=recordChallenge(progress,options.turn,winner===0,level,n);persist();if(earned)showStickerReward(ui.msg.node,`challenge${options.turn}`,'ヒントなしで かてた！')}coach.textContent='';praise.textContent='';chance.textContent='';if(friend){ui.msg.set(`${actor(winner)}の かち！ ふたりとも よく あそんだね！`,true);tone([523,659,784,1047],.14);celebration(ui.msg.node)}else if(winner===0){if(!challenge&&claimRoundWin(credit)){const earned=[];if(!progress.wins[level])earned.push([`friend${level}`,`${o.name}に かてた！`]);if(!progress.sideWins[options.turn])earned.push([options.turn===0?'first':'second',options.turn===0?'さきから かてた！':'あとから でも かてた！']);reward=recordWin(progress,level,options.turn,n);persist();for(const [id,label] of earned)showStickerReward(ui.msg.node,id,label)}ui.msg.set(replay&&!reward?(credit?'やったね！ きみの かち！ この たいせんの ★は もう もらったよ。':'やったね！ れんしゅうで かてたよ！'):challenge?`やったね！ きみの かち！ ★ ${reward}こ ゲット！ ちょうせんの シールに きろくしたよ！`:`やったね！ きみの かち！ ★ ${reward}こ ゲット！${options.turn===1?' あとから でも かてたね！':''}`,true);announceTeacher(ui.msg.node,wasMet);tone([523,659,784,1047],.14);celebration(ui.msg.node)}else{ui.msg.set(`${actor(winner)}の かち！ きみも よく がんばったね！`,false,'cheer');tone([523,659],.12)}const rematch=button('もういっかい！',restart,'primary-action');const nextOpponent=button(winner===0&&!friend&&level<3?'つぎの ともだちを えらぶ':'ともだちを えらぶ',()=>{if(winner===0&&!friend&&level<3)selected=level+1;if(options.selectOpponent)options.selectOpponent();else setup(friend,challenge)},'next-opponent');ends.replaceChildren(rematch,nextOpponent);ui.msg.node.after(ends);ui.msg.node.parentElement.classList.add('round-result');actions.hidden=true;hintNote.textContent='';if(g.done&&undoIndex()>=0){ui.section.classList.add('loss-ended');lossBand=selectionAction(add(el('div','loss-controls'),rematch,undo,nextOpponent,rewind));refreshRewind();info.scrollTop=0;}if(replay&&credit)moreEnds.append(button('ここから もういっかい',()=>startGame(level,n,{...options,roundCredit:credit,challenge:false}),'review-button'));moreEnds.append(button('ふりかえり',()=>reviewGame(token,g,level,n,{...options,roundCredit:credit},g.recapMatch),'review-button'));if(!friend){showRecap()}else{recap.hidden=false;recap.replaceChildren(el('h2','','きょうの こつ'),el('p','',ruleRecap(g.history.at(-1))))}revealResult(ui.msg.node,ends,{move:false});}
  function showRecap(){
   if(friend||!g.done||!active(token)||g.recapMatch)return;const entries=g.history.filter(x=>x.turn===0);
   const x=entries.find(e=>e.proof);recap.hidden=false;
@@ -227,8 +227,8 @@ function reviewGame(oldToken,g,level,n,options,selectedMatch=null){
   else if(entry){const plan=planMove(entry.board,entry.turn,entry.goals,entry.hole);ui.msg.set(`${actor(entry.turn)}が ${holeNumber(entry.hole,entry.turn)}ばんから ${entry.board[entry.hole]}こ くばったよ。`);copy.textContent=moveComment(actor(entry.turn),entry,plan)+(entry.unknown?' この ての かちまけは、いまは たしかめられないよ。':'')}
   else{ui.msg.set(`${actor(g.winner)}の かち！`);copy.textContent=ruleRecap(history.at(-1))}
   const prev=button('‹ まえの て',()=>{index--;actualView()}),next=button('つぎの て ›',actualNext,'primary-action');prev.disabled=index===0;next.disabled=!entry;nav.replaceChildren(prev,next);if(proof)nav.append(button('かてる ての さきを みる',()=>beginBranch(entry,proof),'review-button review-line'));
-  links.replaceChildren();if(proof)links.append(button('ここから やってみる！',()=>startGame(level,n,{...options,challenge:false,roundCredit:!friend&&(g.winner===1||options.snapshot&&options.roundCredit)?options.roundCredit:null,snapshot:{board:entry.board,turn:entry.turn,goals:entry.goals}}),'review-button'));
-  links.append(button('もう1かい はじめから',()=>startGame(level,n,{...options,snapshot:null,roundCredit:undefined})));
+  links.replaceChildren();if(proof)links.append(button('ここから やってみる！',()=>startGame(level,n,{...options,challenge:false,roundCredit:!friend&&(g.winner===1||options.snapshot&&options.roundCredit)?options.roundCredit:null,returnTo:()=>reviewGame(epoch,g,level,n,options,{x:entry,proof}),snapshot:{board:entry.board,turn:entry.turn,goals:entry.goals}}),'review-button'));
+  links.append(button('もう1かい はじめから',()=>startGame(level,n,{...options,snapshot:null,roundCredit:undefined,returnTo:()=>reviewGame(epoch,g,level,n,options,match)})));
  }
  async function actualNext(){if(busy||!history[index])return;busy=true;nav.querySelectorAll('button').forEach(b=>b.disabled=true);const x=history[index],plan=planMove(x.board,x.turn,x.goals,x.hole);ui.msg.set(`${actor(x.turn)}が ${holeNumber(x.hole,x.turn)}ばんから ${x.board[x.hole]}こ くばるよ…`);if(!await ui.board.animate(plan,()=>active(token)))return;index++;actualView()}
  function beginBranch(entry,proof){if(busy)return;branch={board:entry.board,turn:entry.turn,goals:entry.goals,beneficiary:entry.turn,first:proof.wins.slice(),steps:0,move:null};void branchView()}
@@ -301,7 +301,7 @@ function countPractice(index=0){
  async function answer(slot){
   if(busy||done||!active(token))return;busy=true;const plan=planMove(q.board,0,[0,0],q.hole);
   if(!await ui.board.animate(plan,()=>active(token)))return;done=true;busy=false;
-  ui.board.render(fixedRing(plan.board,plan.turn,plan.goals),{last:target});const correct=slot===target;
+  ui.board.render(fixedRing(plan.board,plan.turn,plan.goals),{last:target,source:q.hole});const correct=slot===target;
   if(correct){const earned=earnPractice('count:'+q.id,ui.msg.node);ui.msg.set(earned?'せいかい！ ★1こ ゲット！ かぞえられたね！':'せいかい！ かぞえられたね！',true);ui.bottom.refresh(me());ui.bottom.mood('joy');tone([523,659,784,1047],.14);celebration(ui.msg.node)}
   else ui.msg.set('おしい！ さいごの たまは ちゃいろの わくだよ。 もういちど かぞえてみよう。',false,'think');
   answerActions(controls,next,{correct,retry:()=>countPractice(index),hideNextOnRetry:true,finishLabel:'れんしゅうへ もどる',finish:practiceMenu});
@@ -365,14 +365,14 @@ function openingPractice(data,learner,scenario='',returnTo=openingMenu){
   done=true;busy=false;marked=false;render();controls.replaceChildren();reply.replaceChildren();
   const earned=accepted>0&&earnPractice(`opening4:${learner}`,ui.msg.node);if(earned)showStickerReward(ui.msg.node,`opening${learner}`,'はじめの れんしゅう クリア！');ui.msg.set(earned?'やったね！ はじめの れんしゅう クリア！ ★1こ ゲット！':'ここまで できたね！',true);tone([523,659,784,1047],.1);celebration(ui.msg.node);
   copy.textContent=node.learnerWin?'ここまで かてる みちを つづけたね。 まだ たいせんの とちゅうだよ。':'ここまで ねばれたね。 まだ かてる ては ないよ。 あいての まちがいを まって、つづけよう。';copy.append(document.createTextNode(' この れんしゅうは、はじめの 5てまで。'));
-  finishBox.append(button('もういちど はじめから',()=>openingPractice(data,learner,scenario,returnTo),'primary-action'),button('べつの れんしゅう',openingMenu));if(terminal(node.board)===null)finishBox.append(button('ここから あそぶ！',()=>startGame(2,4,{turn:learner-1,source:learner===1?'first':'second',snapshot:{board:node.board,turn:node.turn,goals:goals.slice()}}),'review-button'));
+  finishBox.append(button('もういちど はじめから',()=>openingPractice(data,learner,scenario,returnTo),'primary-action'),button('べつの れんしゅう',openingMenu));if(terminal(node.board)===null)finishBox.append(button('ここから あそぶ！',()=>startGame(2,4,{turn:learner-1,source:learner===1?'first':'second',returnTo:()=>openingPractice(data,learner,scenario,returnTo),snapshot:{board:node.board,turn:node.turn,goals:goals.slice()}}),'review-button'));
  }
  if(scenario&&learner===2){if(!data.firstTurns.some(x=>x.path===scenario))return stop();void(async()=>{render();for(const digit of scenario){if(!active(token))return;await playLesson(Number(digit)-1,true,true);if(!active(token)||done)return}view()})()}else view();
 }
 function noteMenu(solved=false){
  enter('notebook');const panel=el('section','practice-panel'),notes=solved?progress.notesArchive:progress.notes;root.append(heading('みなおし ノート',practiceMenu),panel);
  const tabs=el('div','quiz-levels');for(const [value,label] of [[false,'まだの もんだい'],[true,'できた もんだい']]){const b=button(label,()=>noteMenu(value));b.dataset.noteFilter=value?'solved':'pending';b.setAttribute('aria-pressed',String(solved===value));tabs.append(b)}panel.append(el('p','','まえに のがした いい てを、もういちど さがそう。'),practiceRewardCopy(),tabs,el('h2','',`${notes.length}もん あるよ`));
- if(!notes.length){panel.append(el('p','',solved?'できた もんだいは ここに のこるよ。':'いまは 0もん。 あそびながら あつめよう！'),button('あそぶ',quickPlay,'primary-action'));return}
+ if(!notes.length){panel.append(el('p','',solved?'できた もんだいは ここに のこるよ。':'いまは 0もん。 あそびながら あつめよう！'),button('あそぶ',()=>quickPlay(()=>noteMenu(solved)),'primary-action'));return}
  for(const [i,n] of notes.entries()){const b=button(`${i+1}もんめ・たま ${n.board.reduce((a,b)=>a+b,0)}こ`,()=>notePuzzle(n,solved),'note-item');b.dataset.noteIndex=i;panel.append(b)}
 }
 async function notePuzzle(note,solved=false){
@@ -390,7 +390,7 @@ function lesson(i,returnTo=practiceMenu){
  async function go(){
   if(!active(token)||busy||done)return;busy=true;answers.replaceChildren();copy.textContent='たまが どこへ いくか みてね。';if(!await ui.board.animate(plan,()=>active(token)))return;done=true;busy=false;ui.board.render(plan.frames.at(-1).ring,{last:target,inspect:true,touchGoals:true});ui.top.set(false,plan.kind==='end'?'おしまい':null);ui.bottom.set(plan.kind==='again',plan.kind==='end'?'かち！':null);
   const before=progress.badges.includes('lesson'),earned=earnPractice('lesson:'+i,ui.msg.node);ui.msg.set(l.success+(earned?' ★1こ ゲット！':''),true);tone([620,820]);copy.textContent=i===3?'ぜんぶ できたね！':'つぎへ すすもう。';if(!before&&progress.badges.includes('lesson'))showStickerReward(ui.msg.node,'lesson','あそびかた クリア！');
-  if(i===3)answers.append(button('あそぶ！',()=>setup(),'primary-action'),button('クイズへ',()=>puzzleMenu()));else answers.append(button('つぎへ',()=>lesson(i+1,returnTo),'primary-action'));
+  if(i===3)answers.append(button('あそぶ！',()=>setup(false,false,()=>lesson(i,returnTo)),'primary-action'),button('クイズへ',()=>puzzleMenu(1,false,()=>lesson(i,returnTo))));else answers.append(button('つぎへ',()=>lesson(i+1,returnTo),'primary-action'));
  }
 }
 async function readPuzzles(){if(!puzzleList){const res=await fetch('./content/kids-puzzles.json',{credentials:'omit'});if(!res.ok)throw Error('content');puzzleList=(await res.json()).puzzles}return puzzleList}
@@ -447,41 +447,44 @@ function puzzleContinuation(question,firstHole,returnTo){
 }
 function stickerArt(id,earned=true){const art=el('span',`sticker-art${earned?'':' unearned'}`);art.innerHTML=stickerSVG(id);return art}
 function showStickerReward(node,id,label){const wrap=add(el('div','sticker-reward'),stickerArt(id),add(el('div'),el('strong','','シールを もらった！'),el('p','',label)));wrap.setAttribute('role','status');node.parentElement.append(wrap)}
-function stickerSetup({level=null,turn=null,challenge=false}={}){if(level!==null)selected=level;if(turn!==null)sideChoice=turn===0?'first':'second';size=4;setup(false,challenge,stickerBook)}
+function stickerSetup({level=null,turn=null,challenge=false}={},returnTo=stickerBook){if(level!==null)selected=level;if(turn!==null)sideChoice=turn===0?'first':'second';size=4;setup(false,challenge,returnTo)}
 function stickerTile(id,label,earned,how,fn,record='',cls='badge-tile'){const b=button('',fn,`${cls}${earned?' earned':''}`);b.dataset.stickerId=id;add(b,stickerArt(id,earned),add(el('span','sticker-copy'),el('strong','',label),record?el('small','sticker-record',record):el('span'),el('small','sticker-how',earned?'ゲット！ もういちど あそぶ':how)));return b}
-function stickerBook(){
- enter('stickers');const cards=el('div','tip-grid');for(const tip of TIPS){const earned=progress.badges.includes(`tip48:${tip.id}`);const b=stickerTile(tip.id,tip.title,earned,'4こずつの こつを れんしゅう',()=>tipPlay(tip,0,stickerBook),'','tip-card');b.dataset.tip=tip.id;cards.append(b)}
- const extras=el('div','badge-grid');for(let i=0;i<opponents.length;i++){const c=opponents[i];if(i===3&&!metTeacher()){const tile=button('',()=>stickerSetup({level:2}),'badge-tile');tile.dataset.stickerId='friend3';tile.append(secretArt(),add(el('span','sticker-copy'),el('strong','',secretName()),el('small','','こはくに かつと あえるよ')));extras.append(tile);continue}extras.append(stickerTile(`friend${i}`,c.name,progress.wins[i]>0,`${c.name}に 1かい かつ`,()=>stickerSetup({level:i}),`かった ${progress.wins[i]}かい`))}
- const sideTiles=el('div','side-records');for(const [i,label] of ['さきから かてた！','あとから でも かてた！'].entries())sideTiles.append(stickerTile(i===0?'first':'second',label,progress.sideWins[i]>0,`${i===0?'さき':'あと'}から はじめて かつ`,()=>stickerSetup({turn:i}),`${progress.sideWins[i]}かい`));
- const challenges=el('div','challenge-records');for(const [i,label] of ['さきから','あとから'].entries())challenges.append(stickerTile(`challenge${i}`,label,progress.challengeWins[i]>0,'ヒントなしで 1かい かつ',()=>stickerSetup({turn:i,challenge:true}),`${progress.challengeWins[i]}かい かてた`));
+function stickerBook(returnTo=home){
+ const reopen=()=>stickerBook(returnTo);
+ enter('stickers');const cards=el('div','tip-grid');for(const tip of TIPS){const earned=progress.badges.includes(`tip48:${tip.id}`);const b=stickerTile(tip.id,tip.title,earned,'4こずつの こつを れんしゅう',()=>tipPlay(tip,0,reopen),'','tip-card');b.dataset.tip=tip.id;cards.append(b)}
+ const extras=el('div','badge-grid');for(let i=0;i<opponents.length;i++){const c=opponents[i];if(i===3&&!metTeacher()){const tile=button('',()=>stickerSetup({level:2},reopen),'badge-tile');tile.dataset.stickerId='friend3';tile.append(secretArt(),add(el('span','sticker-copy'),el('strong','',secretName()),el('small','','こはくに かつと あえるよ')));extras.append(tile);continue}extras.append(stickerTile(`friend${i}`,c.name,progress.wins[i]>0,`${c.name}に 1かい かつ`,()=>stickerSetup({level:i},reopen),`かった ${progress.wins[i]}かい`))}
+ const sideTiles=el('div','side-records');for(const [i,label] of ['さきから かてた！','あとから でも かてた！'].entries())sideTiles.append(stickerTile(i===0?'first':'second',label,progress.sideWins[i]>0,`${i===0?'さき':'あと'}から はじめて かつ`,()=>stickerSetup({turn:i},reopen),`${progress.sideWins[i]}かい`));
+ const challenges=el('div','challenge-records');for(const [i,label] of ['さきから','あとから'].entries())challenges.append(stickerTile(`challenge${i}`,label,progress.challengeWins[i]>0,'ヒントなしで 1かい かつ',()=>stickerSetup({turn:i,challenge:true},reopen),`${progress.challengeWins[i]}かい かてた`));
  const practice=el('div','badge-grid'),badges=progress.badges;
- for(const [id,label,earned,how,fn] of [['lesson','あそびかた',badges.includes('lesson'),'4つの ステップを クリア',()=>lesson(0,stickerBook)],['puzzle','クイズ',badges.some(x=>x.startsWith('puzzle:')),'クイズを クリア',()=>puzzle(null,false,null,stickerBook)],['opening1','さきの はじめ',badges.includes('opening4:1'),'はじめの れんしゅうを クリア',()=>openingMenu(1,stickerBook)],['opening2','あとの はじめ',badges.includes('opening4:2'),'はじめの れんしゅうを クリア',()=>openingMenu(2,stickerBook)]])practice.append(stickerTile(id,label,earned,how,fn,id==='puzzle'?`${badges.filter(x=>x.startsWith('puzzle:')).length}もん`:'') );
- root.append(heading('シールちょう'),add(el('section','sticker-strip'),mascot(KID_GUIDE,false,'joy'),add(el('div'),el('h2','','こつ カード'),el('p','','4こずつで かつ こつを あつめよう！'))),cards,el('h2','collection-title','ともだちの シール'),extras,el('h2','collection-title','ばんの シール'),sideTiles,el('h2','collection-title','ヒントなしの ちょうせん'),challenges,el('h2','collection-title','れんしゅうの シール'),practice);
+ for(const [id,label,earned,how,fn] of [['lesson','あそびかた',badges.includes('lesson'),'4つの ステップを クリア',()=>lesson(0,reopen)],['puzzle','クイズ',badges.some(x=>x.startsWith('puzzle:')),'クイズを クリア',()=>puzzle(null,false,null,reopen)],['opening1','さきの はじめ',badges.includes('opening4:1'),'はじめの れんしゅうを クリア',()=>openingMenu(1,reopen)],['opening2','あとの はじめ',badges.includes('opening4:2'),'はじめの れんしゅうを クリア',()=>openingMenu(2,reopen)]])practice.append(stickerTile(id,label,earned,how,fn,id==='puzzle'?`${badges.filter(x=>x.startsWith('puzzle:')).length}もん`:'') );
+ root.append(heading('シールちょう',returnTo),add(el('section','sticker-strip'),mascot(KID_GUIDE,false,'joy'),add(el('div'),el('h2','','こつ カード'),el('p','','4こずつで かつ こつを あつめよう！'))),cards,el('h2','collection-title','ともだちの シール'),extras,el('h2','collection-title','ばんの シール'),sideTiles,el('h2','collection-title','ヒントなしの ちょうせん'),challenges,el('h2','collection-title','れんしゅうの シール'),practice);
 }
 let tipContent=null;
 async function readTips(){if(!tipContent){const r=await fetch('./content/kids-tips.json',{credentials:'omit'});if(!r.ok)throw Error('content');tipContent=await r.json()}return tipContent}
-async function tipMenu(){
- const token=enter('tips'),panel=el('section','tip-study-grid');root.append(heading('こつ カード',practiceMenu),practiceRewardCopy(),el('p','lesson-copy','すきな こつを えらぼう。 8もん ぜんぶ できると、シールを もらえるよ。'),panel);
+async function tipMenu(returnTo=practiceMenu){
+ const reopen=()=>tipMenu(returnTo);
+ const token=enter('tips'),panel=el('section','tip-study-grid');root.append(heading('こつ カード',returnTo),practiceRewardCopy(),el('p','lesson-copy','すきな こつを えらぼう。 8もん ぜんぶ できると、シールを もらえるよ。'),panel);
  try{const data=await readTips();if(!active(token))return;
   for(const tip of TIPS){const total=data.cards[tip.id].length,solved=progress.tipProgress[tip.id],next=Array.from({length:total},(_,i)=>i).find(i=>!solved.includes(i))??0;
-   const action=homeCard(stickerArt(tip.id,progress.badges.includes('tip48:'+tip.id)),tip.title,`${total}もんの うち ${solved.length}もん できたよ`,()=>tipPlay(tip,next));action.dataset.tip=tip.id;
+   const action=homeCard(stickerArt(tip.id,progress.badges.includes('tip48:'+tip.id)),tip.title,`${total}もんの うち ${solved.length}もん できたよ`,()=>tipPlay(tip,next,reopen,reopen));action.dataset.tip=tip.id;
    const card=add(el('section','tip-study-card'),action,el('p','tip-progress',solved.length===total?'ぜんぶ できた！ どの もんだいも あそべるよ。':'すきな ばんごうから やってみよう。')),numbers=el('div','tip-question-list');
-   for(let i=0;i<total;i++){const b=button(`${i+1}${solved.includes(i)?' ✓':''}`,()=>tipPlay(tip,i));b.dataset.tipQuestion=`${tip.id}:${i}`;b.setAttribute('aria-label',`${i+1}もんめ・${solved.includes(i)?'せいかい':'まだ'}`);numbers.append(b)}card.append(numbers);panel.append(card);
+   for(let i=0;i<total;i++){const b=button(`${i+1}${solved.includes(i)?' ✓':''}`,()=>tipPlay(tip,i,reopen,reopen));b.dataset.tipQuestion=`${tip.id}:${i}`;b.setAttribute('aria-label',`${i+1}もんめ・${solved.includes(i)?'せいかい':'まだ'}`);numbers.append(b)}card.append(numbers);panel.append(card);
   }
- }catch{if(active(token))panel.append(el('p','','いまは こつを よめないよ。'),button('もういっかい',tipMenu))}
+ }catch{if(active(token))panel.append(el('p','','いまは こつを よめないよ。'),button('もういっかい',reopen))}
 }
 
-async function tipPlay(tip,index=0,returnTo=tipMenu){
+async function tipPlay(tip,index=0,returnTo=tipMenu,listTo=null){
+ const goList=listTo||(()=>tipMenu(()=>tipPlay(tip,index,returnTo,listTo)));
  const token=enter('tip');root.append(heading(tip.title,returnTo));
  try{await readTips();if(!active(token))return;
  const q=tipQuestion(tipContent,tip.id,index);if(!q)throw Error('question');const board=q.board,wins=q.wins,total=tipContent.cards[tip.id].length;root.replaceChildren();let busy=false,done=false,marked=false,experience=null;
  const ui=boardShell(tip.title,returnTo,opponents[0],chooseTip),actions=el('div','actions-row'),note=el('p','tip-experience');note.hidden=true;note.setAttribute('role','status');
  const context=q.source==='opening_tree.tsv'?(q.path?`ここまでの て：${pathLabel(openingPathNumbers(q.path))}`:'4こずつの はじめの ばん'):'4こずつの あそびで でた ばん。 ゴールは この てで はいる かずだけ かぞえるよ。';
  const field=add(el('div','review-field'),ui.section.querySelector('.game-top'),ui.top.node,ui.board.node,ui.bottom.node);
- const nav=el('div','exercise-navigation'),previous=button('まえの もんだい',()=>tipPlay(tip,index-1,returnTo)),next=button('つぎの もんだい',()=>tipPlay(tip,index+1,returnTo));previous.disabled=index===0;next.disabled=index+1===total;const listButton=button('こつの いちらん',tipMenu);nav.append(previous,next,listButton);
+ const nav=el('div','exercise-navigation'),previous=button('まえの もんだい',()=>tipPlay(tip,index-1,returnTo,listTo)),next=button('つぎの もんだい',()=>tipPlay(tip,index+1,returnTo,listTo));previous.disabled=index===0;next.disabled=index+1===total;const listButton=button('こつの いちらん',goList);nav.append(previous,next,listButton);
  const info=add(el('div','review-info'),el('p','lesson-copy',`${total}もんの うち ${index+1}もんめ。 ${context}`),ui.msg.node.parentElement,note,actions,nav,practiceRewardCopy(),speedControl());
  ui.section.classList.add('review-shell','tip-shell');ui.section.replaceChildren(field,info);
- const retry=()=>tipPlay(tip,index,returnTo);
+ const retry=()=>tipPlay(tip,index,returnTo,listTo);
  const retryButton=()=>button('やりなおす',retry,'primary-action tip-retry');
  function faces(turn,winner=null,again=false){ui.bottom.set(winner===null&&turn===0,winner===null?null:'おしまい');ui.top.set(winner===null&&turn===1,winner===null?null:'おしまい');ui.bottom.mood(winner===null?(turn===0?(again?'joy':'think'):'happy'):(winner===0?'joy':'oops'));ui.top.mood(winner===null?(turn===1?(again?'joy':'think'):'happy'):(winner===1?'joy':'oops'))}
  function render(){ui.board.render(fixedRing(board,0,q.goals),{enabled:busy||done?[]:moves(board).map(m=>m.hole),marks:marked?wins:[]});faces(0)}
@@ -490,7 +493,7 @@ async function tipPlay(tip,index=0,returnTo=tipMenu){
   if(experience){if(experience.phase==='play'&&!busy&&experience.turn===0&&moves(experience.board).some(m=>m.hole===h)){busy=true;await experienceMove(h)}return}
   if(done||busy||h>5||!board[h])return;
   busy=true;const plan=planMove(board,0,q.goals,h);if(!await ui.board.animate(plan,()=>active(token)))return;
-  if(wins.includes(h)){done=true;const was=progress.badges.includes('tip48:'+tip.id),earned=earnPractice(`tipq:${tip.id}:${index}`,ui.msg.node),complete=progress.badges.includes('tip48:'+tip.id);ui.msg.set('せいかい！ '+tip.summary+(earned?' ★1こ ゲット！':''),true);tone([523,659,784,1047],.1);if(!was&&complete){showStickerReward(ui.msg.node,tip.id,tip.title);celebration(ui.msg.node)}if(!was&&complete)next.disabled=true;const secondary=complete?[]:[el('p','tip-progress',`${total}もんの うち ${progress.tipProgress[tip.id].length}もん できたよ！`)];answerActions(actions,next,{correct:true,finishLabel:complete?'シールちょうへ':'こつの いちらん',finish:complete?stickerBook:tipMenu,finishButton:complete?null:listButton,secondary});return}
+  if(wins.includes(h)){done=true;const was=progress.badges.includes('tip48:'+tip.id),earned=earnPractice(`tipq:${tip.id}:${index}`,ui.msg.node),complete=progress.badges.includes('tip48:'+tip.id);ui.msg.set('せいかい！ '+tip.summary+(earned?' ★1こ ゲット！':''),true);tone([523,659,784,1047],.1);if(!was&&complete){showStickerReward(ui.msg.node,tip.id,tip.title);celebration(ui.msg.node)}if(!was&&complete)next.disabled=true;const secondary=complete?[]:[el('p','tip-progress',`${total}もんの うち ${progress.tipProgress[tip.id].length}もん できたよ！`)];answerActions(actions,next,{correct:true,finishLabel:complete?'シールちょうへ':'こつの いちらん',finish:complete?()=>stickerBook(retry):goList,finishButton:complete?null:listButton,secondary});return}
   // q.wins is the complete certified winning set in the supplied analysis.
   // Keep the actual post-move board. The child chooses whether to explore or retry.
   experience={board:plan.board,turn:plan.turn,goals:plan.goals,winner:plan.winner,again:plan.kind==='again',phase:'offer',path:typeof q.path==='string'?q.path+String(h+1):null,opening:null,learner:null};
@@ -525,7 +528,7 @@ async function tipPlay(tip,index=0,returnTo=tipMenu){
   await experienceView();
  }
  actions.append(button('ヒント',()=>{if(!busy&&!done&&!experience){marked=true;render()}}));ui.msg.set(tip.id==='start4'&&q.path&&q.path.length>1?'あいての ての あと。 かてる てを さがそう！':tip.question,false,'think');render();
- }catch{if(active(token))root.append(el('p','lesson-copy','いまは こつを よめないよ。'),button('もういっかい',()=>tipPlay(tip,index,returnTo)))}
+ }catch{if(active(token))root.append(el('p','lesson-copy','いまは こつを よめないよ。'),button('もういっかい',()=>tipPlay(tip,index,returnTo,listTo)))}
 }
 function stoneSample(v){const x=el('span','stone-swatch');x.dataset.previewStone=v;for(let i=0;i<3;i++)x.append(el('span','marble'));return x}
 // The same palette rules drive the shop, the dress-up choices and the real board.
@@ -541,13 +544,13 @@ function collection(){
  enter('collection');const have=availableAvatars(progress);root.append(heading('なかまの ずかん'),el('p','lesson-copy',`${AVATAR_IDS.length}の うち ${have.length}の なかまが いるよ。 えらんで いっしょに あそぼう！`),add(el('div','collection-actions'),button('なかよし・そだてる',friendship,'primary-action'),button('きせかえへ',()=>dressUp(collection)),button('ショップへ',()=>shop('all',collection))));
  const grid=el('section','collection-grid');for(const id of AVATAR_IDS){const c=KID_AVATARS[id],unlocked=have.includes(id),item=SHOP_ITEMS.find(x=>x.id===id),stage=appearanceStage(progress,id);const card=add(el('article',`collection-item${unlocked?'':' locked'}`),mascot({...c,stage}),el('strong','',c.label),el('small','',unlocked?growthNames[stage]:item.gift?publicCondition(item):`ショップで ★ ${item.price}こ`));card.dataset.companion=id;card.append(button(unlocked?'この なかまを みる':item.gift?'もらいかた':'ショップへ',()=>unlocked?friendship(id):item.gift?companionGoal(item):shop('companion',collection)));if(unlocked&&id===progress.avatar)card.append(el('small','current-companion','いまの じぶん'));grid.append(card)}root.append(grid);
 }
-function companionGoal(item){if(item.requires==='tips')tipMenu();else if(item.requires==='quiz')puzzleMenu();else{selected=3;setup()}}
-function friendship(id=progress.avatar){
- enter('friendship');if(!availableAvatars(progress).includes(id))return collection();const c=KID_AVATARS[id],memory=progress.memories[id],stage=appearanceStage(progress,id);root.append(heading('なかよし',collection));
+function companionGoal(item){if(item.requires==='tips')tipMenu(collection);else if(item.requires==='quiz')puzzleMenu(1,false,collection);else{selected=3;setup(false,false,collection)}}
+function friendship(id=progress.avatar,returnTo=collection){
+ enter('friendship');if(!availableAvatars(progress).includes(id))return returnTo();const c=KID_AVATARS[id],memory=progress.memories[id],stage=appearanceStage(progress,id);root.append(heading('なかよし',returnTo));
  const meter=add(el('div','growth-meter'),el('span','growth-meter-fill'));meter.setAttribute('role','progressbar');meter.setAttribute('aria-label','そだつ ちから');meter.setAttribute('aria-valuemin','0');meter.setAttribute('aria-valuemax',String(GROWTH_MAX));meter.setAttribute('aria-valuenow',String(progress.growth[id]));meter.firstChild.style.width=`${100*progress.growth[id]/GROWTH_MAX}%`;
  const panel=add(el('section','friendship-panel'),mascot({...me({...progress,avatar:id}),stage},true,'cheer'),el('h2','',c.label),el('p','',growthCopy(id)),meter,el('p','',`すきな たべもの：${foodLabel(FAVORITE_FOOD[id])}（+1 おまけ）`),foodArt(FAVORITE_FOOD[id]),el('p','friendship-words',memory.games+memory.practice+memory.fed?'いっしょに あそんで くれて うれしいな！':'これから いっしょに あそぼうね！'),add(el('dl','memory-grid'),...[["かった",memory.wins],["れんしゅう",memory.practice],["たべた",memory.fed]].flatMap(([label,n])=>[el('dt','',label),el('dd','',`${n}かい`)])));
- if(progress.growth[id]===GROWTH_MAX){const row=el('div','appearance-options');row.setAttribute('aria-label','すがたの だんを えらぶ');for(const [i,name] of GROWTH_NAMES.entries()){const b=add(button('',()=>{if(setAppearance(progress,id,i)){persist();friendship(id)}},'dress-choice'),mascot({...me({...progress,avatar:id}),stage:i}),el('strong','',name));b.dataset.appearanceStage=i;b.setAttribute('aria-pressed',String(i===stage));row.append(b)}panel.append(el('h3','','すきな すがたを えらぼう'),row)}
- if(id===progress.avatar)panel.append(button('たべさせる',()=>feedScreen(()=>friendship(id)),'primary-action'));else panel.append(button('この すがたに する',()=>{progress.avatar=id;persist();friendship(id)},'primary-action'));
+ if(progress.growth[id]===GROWTH_MAX){const row=el('div','appearance-options');row.setAttribute('aria-label','すがたの だんを えらぶ');for(const [i,name] of GROWTH_NAMES.entries()){const b=add(button('',()=>{if(setAppearance(progress,id,i)){persist();friendship(id,returnTo)}},'dress-choice'),mascot({...me({...progress,avatar:id}),stage:i}),el('strong','',name));b.dataset.appearanceStage=i;b.setAttribute('aria-pressed',String(i===stage));row.append(b)}panel.append(el('h3','','すきな すがたを えらぼう'),row)}
+ if(id===progress.avatar)panel.append(button('たべさせる',()=>feedScreen(()=>friendship(id,returnTo)),'primary-action'));else panel.append(button('この すがたに する',()=>{progress.avatar=id;persist();friendship(id,returnTo)},'primary-action'));
  root.append(panel,el('p','lesson-copy','かつと +2（ちょうせんは +3）。 さいごまで あそぶと +1。 れんしゅうは、はじめての せいかいで ★1こ と そだつ ちから +1。'));
 }
 function shop(initial='all',returnTo=home){
@@ -572,7 +575,7 @@ function shop(initial='all',returnTo=home){
  }render();
 }
 function feedScreen(returnTo=shop){
- enter('feed');const panel=el('section','feed-panel'),stock=el('div','feed-stock'),result=el('p','feed-result');result.setAttribute('role','status');const art=mascot(me(),true,'happy'),growth=el('p','feed-growth'),favorite=el('p','favorite-food',`すきな たべもの：${foodLabel(FAVORITE_FOOD[progress.avatar])}（+1 おまけ）`);root.append(heading('たべさせる',returnTo),add(panel,art,el('h2','',KID_AVATARS[progress.avatar].label),growth,favorite,result,stock),button('ショップへ',shop,'secondary-start'));
+ enter('feed');const panel=el('section','feed-panel'),stock=el('div','feed-stock'),result=el('p','feed-result');result.setAttribute('role','status');const art=mascot(me(),true,'happy'),growth=el('p','feed-growth'),favorite=el('p','favorite-food',`すきな たべもの：${foodLabel(FAVORITE_FOOD[progress.avatar])}（+1 おまけ）`);root.append(heading('たべさせる',returnTo),add(panel,art,el('h2','',KID_AVATARS[progress.avatar].label),growth,favorite,result,stock),button('ショップへ',()=>shop('all',()=>feedScreen(returnTo)),'secondary-start'));
  function render(){growth.textContent=growthCopy();stock.replaceChildren();for(const item of SHOP_ITEMS.filter(x=>x.kind==='food')){const b=button('',()=>{const r=feedPet(progress,item.id);if(!r)return;persist();art.innerHTML=seedSVG(me(),'joy');art.dataset.mood='joy';art.classList.remove('feed-joy');void art.offsetWidth;art.classList.add('feed-joy');result.textContent=r.evolved?`やったね！ ${growthNames[r.stage]}に しんかしたよ！`:item.id===FAVORITE_FOOD[progress.avatar]?'だいすき！ おいしいな！':'おいしい！ すこし そだったよ。';tone(r.evolved?[523,659,784,1047]:[620,820],.13);render()},'food-choice');b.dataset.feed=item.id;b.disabled=!progress.food[item.id]||progress.growth[progress.avatar]>=GROWTH_MAX;add(b,foodArt(item.id),el('strong','',item.label),el('small','',`あと ${progress.food[item.id]}こ ／ +${foodPoints(progress.avatar,item)}`));if(item.id===FAVORITE_FOOD[progress.avatar])b.append(el('small','favorite-tag','だいすき！ +1'));stock.append(b)}if(progress.growth[progress.avatar]>=GROWTH_MAX&&!result.textContent)result.textContent='いちばん おおきく そだったよ！';else if(!result.textContent)result.textContent='たべものを えらんでね。'}render();
 }
 function dressUp(returnTo=home){
@@ -642,7 +645,7 @@ function parent(){
    ['まめ','初心者向け。相手が勝ちやすそうな手を選ぶことがあります。勝利を保証するものではありません。'],
    ['ぽこ','もう一度指せる手が好き。少し先の手も考えます。'],
    ['こはく','ぽこより先を読んで指します。'],
-   [secretName(),'こはくに勝つと出会えます。全ての答えがある勝敗の表を使い、勝つ手を逃しません。負けの盤でも粘ります。データを読めない時は先読みで指し、その間は間違えることもあります。']]),
+   [secretName(),'こはくに勝つと出会えます。全ての答えがある勝敗の表を使い、勝つ手を逃しません。負けと確定した盤では、相手の間違いを誘うための評価はせず、5着手先までの読みで指します。データを読めない時は先読みで指し、その間は間違えることもあります。']]),
    para('隠れた相手が表を読んで指す時は、次の組み合わせでは勝てません。勝利の星を隠して知らせます。データを読めない時は説明を切り替え、その対局で勝った場合も通常どおり星がもらえます。'),
    list(['各穴1・2・4個：相手から（後手）','各穴3個：自分から（先手）']),
    para('反対の手番には勝つ道があります。くじを選ぶ時にも知らせます。')),
@@ -669,5 +672,5 @@ function parent(){
 document.querySelector('#home-link').onclick=e=>{e.preventDefault();primeAudio();home()};document.querySelector('#parent').onclick=parent;
 const savedRound=loadRound(roundStorage);
 if(savedRound&&(savedRound.level!==3||savedRound.options.friend||metTeacher())){
- const {level,n,options}=savedRound;startGame(level,n,{...options,resume:savedRound,returnTo:options.quick?home:()=>setup(options.friend,options.challenge)});
+ const {level,n,options}=savedRound,selectOpponent=()=>setup(options.friend,options.challenge);startGame(level,n,{...options,resume:savedRound,returnTo:options.quick?home:selectOpponent,selectOpponent});
 }else home();

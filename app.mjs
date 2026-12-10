@@ -1,18 +1,61 @@
 import {INITIAL,validate,flip,sum,terminal,sow,moves,locate,replay,moveKind} from './model.mjs';
 import {Table,ABSENT} from './data.mjs';
-import {chooseMove} from './ai.mjs';
+import {chooseMove,heuristic,shallow} from './ai.mjs';
 import {DATA_BASE,FALLBACK_BASE,FALLBACK_MAX,GITHUB_URL,ARTICLE_URL} from './config.mjs';
-const table=new Table(DATA_BASE,{fallbackBase:FALLBACK_BASE,fallbackMax:FALLBACK_MAX,onBusy:msg=>{if(msg)document.querySelector('#coverage').textContent=msg;else coverage()}}), page=globalThis.document?.querySelector('#page'), nav=globalThis.document?.querySelector('#nav');
+const table=new Table(DATA_BASE,{fallbackBase:FALLBACK_BASE,fallbackMax:FALLBACK_MAX,onBusy:msg=>{if(msg)setTableNotice(msg);else coverage()}}), page=globalThis.document?.querySelector('#page'), nav=globalThis.document?.querySelector('#nav');
 const SAMPLE=[0,0,1,0,1,2,0,0,0,2,0,2];
 const names=['先手','後手'];
 export const adultOpponentLevels=Object.freeze([
  {label:'入門：ランダム',detail:'指せる穴から毎回同じ確率で選びます。'},
  {label:'初級：連続手優先',detail:'1手で勝てる手を優先し、なければ連続手を優先します。その候補の中からランダムに選びます。どちらもなければ全合法手からランダムに選びます。'},
  {label:'中級：4手先を読む',detail:'4着手先まで読み、終局の勝敗や自陣・相手の残石とゴールまでの距離を基に選びます。勝敗表による確定ではありません。'},
- {label:'上級：相手のミスも狙う',detail:'勝敗表で勝ち手が確認できれば選びます（1手で勝つ手を優先）。全手が負けなら、手番を渡す手のうち相手の負け手の割合が最も高い手を優先します。比較できる手がなければ最初の合法手を選びます。'},
- {label:'達人：最善手を選ぶ',detail:'勝敗表で勝ち手が確認できれば選びます（1手で勝つ手を優先）。全手が負けなら最初の合法手を選びます。負けの局面から必ず勝てるわけではありません。'}
+ {label:'上級：最大8手先を読む',detail:'勝敗表は使いません。中級と同じ評価基準で最大8着手先まで読みます。探索量に上限を設け、途中までしか読めない場合は最後まで調べた深さで選びます。'},
+ {label:'達人：最善手＋ミス誘導',detail:'勝敗表で勝ち手が確認できれば選びます（1手で勝つ手を優先）。全手が負けなら、手番を渡す手のうち相手の負け手の割合が最も高い手を優先します。比較できる手がなければ最初の合法手を選びます。負けの局面から必ず勝てるわけではありません。'}
 ]);
 const labels=adultOpponentLevels.map(x=>x.label);
+// Adult matches alone: iterative deepening, alpha-beta and a deterministic work
+// limit. Shared level 0–2 and the practice opponent retain their original policy.
+export const ADULT_ADVANCED_DEPTH=8, ADULT_ADVANCED_NODES=8000;
+export function adultAdvancedSearch(p){
+ const legal=moves(p);if(!legal.length)return {move:null,depth:0,nodes:0};
+ let nodes=0, best=null, depth=0;
+ const stop=Symbol('adult search budget');
+ // Order only by rule-derived information; no table access. Same-turn moves
+ // retain the score and window, whereas a pass reverses both.
+ const order=ms=>ms.map(m=>({m,score:(m.same?1:-1)*(terminal(m.board)===null?heuristic(m.board):terminal(m.board)?10000:-10000)})).sort((a,b)=>b.score-a.score||a.m.hole-b.m.hole).map(x=>x.m);
+ function score(q,remaining,alpha,beta,ply){
+  if(nodes>=ADULT_ADVANCED_NODES)throw stop;nodes++;
+  const t=terminal(q);if(t!==null)return t?10000-ply:-10000+ply;
+  if(!remaining)return heuristic(q);
+  let value=-Infinity;
+  for(const m of order(moves(q))){
+   const v=m.same?score(m.board,remaining-1,alpha,beta,ply+1):-score(m.board,remaining-1,-beta,-alpha,ply+1);
+   value=Math.max(value,v);alpha=Math.max(alpha,v);if(alpha>=beta)break;
+  }
+  return value;
+ }
+ // A completed root iteration is published atomically. Never use a partial
+ // comparison of root choices. Root order is stable (ties choose smaller hole).
+ for(let d=5;d<=ADULT_ADVANCED_DEPTH;d++){
+  try{
+   let candidate=null,value=-Infinity;
+   for(const m of legal){
+    const v=m.same?score(m.board,d-1,value,Infinity,1):-score(m.board,d-1,-Infinity,-value,1);
+    if(candidate===null||v>value){value=v;candidate=m}
+   }
+   best=candidate;depth=d;
+   if(Math.abs(value)>9000)break; // a forced terminal result within the horizon
+  }catch(e){if(e!==stop)throw e;break}
+ }
+ return {move:best??shallow(p),depth:depth||4,nodes};
+}
+export async function adultChooseOpponent(p,level,reader,rng=Math.random,practice=false){
+ if(practice)return chooseMove(p,level,reader,rng);
+ if(level===3){const {move,depth}=adultAdvancedSearch(p);return {move,exact:!move,note:move?`上級：${depth}着手読み（推定）`:'終局'}}
+ // The former shared level 3 is precisely the requested trap-aware table AI.
+ return chooseMove(p,level===4?3:level,reader,rng);
+}
+
 export const ADULT_RANDOM_MIN=12;
 // Sample a legal random walk, then select a nonterminal position within the local dense table.
 // The path is a witness, in model (zero-based, mover-relative) numbering; no table reads.
@@ -46,7 +89,17 @@ function refresh(){gameView=null;const token=++epoch;const oldFocus=document.act
 function openTab(t){if(!['learn','play','practice','puzzles','research','results'].includes(t))t=DEFAULT_TAB;if(active!==t){document.querySelector('.puzzle-list-dialog[open]')?.close();if(active==='play'||active==='practice')games[active].celebrate=false;if(active==='puzzles'&&puzzle.session)puzzle.session.celebrate=false}if(active==='puzzles'&&t!=='puzzles'&&puzzle.session){puzzle.session.auto=false;puzzle.session.paused=true}active=t;refresh();window.scrollTo(0,0)}
 if(nav)nav.onclick=e=>{const t=e.target.closest('button')?.dataset.tab;if(t){if(location.hash!==`#${t}`)location.hash=t;else openTab(t)}};
 globalThis.window?.addEventListener('hashchange',()=>openTab(location.hash.slice(1)));
-async function coverage(){const e=document.querySelector('#coverage');if(table.busy()){e.textContent=table.busy();return}try{const m=await table.manifest(),n=m.blocks.reduce((s,b)=>s+(b.count??b.positions),0);e.textContent=m.blocks.length===1225?(m.dense_max===48?'48石以下全局面':`${m.dense_max}石以下全局面＋${m.dense_max+1}石以上到達局面`):`開発用 / ${fmt(n)} 局面収録`;e.title=`${m.blocks.length} 区画。個別の読み込み失敗は未確認と表示します。`}catch(e2){e.textContent=table.busy()||`勝敗表を読み込めません（対局可能・${FALLBACK_MAX}石以下は同梱表）`;e.title=e2.message}}
+// The old permanent coverage badge is now a transient status only. Retain
+// manifest checking and the 429/error notices, including the retry path.
+function setTableNotice(message='',title=''){
+ const e=document.querySelector('#coverage');e.textContent=message;e.title=title;e.hidden=!message;
+}
+async function coverage(){
+ const busy=table.busy();if(busy){setTableNotice(busy);return}
+ setTableNotice('表を確認中…');
+ try{await table.manifest();setTableNotice(table.busy())}
+ catch(e){setTableNotice(table.busy()||`勝敗表を読み込めません（対局可能・${FALLBACK_MAX}石以下は同梱表）`,e.message)}
+}
 // Presentation only. The model owns the route and final state; this expands its path into frames.
 // Exported for Node tests; importing this module without a DOM does not start the UI.
 export function adultOfficialHoleNumber(hole,turn=0,bottom=turn){
@@ -308,7 +361,7 @@ async function humanMove(g,h){if(g.turn!==g.human||g.pending||g.checking||g.moti
 function undo(g){if(!g.history.length)return;let idx=g.history.length-1;while(idx>=0&&g.history[idx].turn!==g.human)idx--;if(idx<0)idx=0;const s=g.history[idx];g.board=s.board;g.turn=s.turn;g.goals=s.goals;g.history=g.history.slice(0,idx);g.rev++;g.pending=null;g.checking=false;g.data=null;g.note='着手を戻しました。';g.aiNote='';g.show=false;g.motion=null;g.mark=[];g.celebrate=false;g.event='undo';saveMatchRecord(g);refresh()}
 function exportGame(g){const obj={version:1,rules:'mancala-basic-48',start:g.start,initialTurn:g.initialTurn,human:g.human,moves:g.history.map(x=>x.hole+1)};const url=URL.createObjectURL(new Blob([JSON.stringify(obj,null,2)],{type:'application/json'}));const a=el('a');a.href=url;a.download='mancala-game.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 async function importGame(g,file){if(!file)return;const rev=g.rev;try{if(file.size>1000000)throw Error('棋譜が大きすぎます');const j=JSON.parse(await file.text());if(j.version!==1||j.rules!=='mancala-basic-48'||![0,1].includes(j.human)||!Array.isArray(j.moves)||j.moves.some(h=>!Number.isInteger(h)||h<1||h>6))throw Error('棋譜の形式が違います');const r=replay(j.start,j.initialTurn,j.moves.map(h=>h-1));if(g.rev!==rev)return;const goals=[0,0];g.history=r.history.map(s=>{const entry={board:s.board,turn:s.turn,hole:s.move.hole,goals:goals.slice()};goals[s.turn]+=s.move.goals[0];goals[1-s.turn]+=s.move.goals[1];return entry});g.start=j.start.slice();g.initialTurn=j.initialTurn;g.human=g.practice?0:j.human;g.board=r.board;g.turn=r.turn;g.goals=goals;g.rev++;g.pending=null;g.checking=false;g.data=null;g.show=false;g.note='棋譜を読み込みました。';g.aiNote='';g.motion=null;g.mark=[];g.celebrate=false;g.event='import';saveMatchRecord(g);if(active===(g.practice?'practice':'play'))refresh()}catch(e){if(g.rev===rev){g.note=`読み込み失敗：${e.message}`;if(active===(g.practice?'practice':'play'))refresh()}}}
-function scheduleAI(g){const tab=g.practice?'practice':'play';if(active!==tab||terminal(g.board)!==null||g.turn===g.human||g.pending||g.checking||g.motion)return;const rev=g.rev,pending={rev};g.pending=pending;setTimeout(async()=>{if(g.pending!==pending||g.rev!==rev)return;try{const result=await chooseMove(g.board,g.level,table);if(g.pending!==pending||g.rev!==rev)return;g.pending=null;if(active!==tab)return;g.aiNote=result.note;if(result.move)commit(g,result.move)}catch(e){if(g.pending===pending&&g.rev===rev){g.pending=null;g.note='相手の処理に失敗：'+e.message;if(active===tab){const m=moves(g.board)[0];if(m){g.aiNote='代行：最初の合法手';commit(g,m)}}}}},180)}
+function scheduleAI(g){const tab=g.practice?'practice':'play';if(active!==tab||terminal(g.board)!==null||g.turn===g.human||g.pending||g.checking||g.motion)return;const rev=g.rev,pending={rev};g.pending=pending;setTimeout(async()=>{if(g.pending!==pending||g.rev!==rev)return;try{const result=await adultChooseOpponent(g.board,g.level,table,Math.random,g.practice);if(g.pending!==pending||g.rev!==rev)return;g.pending=null;if(active!==tab)return;g.aiNote=result.note;if(result.move)commit(g,result.move)}catch(e){if(g.pending===pending&&g.rev===rev){g.pending=null;g.note='相手の処理に失敗：'+e.message;if(active===tab){const m=moves(g.board)[0];if(m){g.aiNote='代行：最初の合法手';commit(g,m)}}}}},180)}
 function scrollMatch(){if(window.matchMedia('(max-width: 900px)').matches)page.querySelector('.game-stage')?.scrollIntoView({block:'start',behavior:'instant'})}
 function updateGameView(g){if(gameView?.g===g&&alive(gameView.token,g.practice?'practice':'play'))gameView.update();else refresh()}
 function renderGame(g,token){
@@ -334,7 +387,7 @@ function renderGame(g,token){
  const file=el('input');file.type='file';file.accept='.json,application/json';file.hidden=true;file.onchange=()=>importGame(g,file.files[0]);
  const feedback=status('');feedback.classList.add('game-feedback');const aiNote=el('p','note'),undoButton=btn('待った',()=>undo(g));
  const hints=el('div'),hintMode=select('ヒント表示',[['always','常に'],['ask','求めた時だけ'],['off','なし']],g.hint,v=>{g.hint=v;g.show=false;refresh()}),hintButton=btn('ヒントを表示',()=>{const show=g.hint==='always'||(g.hint==='ask'&&g.show);g.show=!show;g.hint='ask';refresh()}),retry=btn('再取得',()=>{g.data=null;coverage();refresh()});
- layout([panel(null,controls,feedback,stage,append(el('div','controls experience-controls'),speed,sound),motionQuery?.matches?el('p','small','端末の設定により配る動きを省略します。'):null,el('p','small','下段はあなたの陣です。穴とゴールの番号は公式マニュアルと同じです。'),aiNote,append(el('div','controls record-controls'),undoButton,btn('棋譜を書き出す',()=>exportGame(g)),btn('棋譜を読み込む',()=>file.click()),file)),panel('着手の記録',history)], [panel('次の一手',append(el('div','controls'),hintMode,hintButton,retry),hints),append(el('details','panel match-explanation'),el('summary','',g.practice?'練習の約束':'強さの違い'),g.practice?el('p','','負けと確定した手を選び、勝てる別の手がある場合は盤面を変えずに知らせます。未確認の手は断定せずに進めます。'):append(el('div','opponent-level-guide'),append(el('ul'),...adultOpponentLevels.map(x=>append(el('li'),el('strong','',x.label.split('：')[0]+'：'),el('span','',x.detail)))),el('p','note','上級・達人で勝ち手を確認できず、未確認の手がある場合は中級の読みで代行します。上級の相手の負け手の割合は、人間の実測ではありません。'),el('p','note',`途中盤面から開始：初期盤面から合法手をランダムに進め、${ADULT_RANDOM_MIN}〜${FALLBACK_MAX}石の非終局を選びます。盤面の一様抽出ではありません。その盤面の手番側を新しい対局の先手とし、両ゴールは0から数えます。`)))]);
+ layout([panel(null,controls,feedback,stage,append(el('div','controls experience-controls'),speed,sound),motionQuery?.matches?el('p','small','端末の設定により配る動きを省略します。'):null,el('p','small','下段はあなたの陣です。穴とゴールの番号は公式マニュアルと同じです。'),aiNote,append(el('div','controls record-controls'),undoButton,btn('棋譜を書き出す',()=>exportGame(g)),btn('棋譜を読み込む',()=>file.click()),file)),panel('着手の記録',history)], [panel('次の一手',append(el('div','controls'),hintMode,hintButton,retry),hints),append(el('details','panel match-explanation'),el('summary','',g.practice?'練習の約束':'強さの違い'),g.practice?el('p','','負けと確定した手を選び、勝てる別の手がある場合は盤面を変えずに知らせます。未確認の手は断定せずに進めます。'):append(el('div','opponent-level-guide'),append(el('ul'),...adultOpponentLevels.map(x=>append(el('li'),el('strong','',x.label.split('：')[0]+'：'),el('span','',x.detail)))),el('p','note','達人で勝ち手を確認できず、未確認の手がある場合は中級の読みで代行します。達人の相手の負け手の割合は、人間の実測ではありません。'),el('p','note',`途中盤面から開始：初期盤面から合法手をランダムに進め、${ADULT_RANDOM_MIN}〜${FALLBACK_MAX}石の非終局を選びます。盤面の一様抽出ではありません。その盤面の手番側を新しい対局の先手とし、両ゴールは0から数えます。`)))]);
  page.querySelector('.columns')?.classList.add('game-columns');
  let restoreBoardFocus=false;
  const update=()=>{
@@ -516,7 +569,7 @@ function renderResearch(token){heading('05 / EXPLORE','自由研究');const mode
  // Store inputs by model index, not DOM order, so validate() always receives a then b.
  const inputRow=(side,indices,title)=>{const wrap=el('div','edit-row '+side);wrap.append(el('div','edit-row-title',title));const row=el('div','edit '+side);indices.forEach(i=>{const number=i<6?i+1:i+2,input=el('input');input.type='number';input.min='0';input.max='48';input.step='1';input.value=p[i];input.dataset.boardIndex=i;input.dataset.boardNumber=String(number);input.setAttribute('aria-label',`${i<6?'手番側':'相手'}の穴${number}番`);inputs[i]=input;row.append(append(el('label','',`${number}番`),input))});wrap.append(row);return wrap};
  const experience=researchExperience();const edit=append(el('div','board-editor'),el('h3','','盤の並びに合わせて入力'),append(el('div','edit-grid'),append(el('div','edit-goal edit-goal-14'),el('strong','','14'),el('span','','ゴール')),inputRow('edit-top',[11,10,9,8,7,6],'相手の陣（上段）'),inputRow('edit-bottom',[0,1,2,3,4,5],'手番側の陣（下段）'),append(el('div','edit-goal edit-goal-7'),el('strong','','7'),el('span','','ゴール'))));const current=()=>alive(token,'research')&&research.mode==='edit'&&research.position===position;const move=h=>{if(!current()||terminal(p)!==null||!p[h])return;const m=sow(p,h);research.history.push(position);research.position=adultFreeAdvance(position,m);research.note={end:'自陣が空になったため終局しました。',again:'同じ手番が続きます。',pass:'手番が移ったので、上下を入れ替えました。'}[moveKind(m)];positionValue.textContent='石を配っています…';researchSow(page,holder.querySelector('.board'),experience,p,goals,0,m,refresh)};const holder=el('div');holder.append(boardView(p,{goals,onHole:terminal(p)===null?move:null}));const answers=append(el('div'),el('p','small','表を読み込み中…'));
- const update=()=>{try{const q=validate(inputs.map(x=>x.value.trim()===''?NaN:Number(x.value)));setResearchPosition(q,[0,0],'編集した局面です。');refresh()}catch(e){error.textContent=e.message}};const error=el('p','losstext');error.setAttribute('role','status');layout([panel(null,append(el('div','meta'),el('span','',`盤上 ${sum(p)}石`),positionValue),holder,experience.strip,research.note?el('p','note',research.note):null,append(el('div','controls'),btn('1手戻す',()=>{research.position=research.history.pop();research.note='';refresh()},'',!research.history.length),btn('初期盤面',()=>{setResearchPosition(INITIAL);refresh()}),btn('小さい表の局面',()=>{setResearchPosition(SAMPLE);refresh()})),experience.controls),panel('盤面の編集',edit,error,append(el('div','controls'),btn('この盤面を調べる',update,'primary'),btn('手番を交換',()=>{setResearchPosition(flip(p),[goals[1],goals[0]],'手番側と相手を入れ替えました。');refresh()})))],[panel('各手の勝敗',answers,btn('再取得',()=>{coverage();refresh()})),panel('自由盤面について',el('p','','48個以下で並びを作れます。初期盤面から到達できない局面も入力できます。公開された勝敗表にない局面は、勝敗を断定せず「未収録」と表示します。'))]);
+ const update=()=>{try{const q=validate(inputs.map(x=>x.value.trim()===''?NaN:Number(x.value)));setResearchPosition(q,[0,0],'編集した局面です。');refresh()}catch(e){error.textContent=e.message}};const error=el('p','losstext');error.setAttribute('role','status');layout([panel(null,append(el('div','meta'),el('span','',`盤上 ${sum(p)}石`),positionValue),holder,experience.strip,research.note?el('p','note',research.note):null,append(el('div','controls'),btn('1手戻す',()=>{research.position=research.history.pop();research.note='';refresh()},'',!research.history.length),btn('初期盤面',()=>{setResearchPosition(INITIAL);refresh()}),btn('小さい表の局面',()=>{setResearchPosition(SAMPLE);refresh()})),experience.controls),panel('盤面の編集',edit,error,append(el('div','controls'),btn('この盤面を調べる',update,'primary'),btn('手番を交換',()=>{setResearchPosition(flip(p),[goals[1],goals[0]],'手番側と相手を入れ替えました。');refresh()})))],[panel('各手の勝敗',answers,btn('再取得',()=>{coverage();refresh()})),panel('自由盤面について',el('p','','48個以下で並びを作れます。初期盤面から到達できない局面も入力できます。公開された勝敗表にない局面は、勝敗を断定せず「未収録」と表示します。自由研究の評価には勝敗表を使います。対局相手として勝敗表を使うのは達人だけです。'))]);
  const columns=page.querySelector('.columns');columns.classList.add('research-free-columns');const [left,right]=columns.children;const [boardPanel,editorPanel]=left.children,[actionPanel,explanationPanel]=right.children;boardPanel.classList.add('research-free-board');editorPanel.classList.add('research-free-editor');actionPanel.classList.add('research-free-actions');explanationPanel.classList.add('research-free-explanation');columns.replaceChildren(boardPanel,actionPanel,editorPanel,explanationPanel);
  Promise.all([table.lookup(p,{coverage:true}),table.actions(p)]).then(([v,acts])=>{if(!current())return;positionValue.textContent=`手番側：${terminal(p)!==null?valueText(terminal(p))+'（終局）':v.absent?'未収録':valueText(v.value)}`;positionValue.className='research-position-value '+valueClass(terminal(p)??v.value);answers.replaceChildren(el('p','research-action-summary',actionSummary(acts)),actionList(acts,move),el('p','note',v.reason));holder.replaceChildren(boardView(p,{goals,onHole:terminal(p)===null?move:null,values:acts}));for(const reason of new Set(acts.map(a=>a.reason).filter(r=>r===ABSENT||r?.includes('表の置き場が混んでいます')||r?.includes('同梱表で確定'))))if(reason!==v.reason)answers.append(el('p','note',reason));if(acts.some(a=>a.value===null&&!a.absent))answers.append(el('p','note','通信または未取得の手は未確認です。'))})}
 function renderTree(token){
