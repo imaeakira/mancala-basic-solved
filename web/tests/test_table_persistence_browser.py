@@ -1,8 +1,9 @@
 """Native Table reload and the supplied artifact shim in an opaque sandbox.
 
 Uses real published early bytes and local HTTP. Does not contact Hugging Face.
-The first lookup after reload never waits for persistenceReady in the caller.
+Separately verifies ready-cache offline reload and immediate network fallback.
 """
+import argparse
 import base64
 import json
 import os
@@ -20,7 +21,7 @@ sys.path.insert(0, str(ROOT / 'tools'))
 from serve import Handler
 
 
-def run():
+def run(throttle=1):
     requests = []
     rows = []
     for path in sorted((ROOT / 'site/data/v2').glob('n*/*')):
@@ -75,14 +76,14 @@ def run():
             browser = pw.chromium.launch(executable_path=executable, headless=True, args=['--no-sandbox'])
             context = browser.new_context()
             page = context.new_page()
+            if throttle > 1:
+                context.new_cdp_session(page).send('Emulation.setCPUThrottlingRate', {'rate': throttle})
             origin = f'http://127.0.0.1:{server.server_port}/'
             page.goto(origin + '__cache_test__.html')
-            table_script = """async ({offline,commit='5723b7b3607be81d3e86b05ab5107b27afd23059',folder='v2'}) => {
+            table_script = """async ({offline,mode='ready',commit='5723b7b3607be81d3e86b05ab5107b27afd23059',folder='v2'}) => {
                 const {Table}=await import('./data.mjs');const {INITIAL}=await import('./model.mjs');
-                // 保存の部品の読み込みを先に済ませる（呼ぶ側が persistenceReady を待たない形は変えない）。
-                // Table は保存の準備を 30ms だけ待ち、遅ければ保存を使わずに通信で読む（初めの画面を待たせないため）。
-                // PC が重い時に、部品の読み込み（このサーバーへの往復）が 30ms を超え、通信を止めた読みが落ちた（12/10）。
-                await import('./table-cache.mjs');
+                // Test actual persisted bytes independently of the deliberate
+                // production timeout. Ordinary calls below use the default budget.
                 let calls=0;
                 const fetcher=async (url,options) => {
                     calls++;if(offline)throw Error('offline test: table network disabled');
@@ -90,8 +91,15 @@ def run():
                     return fetch('./early/v2/'+path,options);
                 };
                 const table=new Table('https://huggingface.co/datasets/imaeakira/mancala-basic-solved/resolve/'+commit,
-                    {fetcher,folder,prefetch:false,persistent:true});
-                // Deliberately immediate: no await table.persistenceReady here.
+                    {fetcher,folder,prefetch:false,persistent:mode!=='late',
+                     persistenceOptions:mode==='ready'?{openTimeout:5000,readTimeout:5000,writeTimeout:15000}:undefined});
+                if(mode==='ready'){
+                    if(!await table.persistenceReady)throw Error('persistent module unavailable');
+                }else if(mode==='late'){
+                    // Reproduce initialization missing the normal 30ms budget,
+                    // deterministically, without depending on CPU/IO scheduling.
+                    table.persistenceReady=new Promise(()=>{});
+                }
                 const actions=await table.actions(INITIAL);await table.idle();
                 if(actions.length!==6||actions.some(x=>x.value===null))throw Error(JSON.stringify(actions));
                 const result={calls,values:actions.map(x=>[x.hole,x.value]),persistent_hits:table.stats.persistentHits};
@@ -103,6 +111,11 @@ def run():
             warm = page.evaluate(table_script, {'offline': True})
             assert warm['calls'] == 0 and warm['persistent_hits'] > 0, warm
             assert warm['values'] == cold['values'], (cold, warm)
+            page.reload()
+            immediate = page.evaluate(table_script, {'offline': False, 'mode': 'immediate'})
+            assert immediate['values'] == cold['values'], immediate
+            late = page.evaluate(table_script, {'offline': False, 'mode': 'late'})
+            assert late['calls'] > 0 and late['persistent_hits'] == 0 and late['values'] == cold['values'], late
             other_commit = page.evaluate(table_script, {'offline': False, 'commit': 'b' * 40})
             assert other_commit['calls'] > 0, other_commit
             other_folder = page.evaluate(table_script, {'offline': False, 'folder': 'data'})
@@ -147,7 +160,8 @@ def run():
             shim_requests = requests[start:]
             assert any(row['path'] == '/data/v2/tables.json' for row in shim_requests), shim_requests
             assert not any(row['path'].endswith(('.idx', '.dat')) for row in shim_requests), shim_requests
-            result = {'native_browser': True, 'warm_reload_without_caller_wait': {'cold': cold, 'offline_reload': warm},
+            result = {'native_browser': True, 'ready_cache_reload': {'cold': cold, 'offline_reload': warm},
+                      'immediate_default_budget': immediate, 'late_initialization_network_fallback': late, 'cpu_throttle': throttle,
                       'commit_and_folder_isolation': {'other_commit_calls': other_commit['calls'], 'other_folder_calls': other_folder['calls']},
                       'supplied_artifact_shim_in_opaque_iframe': opaque, 'direct_binary_requests_in_iframe': 0}
             out = ROOT / 'evidence/perf_r1/table_storage_integration.json'
@@ -162,4 +176,9 @@ def run():
 
 
 if __name__ == '__main__':
-    run()
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--throttle', type=int, default=1)
+    parser.add_argument('--repeat', type=int, default=1)
+    args = parser.parse_args()
+    for _ in range(args.repeat):
+        run(args.throttle)

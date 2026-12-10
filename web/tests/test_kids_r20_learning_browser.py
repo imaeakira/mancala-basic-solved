@@ -93,10 +93,11 @@ def run():
                 print('PASS quiz numbered selection/filter/previous-next and exact interactive continuation',flush=True)
 
                 # All 24 counting examples use the same true sow path and give +1/+1 once.
-                practice(p);p.get_by_role('button',name='さいごは どこ？',exact=False).click();screen(p,'count-practice')
+                practice(p);p.get_by_role('button',name='さいごは どこ？',exact=False).click();screen(p,'count-list')
                 assert p.locator('[data-count-question]').count()==24
                 old=balance(p)
                 for i in range(24):
+                    if i:click(p,'もんだいの いちらん')
                     p.locator(f'[data-count-question="{i}"]').click()
                     ring=[int(x) for x in p.locator('.kid-pit .count').all_text_contents()]
                     source=int(p.locator('.kid-pit.source').get_attribute('data-slot'))
@@ -106,7 +107,7 @@ def run():
                     expect(p.locator('.game-message')).to_contain_text('せいかい')
                     assert balance(p)==old+i+1
                 env.screenshot(p,label+'_counting')
-                p.locator('[data-count-question="23"]').click();p.locator(f'[data-slot="{last}"]').click();expect(p.locator('.game-message')).to_contain_text('せいかい');assert balance(p)==old+24
+                click(p,'もんだいの いちらん');p.locator('[data-count-question="23"]').click();p.locator(f'[data-slot="{last}"]').click();expect(p.locator('.game-message')).to_contain_text('せいかい');assert balance(p)==old+24
                 print('PASS all 24 counting paths, first-correct rewards and retry without duplicate',flush=True)
 
                 # Dedicated tip menu; last problem first cannot unlock the whole card.
@@ -131,7 +132,11 @@ def run():
                 click(p,'やりなおす')
                 for i,q in enumerate(tips['trap']):
                     ready(p);p.locator(f'[data-slot="{q["wins"][0]}"]').click();expect(p.locator('.game-message')).to_contain_text('せいかい')
-                    if i<7:click(p,'つぎの もんだい')
+                    if i<6:click(p,'つぎの もんだい')
+                    elif i==6:
+                        # Question 8 was already solved; the sticker is awarded here.
+                        expect(p.locator('.actions-row .primary-action')).to_have_text('シールちょうへ')
+                        click(p,'こつの いちらん');p.locator('[data-tip-question="trap:7"]').click()
                 assert env.saved(p)['tipProgress']['trap']==list(range(8))
                 assert 'tip48:trap' in env.saved(p)['badges']
                 env.screenshot(p,label+'_tip_complete')

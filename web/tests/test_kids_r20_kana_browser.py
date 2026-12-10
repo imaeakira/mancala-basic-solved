@@ -38,8 +38,8 @@ def run():
             p.locator('[data-quiz-level="1"]').click();p.locator('[data-puzzle-index="0"]').click();expect(p.locator('.kid-pit.playable').first).to_be_enabled();check(p,'puzzle')
             good=next(x['hole']-1 for x in reader.actions(tuple(quiz[0]['board'])) if x['value']==1)
             p.locator(f'.kid-pit[data-slot="{good}"]').click();expect(p.locator('.game-message')).to_contain_text('せいかい');check(p);click(p,'この ての さきを みる');check(p,'quiz-continuation')
-            practice(p);click(p,'さいごは どこ？');check(p,'count-practice')
-            for i in range(24):p.locator(f'[data-count-question="{i}"]').click();check(p)
+            practice(p);click(p,'さいごは どこ？');check(p,'count-list')
+            for i in range(24):p.locator(f'[data-count-question="{i}"]').click();check(p,'count-practice');click(p,'もんだいの いちらん');check(p,'count-list')
             practice(p);click(p,'みなおし ノート');check(p,'notebook');p.locator('.note-item').first.click();check(p,'note-puzzle')
             practice(p);click(p,'こつ カード');expect(p.locator('[data-tip]').first).to_be_visible();check(p,'tips')
             for tip in ['start4','reply4','trap','guard','goals']:
@@ -61,7 +61,7 @@ def run():
             controls=p.locator('#kids button,#kids a,#kids label').all_inner_texts()
             assert not any(re.search(r'[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]',t) for t in controls),controls
             h.child_text(p)
-            expected={'home','setup','game','practice','lesson','opening-menu','opening-practice','quiz-list','puzzle','quiz-continuation','count-practice','notebook','note-puzzle','tips','tip','stickers','dress','collection','shop','feed','friendship','review'}
+            expected={'home','setup','game','practice','lesson','opening-menu','opening-practice','quiz-list','puzzle','quiz-continuation','count-list','count-practice','notebook','note-puzzle','tips','tip','stickers','dress','collection','shop','feed','friendship','review'}
             assert expected<=seen,(expected-seen)
             assert not h.errors,h.errors
             # Negative control: a kanji feedback removed after one frame is still detected.
