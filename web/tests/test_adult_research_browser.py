@@ -66,7 +66,7 @@ def run():
     try:
         with sync_playwright() as pw:
             b=launch(pw);p=b.new_page(viewport={'width':1366,'height':900},reduced_motion='reduce');boot(p)
-            expect(p.locator('#coverage')).to_contain_text('225,792,840');assert not any(u.endswith('/research.json') for u in reads)
+            expect(p.locator('#coverage')).to_be_hidden();expect(p.locator('#coverage')).to_have_text('');assert not any(u.endswith('/research.json') for u in reads)
             go(p,'results');expect(p.locator('#result-first h2')).to_have_text('1. 初期盤面は先手の勝ち');expect(p.locator('.result-first-choice')).to_have_count(10);expect(p.locator('.result-first-choice.is-win')).to_have_count(2);assert sum(u.endswith('/research.json') for u in reads)==1
             first=p.locator('#result-first');opening=p.locator('#result-opening');assert_path(p,'');first.get_by_role('button',name='3 → 5 先手 勝ち').click();board,turn,goals=assert_path(p,'35');expect(opening.locator('.status')).to_contain_text('先手が勝つ');assert opening.get_by_label('木の範囲').input_value()=='strategy';assert opening.locator('.result-branch:enabled').count()==6
             first.get_by_role('button',name='3 → 6 先手 勝ち').click();assert_path(p,'36');expect(opening.get_by_label('木の範囲')).to_have_value('strategy');expect(opening.locator('.result-branch:enabled')).to_have_count(6)

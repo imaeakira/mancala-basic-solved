@@ -74,12 +74,10 @@ export async function kidChoose(p,level,table,rng=Math.random,analysis=null){
   // Only an exact legal win or a complete set of losing moves is certified.
   const a=await (analysis??kidActions(p,table)),outcome=positionOutcome(p,a);
   if(outcome===1)return {move:a.find(m=>m.value===1&&moveKind(m)==='end')||a.find(m=>m.value===1),exact:true};
-  if(outcome===0&&moves(p).length){
-   // 12/9（1こずつの対局で、せんせい が まめ より弱く見えた問題）：負けと決まった盤でも、ヒントの むらさき と同じ数え方で ねばる
-   // （すぐ あいての ばんに なる 手の 中で、あいての かてる 手が いちばん 少ない 手）。数えられない時は前と同じ いちばん左の手。
-   const advice=await hintAdvice(a,table),pool=advice.kind==='resist'?moves(p).filter(m=>advice.holes.includes(m.hole)):[];
-   return {move:pool.length?pool[Math.floor(rng()*pool.length)]:moves(p)[0],exact:true};
-  }
+  // A certified loss tells us that no legal move wins against perfect play.
+  // Teach ordinary play instead of consulting the opponent's winning-move counts.
+  // exact describes the table evidence, not whether the heuristic is optimal.
+  if(outcome===0)return {move:shallow(p,5),exact:true};
   return {move:shallow(p,5),exact:false};
  }
  return chooseMove(p,level,table,rng);
@@ -219,14 +217,12 @@ export function teacherWarning(side,choice,available=true){
 }
 // Rule-only advice is deliberately separate from green solved-table marks.
 export function ruleHint(board){
- const legal=moves(board),finish=[],bonus=[],unsafe=[];
+ const legal=moves(board),finish=[],unsafe=[];
  for(const m of legal){const cue=exactRuleCue(board,m.hole);
   if(cue.startsWith('この'))finish.push(m.hole);
   else if(cue.startsWith('あいて'))unsafe.push(m.hole);
-  else if(moveKind(m)==='again')bonus.push(m.hole);
  }
  if(finish.length)return {kind:'rule',holes:finish,text:'あおく ひかる てから、この ばんで ぜんぶ なくせるよ。'};
- if(bonus.length)return {kind:'rule',holes:bonus,text:'あおく ひかる ては もういっかい できるよ。 いつも かてる わけでは ないよ。'+(unsafe.length?' あいてが つぎの ばんで 0こに できる ては さけよう。':'')};
  if(unsafe.length)return {kind:'rule',holes:unsafe,text:'あおく ひかる ては さけよう。 あいてが つぎの ばんで ぜんぶ なくせるよ。'};
  return {kind:'rule',holes:[],text:'ゴールまで いくつ？ たまの かずと くらべて、あいての たまも みよう。'};
 }

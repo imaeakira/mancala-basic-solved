@@ -654,3 +654,6 @@ body[data-tab=puzzles] .puzzle-stage .board{margin-block:5px 13px}
     This also overrides the compact control font rules from earlier rounds. */
  body input:not([type=checkbox]):not([type=radio]),body select,body textarea{font-size:16px !important}
 }
+
+/* R18: no permanent coverage badge; only active table notices occupy space. */
+#coverage[hidden]{display:none}

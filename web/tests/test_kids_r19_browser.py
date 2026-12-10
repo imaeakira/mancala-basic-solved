@@ -144,7 +144,7 @@ def run():
                 if bridge:
                     p.close();p=b.new_page(viewport={'width':w,'height':h},reduced_motion='reduce',device_scale_factor=1);boot(p,stored=current)
                 else:p.reload()
-                expect(p.locator('.home-self svg')).to_have_attribute('data-character','lagoon');expect(p.locator('.home-self svg')).to_have_attribute('data-growth','1');balances(p,802,489);click(p,'なかま・ずかん');expect(p.locator('[data-companion=lagoon]')).to_contain_text('いまの じぶん');button(p,'なかよし・そだてる').click();expect(p.locator('.memory-grid')).to_contain_text('1かい');shot(p,label+'_memory');home(p);setup(p);choose(p,1,'first');expect(p.locator('.teacher-setup-note')).to_contain_text('ねばるよ');p.locator('.teacher-setup-note').scroll_into_view_if_needed();shot(p,label+'_teacher_setup');home(p)
+                expect(p.locator('.home-self svg')).to_have_attribute('data-character','lagoon');expect(p.locator('.home-self svg')).to_have_attribute('data-growth','1');balances(p,802,489);click(p,'なかま・ずかん');expect(p.locator('[data-companion=lagoon]')).to_contain_text('いまの じぶん');button(p,'なかよし・そだてる').click();expect(p.locator('.memory-grid')).to_contain_text('1かい');shot(p,label+'_memory');home(p);setup(p);choose(p,1,'first');expect(p.locator('.teacher-setup-note')).to_contain_text('かてる てが ない ときは、さきを かんがえて うつよ。');p.locator('.teacher-setup-note').scroll_into_view_if_needed();shot(p,label+'_teacher_setup');home(p)
                 # Each new question gives one growth/star; the eighth question also unlocks its card without extra stars.
                 click(p,'れんしゅう');click(p,'こつ カード');p.locator('[data-tip=trap]').click();ready(p)
                 for i,q in enumerate(tips['trap']):

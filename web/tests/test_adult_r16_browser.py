@@ -20,7 +20,7 @@ from webdata import Reader
 
 DATA = json.loads((ROOT / 'site/content/research.json').read_text(encoding='utf-8'))
 LABELS = ['対局', 'ルール', '勝ち筋練習', '勝ち手クイズ', '自由研究', '研究結果']
-LEVELS = ['入門：ランダム','初級：連続手優先','中級：4手先を読む','上級：相手のミスも狙う','達人：最善手を選ぶ']
+LEVELS = ['入門：ランダム','初級：連続手優先','中級：4手先を読む','上級：最大8手先を読む','達人：最善手＋ミス誘導']
 REMOVED = ['下段の穴を選んで対局。先に自陣を空にした人が勝ち。', '先に自分の6つの穴を空にすれば勝ち。',
            '先手で勝ち筋を維持する練習です。勝敗表を参照できない場合は「未確認」と表示します。',
            '穴を選び、終局まで試せます。', '手番側は下段（1〜6番）、相手は上段（8〜13番）。',
@@ -48,7 +48,7 @@ def check_match(page, tag):
     # Guide is the actual published wording, not a separate mock.
     guide=page.locator('.match-explanation');guide.locator('summary').click()
     expect(guide.locator('li')).to_have_count(5)
-    for i, fragment in enumerate(('同じ確率','連続手を優先','4着手先','相手の負け手の割合','最初の合法手')):
+    for i, fragment in enumerate(('同じ確率','連続手を優先','4着手先','最大8着手先','相手の負け手の割合')):
         expect(guide.locator('li').nth(i)).to_contain_text(fragment)
     expect(guide).to_contain_text('中級の読みで代行')
     expect(guide).to_contain_text('盤面の一様抽出ではありません')

@@ -48,6 +48,8 @@ def run():
                 assert 'あたらしい ずかん' not in p.locator('#kids').inner_text()
                 h.child_text(p);h.balances(p);h.screenshot(p,f'{label}_friendship_zero',True)
                 p.get_by_role('button',name='‹ もどる',exact=True).click()
+                expect(p.locator('#kids')).to_have_attribute('data-screen','home')
+                p.get_by_role('button',name='なかま・ずかん',exact=False).click()
                 expect(p.locator('#kids')).to_have_attribute('data-screen','collection')
                 expect(p.locator('.lesson-copy').first).to_contain_text('12の うち 6')
                 h.child_text(p);h.balances(p);h.screenshot(p,f'{label}_collection',True)

@@ -31,7 +31,7 @@ def measure(b,site,repeats):
             p.set_content(html);p.evaluate("() => {location.hash='play';window.fetch=async(path,opt={})=>{const r=await window.__http(path,opt.headers||{});return new Response(Uint8Array.from(r.body),{status:r.status,headers:r.headers})}}")
             p.add_script_tag(content='\n'.join(re.sub(r'^import .*?;\s*$', '',(site/n).read_text(encoding="utf-8"),flags=re.M).replace('export ','') for n in MODULES))
         else:p.goto(url+'adult.html#play')
-        expect(p.locator('#coverage')).to_contain_text('225,792,840');p.evaluate('Math.random=()=>0');p.get_by_label('演出の速さ').select_option('normal');p.get_by_role('button',name='音：オン').click()
+        expect(p.locator('#coverage')).to_be_hidden();expect(p.locator('#coverage')).to_have_text('');p.evaluate('Math.random=()=>0');p.get_by_label('演出の速さ').select_option('normal');p.get_by_role('button',name='音：オン').click()
         def import_board(start):
             record=dict(version=1,rules='mancala-basic-48',start=list(start),initialTurn=0,human=0,moves=[])
             p.locator('input[type=file]').set_input_files({'name':'fixture.json','mimeType':'application/json','buffer':json.dumps(record).encode()})

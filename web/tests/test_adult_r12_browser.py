@@ -58,7 +58,7 @@ def editor_numbers(page):
 def match_views(harness, browser, width, height, tag, mobile):
     page = browser.new_page(viewport={'width':width,'height':height}, is_mobile=mobile, has_touch=mobile, device_scale_factor=1)
     harness.boot(page, 'play')
-    expect(page.locator('#coverage')).to_contain_text('225,792,840')
+    expect(page.locator('#coverage')).to_be_hidden();expect(page.locator('#coverage')).to_have_text('')
     board = page.locator('.game-stage .board')
     board_numbers(board, 0)
     shot(page, tag + '_game_first')

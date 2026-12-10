@@ -141,7 +141,7 @@ def run():
                 boot(p);assert p.evaluate('location.hash')==''
                 # Wait only for page render, then for the coverage label to settle;
                 # keep the original scroll position throughout.
-                assert_entry(p);expect(p.locator('#coverage')).to_contain_text('225,792,840')
+                assert_entry(p);expect(p.locator('#coverage')).to_be_hidden();expect(p.locator('#coverage')).to_have_text('')
                 report=assert_entry(p);metrics.append(dict(name=name,**report))
                 p.screenshot(path=str(OUT/(name+'_initial.png')),full_page=False,animations='disabled')
                 first_move(p,touch);print(f'PASS {name} {w}x{h}: default match, entire board visible, first move without scroll: {report}',flush=True)

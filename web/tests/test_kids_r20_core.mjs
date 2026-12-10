@@ -73,8 +73,10 @@ test('R22 catalog order: tab groups, stable price ties within each group, gifts 
  assert.deepEqual(TIP_IDS,['start4','reply4','trap','guard','goals']);
 });
 
-test('R20/R23 teacher move selection remains byte-identical apart from reusing the in-flight analysis',()=>{
- const source=readFileSync(new URL('../site/kids-coach.mjs',import.meta.url),'utf8'),start=source.indexOf('export async function kidChoose('),end=source.indexOf('\nexport async function hintAdvice(',start),body=source.slice(start,end);
- const fixture=JSON.parse(readFileSync(new URL('./fixtures/r20/teacher-source.json',import.meta.url),'utf8'));
- assert.equal(createHash('sha256').update(body.replace('rng=Math.random,analysis=null','rng=Math.random').replace('await (analysis??kidActions(p,table))','await kidActions(p,table)')).digest('hex'),fixture.kidChoose_sha256);
+test('R20/R23/R26 unchanged selection outside the intentionally revised losing branch',()=>{
+ const source=readFileSync(new URL('../site/kids-coach.mjs',import.meta.url),'utf8'),start=source.indexOf('export async function kidChoose('),split=source.indexOf('  // A certified loss',start),suffix=source.indexOf('  return {move:shallow(p,5),exact:false};',split),end=source.indexOf('\nexport async function hintAdvice(',suffix);
+ assert.ok(start>=0&&split>start&&suffix>split&&end>suffix);
+ // R25 baseline: all character policies, winning-table choice and offline fallback.
+ // Losing-position behavior is separately exercised by test_kids_teacher_resist.mjs.
+ assert.equal(createHash('sha256').update(source.slice(start,split)+source.slice(suffix,end)).digest('hex'),'953904dbdd379bf2e9f58ab995f80a15aa638b5106f627b0271c2904f4d4c22c');
 });

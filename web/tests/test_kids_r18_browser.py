@@ -120,7 +120,7 @@ def run():
                 for step in replays[0]['steps']:
                     ready(p);assert [int(x) for x in p.locator('.kid-pit .count').all_text_contents()]==step['ring'];p.locator(f'.kid-pit[data-slot="{step["hole"]}"]').click()
                 expect(p.locator('.game-message')).to_contain_text('きみの かち',timeout=20000);balances(p,301,236);shot(p,label+'_win')
-                setup(p);choose(p,1,'first');expect(p.locator('.teacher-setup-note')).to_contain_text('ねばるよ');p.locator('.teacher-setup-note').scroll_into_view_if_needed();header(p);shot(p,label+'_teacher_setup');button(p,'はじめる！').click();screen(p,'game');expect(p.locator('.teacher-note')).to_contain_text('ねばるよ');shot(p,label+'_teacher_game');back(p,'setup');back(p,'home')
+                setup(p);choose(p,1,'first');expect(p.locator('.teacher-setup-note')).to_contain_text('かてる てが ない ときは、さきを かんがえて うつよ。');p.locator('.teacher-setup-note').scroll_into_view_if_needed();header(p);shot(p,label+'_teacher_setup');button(p,'はじめる！').click();screen(p,'game');expect(p.locator('.teacher-note')).to_contain_text('かてる てが ない ときは、さきを かんがえて うつよ。');shot(p,label+'_teacher_game');back(p,'setup');back(p,'home')
                 click(p,'れんしゅう');screen(p,'practice');click(p,'あそびかた');screen(p,'lesson');back(p,'practice');home(p)
                 click(p,'シールちょう');p.locator('[data-sticker-id=friend2]').click();screen(p,'setup');back(p,'stickers');home(p)
                 click(p,'なかま・ずかん');screen(p,'collection');balances(p,301,236);back(p,'home')

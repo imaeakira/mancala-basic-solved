@@ -30,6 +30,6 @@ test('R17 all four opening warnings, random choice, verified contradictions',asy
 });
 test('R17 rule-only hints cannot be solved marks, and all advice follows rules',async()=>{
  const qs=(await read('content/kids-puzzles.json')).puzzles;let checked=0;
- for(const p of [...qs.map(q=>q.board),Array(12).fill(4),Array(12).fill(3)]){const a=ruleHint(p);assert.equal(a.kind,'rule');for(const h of a.holes){const m=moves(p).find(x=>x.hole===h);assert.ok(m);if(a.text.includes('さけよう')&&!a.text.includes('もういっかい'))assert.ok(!m.same&&finishInTurn(m.board));else if(a.text.includes('もういっかい'))assert.equal(moveKind(m),'again');else assert.ok(moveKind(m)==='end'||m.same&&finishInTurn(m.board));checked++}}
+ for(const p of [...qs.map(q=>q.board),Array(12).fill(4),Array(12).fill(3)]){const a=ruleHint(p);assert.equal(a.kind,'rule');for(const h of a.holes){const m=moves(p).find(x=>x.hole===h);assert.ok(m);assert.ok(!a.text.includes('いつも かてる わけでは ないよ'));if(a.text.includes('さけよう'))assert.ok(!m.same&&finishInTurn(m.board));else assert.ok(moveKind(m)==='end'||m.same&&finishInTurn(m.board));checked++}}
  assert.ok(checked>0);
 });

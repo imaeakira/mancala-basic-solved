@@ -81,7 +81,15 @@ def run():
         svg=p.locator('.home-self .hero-art svg');expect(svg).to_have_attribute('data-character',avatar);expect(svg).to_have_attribute('data-growth',str(stage))
         if accessory!='none':assert svg.locator(f'[data-accessory={accessory}]').count()==1
         if clothes!='none':assert svg.locator(f'[data-clothes={clothes}]').count()==1
-        a=inside(p,'.home-self .hero-art');b=visible_box(p,'.hero-copy');assert b['right']<=a['left']+1,(a,b);assert a['width']>=(50 if p.viewport_size['width']>p.viewport_size['height'] and p.viewport_size['height']<=520 else 120),a
+        # 12/11：画面の大きさを変えた直後は、絵が前の大きさのまま少しの間残る（第26回の前の版も同じ・画面の崩れではない）。
+        # その場の1回で読むと、変わりきる前を読んで落ちる → 決まった形になるまで最大5秒待って比べる。
+        for k in range(50):
+            try:
+                a=inside(p,'.home-self .hero-art');b=visible_box(p,'.hero-copy');assert b['right']<=a['left']+1,(a,b);assert a['width']>=(50 if p.viewport_size['width']>p.viewport_size['height'] and p.viewport_size['height']<=520 else 120),a
+                break
+            except AssertionError:
+                if k==49:raise
+                p.wait_for_timeout(100)
     def warning(p,word):
         x=p.locator('.setup-decision .teacher-warning');expect(x).to_be_visible();expect(x).to_contain_text(word);expect(x).to_contain_text('まけない');inside(p,'.setup-decision .teacher-warning');inside(p,'.setup-decision .start');assert p.locator('[data-opponent="3"] .choice-reward').inner_text()==''
         assert p.locator('.setup-decision .start').evaluate('x=>{const r=x.getBoundingClientRect();return x.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))}')
@@ -103,7 +111,7 @@ def run():
                 # Actual 4/second, including the handover from the teacher.
                 setup(p);choose(p,4,'second');button(p,'はじめる！').click();ready(p);expect(p.locator('.position-line')).to_have_attribute('data-outcome','unknown');expect(p.locator('.teacher-note')).to_contain_text('こたえを よめない');shot(p,label+'_game_warn4second')
                 # Ordinary matches do not show count prompts, even after several child moves.
-                setup(p);choose(p,4,'first',0);button(p,'はじめる！').click();ready(p);button(p,'ヒント').click();expect(p.locator('.board-wrap')).to_have_class(re.compile('rule-hint'));expect(p.locator('.hint-note').filter(has_text='かてる ては まだ')).to_contain_text('もういっかい');assert p.locator('.kid-pit.marked[data-slot="2"]').count()==1;shot(p,label+'_rule_hint')
+                setup(p);choose(p,4,'first',0);button(p,'はじめる！').click();ready(p);button(p,'ヒント').click();expect(p.locator('.board-wrap')).to_have_class(re.compile('rule-hint'));expect(p.locator('.hint-note').filter(has_text='かてる ては まだ')).to_contain_text('ゴールまで いくつ？');assert p.locator('.kid-pit.marked').count()==0;shot(p,label+'_rule_hint')
                 for i in range(4):
                     ready(p);p.locator('.kid-pit.playable').first.click()
                 ready(p);assert p.locator('.count-prompt').count()==0;assert 'さいごは どこ？' not in p.locator('#kids').inner_text();shot(p,label+'_normal_game')

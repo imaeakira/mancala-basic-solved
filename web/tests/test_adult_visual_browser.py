@@ -85,7 +85,7 @@ def run():
             pages=[]
             for name,w,h,touch in [('desktop',1280,900,False),('tablet',768,1024,True),('phone',390,844,True),('small',320,740,True)]:
                 p=b.new_page(viewport={'width':w,'height':h},is_mobile=touch,has_touch=touch,device_scale_factor=1,accept_downloads=True)
-                pages.append(p);boot(p);expect(p.locator('#coverage')).to_contain_text('225,792,840');ready(p);layout(p)
+                pages.append(p);boot(p);expect(p.locator('#coverage')).to_be_hidden();expect(p.locator('#coverage')).to_have_text('');ready(p);layout(p)
                 assert ring(p)==expected(INITIAL,[0,0],0)
                 assert p.locator('.board .pebble').count()==48
                 if name!='small':shot(p,name+'_play')
