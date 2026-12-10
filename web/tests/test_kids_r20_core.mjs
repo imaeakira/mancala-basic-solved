@@ -73,8 +73,8 @@ test('R22 catalog order: tab groups, stable price ties within each group, gifts 
  assert.deepEqual(TIP_IDS,['start4','reply4','trap','guard','goals']);
 });
 
-test('R20 teacher move selection is byte-identical to the supplied base, including the losing-position resistance',()=>{
+test('R20/R23 teacher move selection remains byte-identical apart from reusing the in-flight analysis',()=>{
  const source=readFileSync(new URL('../site/kids-coach.mjs',import.meta.url),'utf8'),start=source.indexOf('export async function kidChoose('),end=source.indexOf('\nexport async function hintAdvice(',start),body=source.slice(start,end);
  const fixture=JSON.parse(readFileSync(new URL('./fixtures/r20/teacher-source.json',import.meta.url),'utf8'));
- assert.equal(createHash('sha256').update(body).digest('hex'),fixture.kidChoose_sha256);
+ assert.equal(createHash('sha256').update(body.replace('rng=Math.random,analysis=null','rng=Math.random').replace('await (analysis??kidActions(p,table))','await kidActions(p,table)')).digest('hex'),fixture.kidChoose_sha256);
 });

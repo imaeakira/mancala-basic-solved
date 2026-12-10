@@ -540,3 +540,21 @@ body[data-tab=puzzles] .puzzle-stage .board{margin-block:5px 13px}
 @media(max-width:650px){
  .puzzle-primary>.puzzle-commands button{flex:1 1 0;min-width:0;white-space:normal;overflow-wrap:anywhere}
 }
+
+/* R15: a separate conditional census, including both counts and rates. */
+.result-choice{margin-top:20px;min-width:0;border-top:1px solid var(--line)}
+.result-choice h3{margin-top:14px}
+.result-choice p{margin:8px 0}
+.result-choice .result-table-scroll{max-height:none;margin-bottom:8px}
+.result-choice-pair{display:flex;flex-direction:column;align-items:flex-end;gap:2px;font-variant-numeric:tabular-nums}
+.result-choice-pair small{font-size:11px;color:var(--muted)}
+.result-choice-finding{font-weight:650}
+@media(max-width:650px){
+ .result-choice-table{table-layout:fixed;width:100%;min-width:0}
+ .result-choice-table th,.result-choice-table td{white-space:normal;overflow-wrap:anywhere;font-size:11px;padding:5px 2px;line-height:1.35}
+ .result-choice-table th:first-child{width:10%}
+ .result-choice-table th:nth-child(2){width:22%}
+ .result-choice-table th:last-child{width:19%}
+ .result-choice-pair small{font-size:10px}
+ .result-choice-pair{gap:1px}
+}

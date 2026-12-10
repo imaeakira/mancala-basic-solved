@@ -61,10 +61,7 @@ def run():
                     if kind=='all':assert p.locator('[data-shop-category]').evaluate_all('xs=>xs.map(x=>x.dataset.shopCategory)')==kinds
                     h.child_text(p);h.balances(p)
                     h.screenshot(p,f'{label}_shop_{kind}')
-                    p.locator('[data-shop-filter="buyable"]').click()
-                    available=p.locator('.shop-item[data-price]').evaluate_all('(xs)=>xs.map(x=>x.dataset.shopItem)')
-                    assert available==[x['id'] for x in expected if x['id'] in available],(kind,available)
-                    p.locator('[data-shop-filter="buyable"]').click()
+                    assert p.locator('[data-shop-filter="buyable"]').count()==0
                 h.home(p);p.locator('#parent').click()
                 paras=p.locator('.parent-help p,.parent-help dd,.parent-help li').all_inner_texts()
                 assert paras and max(map(len,paras))<=150,paras

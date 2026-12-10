@@ -77,7 +77,7 @@ def run():
             for source,rows in data['accuracy'].items():
                 heur.get_by_label('比べる盤の集め方').select_option(source);n=rows[0][0];heur.get_by_label('盤上の石数').fill(str(n));heur.get_by_label('盤上の石数').press('Tab');row=rows[0]
                 assert heur.locator('.result-rate-label strong:last-child').all_text_contents()==[f'{x[1]*100:.1f}%' if x[1] is not None else '—' for x in row[4:-1]]+[f'{row[-1][0]*100:.1f}%' if row[-1][0] is not None else '—']
-                expect(heur.locator('tbody tr')).to_have_count(len(rows));expect(heur.locator('.result-sample')).to_contain_text(f'{row[3]:,}件')
+                expect(heur.locator('.result-trend tbody tr')).to_have_count(len(rows));expect(heur.locator('.result-sample')).to_contain_text(f'{row[3]:,}件')
             # Definitions precede all numbers; sources are separate, plain-language comparisons.
             assert heur.locator('.result-glossary').evaluate('e=>e.compareDocumentPosition(document.querySelector(".result-accuracy-view"))&Node.DOCUMENT_POSITION_FOLLOWING')
             expect(heur.locator('.result-glossary')).to_have_attribute('open','')

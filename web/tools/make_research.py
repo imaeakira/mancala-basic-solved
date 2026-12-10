@@ -5,6 +5,7 @@ import argparse
 import csv
 import hashlib
 import json
+from decimal import Decimal
 from pathlib import Path
 from model import validate, sow, terminal, N6
 
@@ -13,6 +14,7 @@ LIMIT = 300_000
 RULES = ('rightmost', 'leftmost', 'extra_right', 'fewest_own', 'most_goals',
          'avoid_reply_extra', 'finish_extra_own', 'finish_safe_extra_own')
 SOURCES = ('reach_uniform', 'walk_random', 'walk_mixed', 'endgame_all')
+CHOICE_RULES = ('rightmost', 'extra_right', 'finish_safe_extra_own')
 
 
 def read_tsv(path):
@@ -52,6 +54,57 @@ def follow(initial, path):
 def check(condition, message):
     if not condition:
         raise ValueError(message)
+
+
+
+def build_endgame_choice(rows, groups, sample_map, base_map):
+    """Restrict the endgame census to positions with both winning and losing moves.
+
+    All other winning positions have only winning moves, so subtract their
+    certain hits from each heuristic and from the sum of random probabilities.
+    The random input is rounded by the analysis; use Decimal until conversion
+    to the JSON number. No choice positions means no conditional rate.
+    """
+    by_n = {int(r['n']): r for r in rows}
+    expected = {n for source, n in groups if source == 'endgame_all' and n >= 2}
+    check(len(by_n) == len(rows) and by_n.keys() == expected and
+          all(2 <= n <= 8 for n in expected), 'endgame_choice layers mismatch')
+    output = []
+    for n, r in sorted(by_n.items()):
+        key = ('endgame_all', n)
+        label = f'endgame_choice {n} stones: '
+        sample, base = sample_map[key], base_map[key]
+        heur = {h['rule']: h for h in groups[key]}
+        positions, W, C = (int(r[k]) for k in ('positions', 'winning_n', 'choice_n'))
+        check(sample['mode'] == base['mode'] == 'census' and
+              positions == int(sample['sample_n']) == int(sample['population_nonterminal']) and
+              W == int(sample['winning_n']) == int(base['winning_n']) and
+              0 <= C <= W <= positions, label + 'denominator mismatch')
+        certain = W - C
+        correct = []
+        for rule in CHOICE_RULES:
+            overall = int(r[rule + '_correct_n'])
+            conditional = int(r[rule + '_choice_correct_n'])
+            check(overall == int(heur[rule]['correct_n']) and 0 <= conditional <= C and
+                  overall == certain + conditional, label + rule + ' hits mismatch')
+            correct.append(conditional)
+        random_expected = None
+        if W:
+            probability = Decimal(base['expected_accuracy_given_win'])
+            check(probability.is_finite() and 0 <= probability <= 1,
+                  label + 'random baseline invalid')
+            if C:
+                conditional = (probability * W - certain) / C
+                check(0 < conditional < 1, label + 'random choice expectation invalid')
+                random_expected = float(conditional)
+            else:
+                check(probability == 1, label + 'random baseline must be 1 without choice')
+        else:
+            check(base['expected_accuracy_given_win'] == 'NA', label + 'random baseline without wins')
+        output.append(dict(n=n, positions=positions, winning_n=W, choice_n=C,
+                           correct_n=correct, rates=[h / C if C else None for h in correct],
+                           random_expected=random_expected))
+    return dict(source='endgame_all', rules=CHOICE_RULES, rows=output)
 
 
 def build(inputs, verification):
@@ -169,7 +222,8 @@ def build(inputs, verification):
         patterns=compact(read('endgame_patterns'),'A A_row B n positions wins win_rate always_winning_moves classification',('A_row','always_winning_moves','classification')),
         examples=examples,population=compact(pop,'n A B A_minus_B positions wins win_rate terminal'),
         layers=compact(layers,'n nonterminal_positions nonterminal_wins win_rate all_positions all_wins'),
-        seats=compact(read('seat_stats'),'source games first_wins second_wins first_win_rate lo95 hi95',('source',)))
+        seats=compact(read('seat_stats'),'source games first_wins second_wins first_win_rate lo95 hi95',('source',)),
+        endgame_choice=build_endgame_choice(read('endgame_choice'), groups, sample_map, base_map))
 
 
 def main():

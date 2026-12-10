@@ -4,17 +4,17 @@ import {moves,sow,terminal} from '../site/model.mjs';
 import {lastLanding,planMove,loadProgress,saveProgress,rememberMistake,forgetMistake,recordChallenge,recordWin,starCount,NOTE_LIMIT,winReward} from '../site/kids-core.mjs';
 import {notebookEvidence} from '../site/kids-coach.mjs';
 const p=[1,0,0,1,3,2,0,0,0,0,0,3];
-const actions=moves(p).map(m=>({...m,value:[4,5].includes(m.hole)?1:0,reason:'勝敗表'}));
+const actions=moves(p).map(m=>({...m,value:[4,5].includes(m.hole)?1:0,reason:'勝敗表',tableVerified:true}));
 test('notebook only accepts legal table-backed losing move and table-backed winning alternative',()=>{
  assert.deepEqual(notebookEvidence(p,actions,0),{hole:0,wins:[4,5]});
  assert.equal(notebookEvidence(p,actions,4),null);
  assert.equal(notebookEvidence(p,actions,2),null);
  for(const reason of ['確認済み開始局面の解析記録','ルールで確定','表を読めません','推定',undefined]){
-  assert.equal(notebookEvidence(p,actions.map(a=>a.hole===0?{...a,reason}:a),0),null);
-  assert.equal(notebookEvidence(p,actions.map(a=>a.value===1?{...a,reason}:a),0),null);
+  assert.equal(notebookEvidence(p,actions.map(a=>a.hole===0?{...a,reason,tableVerified:false}:a),0),null);
+  assert.equal(notebookEvidence(p,actions.map(a=>a.value===1?{...a,reason,tableVerified:false}:a),0),null);
  }
  assert.equal(notebookEvidence(p,actions.map(a=>a.hole===0?{...a,value:null}:a),0),null);
- assert.deepEqual(notebookEvidence(p,actions.map(a=>({...a,reason:'表を読めません：HTTP 429／同梱表で確定'})),0),{hole:0,wins:[4,5]});
+ assert.deepEqual(notebookEvidence(p,actions.map(a=>({...a,reason:'勝敗表／同梱表で確定'})),0),{hole:0,wins:[4,5]});
 });
 test('note cap, deduplication, deletion, migration and corrupt storage',()=>{
  const data=new Map([['mancala-kids-r3',JSON.stringify({wins:[3,0,0,0],sideWins:[2,1]})]]);const storage={getItem:k=>data.get(k),setItem:(k,v)=>data.set(k,v)};const q=loadProgress(storage);

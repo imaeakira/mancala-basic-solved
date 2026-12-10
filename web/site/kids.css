@@ -470,3 +470,7 @@ html.selection-active:has(.loss-controls .rewind-win:not([hidden])){--selection-
 
 /* R22: record-earned companions are a subgroup, not another shop category. */
 .shop-gifts{margin:4px 0 0;font-size:1rem}
+/* R23: only matching avatars need an additional seat marker. */
+.player .seat-mark{display:inline-block;margin-right:.35em;padding:1px .45em;border-radius:7px;font-weight:800;background:#e7dff5;color:#563d80}
+.player[data-same-avatar-seat="first"] .seat-mark{background:#dff1e8;color:#205c42}
+.player.opponent-thinking .turn-chip{background:#fff0d6;color:#714514;font-weight:800}

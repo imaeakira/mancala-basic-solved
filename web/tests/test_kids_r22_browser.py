@@ -117,10 +117,8 @@ def run():
                     if kind=='all':
                         top(p);shot(p,label,'shop_all_top');shot(p,label,'shop_all_full',True)
                         p.locator('.shop-item').last.scroll_into_view_if_needed();shot(p,label,'shop_all_bottom')
-                    enabled=[x['id'] for x in cards if not x['disabled']]
-                    p.locator('[data-shop-filter="buyable"]').click();assert [x['id'] for x in shop_order(p,kind,True)]==enabled
-                    p.locator('[data-shop-filter="buyable"]').click();env.balances(p)
-                env.child_text(p);print('PASS',label,'43 shop items, headings, category/price/ties/gifts, buyable filters, unchanged balances',flush=True)
+                    assert p.locator('[data-shop-filter="buyable"]').count()==0;env.balances(p)
+                env.child_text(p);print('PASS',label,'43 shop items, headings, category/price/ties/gifts, no buyable filter, unchanged balances',flush=True)
                 env.home(p);p.locator('#parent').click();screen(p,'parent')
                 assert not p.get_by_role('button',name='もじを ひらく',exact=True).count()
                 field=p.get_by_label('うつす きろく',exact=True);expect(field).to_be_hidden()

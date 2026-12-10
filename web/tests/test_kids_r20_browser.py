@@ -64,7 +64,9 @@ def run():
                             reward=p.locator('[data-opponent="3"] .choice-reward')
                             if bad:expect(reward).to_be_hidden();assert reward.inner_text()=='';expect(p.locator('.teacher-warning')).to_be_visible()
                             else:expect(reward).to_contain_text('かつと ★');expect(p.locator('.teacher-warning')).to_be_hidden()
-                            if choice=='random':assert all(not x for x in p.locator('.choice-reward').all_inner_texts())
+                            if choice=='first':normal_rewards=p.locator('.choice-reward').all_inner_texts()[:3]
+                            else:assert p.locator('.choice-reward').all_inner_texts()[:3]==normal_rewards
+                            if choice=='random':assert not reward.inner_text()
                             if not challenge and (n,choice) in [(4,'second'),(3,'first'),(1,'random')]:shots(p,label,f'teacher_n{n}_{choice}')
                             env.child_text(p)
                 setup(p);p.locator('[data-opponent="3"]').click();p.locator('[data-size="1"]').click();p.locator('[data-start-side="second"]').click()

@@ -106,7 +106,7 @@ def run():
                     expect(p.locator('.game-message')).to_contain_text('せいかい')
                     assert balance(p)==old+i+1
                 env.screenshot(p,label+'_counting')
-                click(p,'やりなおす');p.locator(f'[data-slot="{last}"]').click();assert balance(p)==old+24
+                p.locator('[data-count-question="23"]').click();p.locator(f'[data-slot="{last}"]').click();expect(p.locator('.game-message')).to_contain_text('せいかい');assert balance(p)==old+24
                 print('PASS all 24 counting paths, first-correct rewards and retry without duplicate',flush=True)
 
                 # Dedicated tip menu; last problem first cannot unlock the whole card.

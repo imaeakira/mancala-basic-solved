@@ -18,7 +18,7 @@ export async function openingSide(n,table){
 // The six entries below are an embedded excerpt of the already-checked full table,
 // not a heuristic. If a readable table disagrees, expose no opening advice.
 export async function kidActions(board,table){
- let raw=[];try{raw=await table.actions(board)}catch{}
+ let raw=[];try{raw=await table.actions(board,{tableEvidence:true})}catch{}
  if(!board.every(x=>x===2))return raw;
  const ms=moves(board);let root;try{root=await table.lookup(board)}catch{}
  if(root?.value===0||raw.some(x=>knownValue(x.value)&&OPENING_TWO_VALUES[x.hole]!==x.value))return ms.map(m=>({...m,value:null,reason:'開始局面の解析記録と表が不一致'}));
@@ -63,7 +63,7 @@ export function ruleRecap(entry){
  if(moveKind(m)==='again')return `${holeNumber(entry.hole,entry.turn)}ばんから ${entry.board[entry.hole]}こ。 ゴールに ぴったりで もういっかい！`;
  return `${holeNumber(entry.hole,entry.turn)}ばんの たまは ${entry.board[entry.hole]}こ。 ${holeNumber(6,entry.turn)}ばんの ゴールまでは ${6-entry.hole}つ。 つぎは かぞえてみよう！`;
 }
-export async function kidChoose(p,level,table,rng=Math.random){
+export async function kidChoose(p,level,table,rng=Math.random,analysis=null){
  if(level===0)return {move:gentleMove(p,rng),exact:false};
  if(level===1){ // A friend who likes extra turns, but does not make that the only rule.
   if(rng()<.10)return chooseMove(p,1,table,rng);
@@ -72,7 +72,7 @@ export async function kidChoose(p,level,table,rng=Math.random){
  if(level===2)return {move:shallow(p,3),exact:false};
  if(level===4){
   // Only an exact legal win or a complete set of losing moves is certified.
-  const a=await kidActions(p,table),outcome=positionOutcome(p,a);
+  const a=await (analysis??kidActions(p,table)),outcome=positionOutcome(p,a);
   if(outcome===1)return {move:a.find(m=>m.value===1&&moveKind(m)==='end')||a.find(m=>m.value===1),exact:true};
   if(outcome===0&&moves(p).length){
    // 12/9（1こずつの対局で、せんせい が まめ より弱く見えた問題）：負けと決まった盤でも、ヒントの むらさき と同じ数え方で ねばる
@@ -149,7 +149,7 @@ export function moveComment(name,entry,plan){
 // excerpt, heuristic, unknown value or rule-only result qualifies as a table read.
 export function notebookEvidence(board,actions,hole){
  const legal=new Set(moves(board).map(m=>m.hole));
- const exact=actions.filter(a=>legal.has(a.hole)&&(a.reason==='勝敗表'||a.reason?.endsWith('／同梱表で確定')));
+ const exact=actions.filter(a=>legal.has(a.hole)&&a.tableVerified===true);
  return reviewEvidence(exact,hole);
 }
 
