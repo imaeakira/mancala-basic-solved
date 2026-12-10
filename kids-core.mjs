@@ -93,6 +93,15 @@ export function canBuy(p,item){return !!item&&!item.gift&&itemUnlocked(p,item)&&
 export function buyItem(p,id){const item=SHOP_ITEMS.find(x=>x.id===id);if(!canBuy(p,item))return false;if(item.kind==='food'){p.food[id]=(p.food[id]||0)+1;p.foodSpent+=item.price}else{p.paid[id]=item.price;p.owned=SHOP_ITEMS.filter(x=>x.id===id||p.owned.includes(x.id)).map(x=>x.id)}return true}
 export const GROWTH_MAX=GROWTH_THRESHOLDS.at(-1);
 export const growthStage=points=>GROWTH_THRESHOLDS.reduce((s,t,i)=>points>=t?i:s,0);
+// The chosen appearance never lowers earned growth.
+export const appearanceStage=(p,id)=>p.growth[id]===GROWTH_MAX&&Number.isInteger(p.appearance?.[id])?p.appearance[id]:growthStage(p.growth[id]);
+export function setAppearance(p,id,stage){if(!AVATAR_IDS.includes(id)||p.growth[id]!==GROWTH_MAX||!Number.isInteger(stage)||stage<0||stage>=GROWTH_NAMES.length)return false;p.appearance[id]=stage;return true}
+export const teacherUnlocked=p=>p.teacherMet||p.wins[2]>0||p.wins[3]>0||p.teacherWin||p.teacherLongWin;
+// Shared by all branches of one match, not by a new match or an opening lesson.
+export function roundCredit(){return {claimed:false,growth:0,winMemory:false}}
+export function claimRoundWin(credit){if(!credit||credit.claimed)return false;credit.claimed=true;return true}
+export function latestWinningTurn(history){for(let i=history.length-1;i>=0;i--)if(history[i].turn===0&&history[i].committed&&history[i].outcome===1)return i;return -1}
+
 const cleanMemory=raw=>({games:nonnegative(raw?.games),wins:nonnegative(raw?.wins),practice:nonnegative(raw?.practice),fed:nonnegative(raw?.fed)});
 export function growPet(p,amount,event){const id=p.avatar,before=growthStage(p.growth[id]);if(!Number.isSafeInteger(amount)||amount<0)throw Error('invalid growth');p.growth[id]=Math.min(GROWTH_MAX,p.growth[id]+amount);if(event&&Object.hasOwn(p.memories[id],event))p.memories[id][event]++;const stage=growthStage(p.growth[id]);return {stage,evolved:stage>before,points:p.growth[id]}}
 export function foodPoints(avatar,item){return item.points+(FAVORITE_FOOD[avatar]===item.id?1:0)}
@@ -115,9 +124,13 @@ export function loadProgress(storage){let raw;try{raw=JSON.parse(storage?.getIte
  const food=Object.fromEntries(SHOP_ITEMS.filter(x=>x.kind==='food').map(x=>[x.id,nonnegative(raw.food?.[x.id])]));
  const growth=Object.fromEntries(AVATAR_IDS.map(id=>[id,Math.min(GROWTH_MAX,nonnegative(raw.growth?.[id]))]));
  const memories=Object.fromEntries(AVATAR_IDS.map(id=>[id,cleanMemory(raw.memories?.[id])]));
- const p={owned,paid,food,memories,teacherWin:raw.teacherWin===true,background:choice(['none',...ownedChoices({owned},'background')],raw.background),foodSpent:nonnegative(raw.foodSpent),growth,bonusStars:nonnegative(raw.bonusStars),teacherLongWin:raw.teacherLongWin===true,clothes:choice(['none',...ownedChoices({owned},'clothes')],raw.clothes),accessory:choice(['none',...ownedChoices({owned},'accessory')],raw.accessory),wins:Array.from({length:4},(_,i)=>nonnegative(raw.wins?.[i])),sideWins:countPair(raw.sideWins),badges:Array.isArray(raw.badges)?[...new Set(raw.badges.filter(x=>typeof x==='string'))]:[],sound:raw.sound!==false,speedVersion:2,speed:KID_SPEEDS.includes(raw.speed)?(raw.speed==='slow'&&raw.speedVersion!==2?'normal':raw.speed):'normal',layout:'side',avatar:choice(AVATAR_IDS,OLD_AVATARS[raw.avatar]||raw.avatar),boardTheme:choice([...BOARD_THEMES,...ownedChoices({owned},'boardTheme')],raw.boardTheme),stoneTheme:choice([...STONE_THEMES,...ownedChoices({owned},'stoneTheme')],raw.stoneTheme),challengeWins,challengeGames,notes:cleanNotes(raw.notes),notesArchive:cleanNotes(raw.notesArchive,Infinity),practiceDone:Array.isArray(raw.practiceDone)?[...new Set(raw.practiceDone.filter(x=>typeof x==='string'))]:[],tipProgress:Object.fromEntries(TIP_IDS.map(id=>[id,Array.isArray(raw.tipProgress?.[id])?[...new Set(raw.tipProgress[id].filter(i=>Number.isInteger(i)&&i>=0&&i<8))]:[]]))};p.avatar=choice(availableAvatars(p),p.avatar);syncPracticeFromBadges(p);return p
+ const appearance=Object.fromEntries(AVATAR_IDS.filter(id=>growth[id]===GROWTH_MAX&&Number.isInteger(raw.appearance?.[id])&&raw.appearance[id]>=0&&raw.appearance[id]<GROWTH_NAMES.length).map(id=>[id,raw.appearance[id]]));
+ // Legacy records cannot distinguish which opponent a lost match used. Preserve
+ // access for any recorded previous player rather than revoke an earned meeting.
+ const teacherMet=raw.teacherMet===true||(!Object.hasOwn(raw,'teacherMet')&&(Object.values(memories).some(m=>m.games>0)||challengeGames.some(n=>n>0)||Array.isArray(raw.wins)&&raw.wins.some(n=>nonnegative(n)>0)))||raw.teacherWin===true||raw.teacherLongWin===true||nonnegative(raw.wins?.[2])>0||nonnegative(raw.wins?.[3])>0;
+ const p={owned,paid,food,memories,appearance,teacherMet,teacherWin:raw.teacherWin===true,background:choice(['none',...ownedChoices({owned},'background')],raw.background),foodSpent:nonnegative(raw.foodSpent),growth,bonusStars:nonnegative(raw.bonusStars),teacherLongWin:raw.teacherLongWin===true,clothes:choice(['none',...ownedChoices({owned},'clothes')],raw.clothes),accessory:choice(['none',...ownedChoices({owned},'accessory')],raw.accessory),wins:Array.from({length:4},(_,i)=>nonnegative(raw.wins?.[i])),sideWins:countPair(raw.sideWins),badges:Array.isArray(raw.badges)?[...new Set(raw.badges.filter(x=>typeof x==='string'))]:[],sound:raw.sound!==false,speedVersion:2,speed:KID_SPEEDS.includes(raw.speed)?(raw.speed==='slow'&&raw.speedVersion!==2?'normal':raw.speed):'normal',layout:'side',avatar:choice(AVATAR_IDS,OLD_AVATARS[raw.avatar]||raw.avatar),boardTheme:choice([...BOARD_THEMES,...ownedChoices({owned},'boardTheme')],raw.boardTheme),stoneTheme:choice([...STONE_THEMES,...ownedChoices({owned},'stoneTheme')],raw.stoneTheme),challengeWins,challengeGames,notes:cleanNotes(raw.notes),notesArchive:cleanNotes(raw.notesArchive,Infinity),practiceDone:Array.isArray(raw.practiceDone)?[...new Set(raw.practiceDone.filter(x=>typeof x==='string'))]:[],tipProgress:Object.fromEntries(TIP_IDS.map(id=>[id,Array.isArray(raw.tipProgress?.[id])?[...new Set(raw.tipProgress[id].filter(i=>Number.isInteger(i)&&i>=0&&i<8))]:[]]))};p.avatar=choice(availableAvatars(p),p.avatar);syncPracticeFromBadges(p);return p
 }
-export function recordChallenge(progress,turn,won,level,n){progress.challengeGames[turn]++;if(!won)return 0;progress.challengeWins[turn]++;const reward=winReward(level,n,true);progress.bonusStars+=reward;if(level===3){progress.teacherWin=true;if(n===4)progress.teacherLongWin=true}return reward}
+export function recordChallenge(progress,turn,won,level,n){progress.challengeGames[turn]++;if(!won)return 0;progress.challengeWins[turn]++;if(level>=2)progress.teacherMet=true;const reward=winReward(level,n,true);progress.bonusStars+=reward;if(level===3){progress.teacherWin=true;if(n===4)progress.teacherLongWin=true}return reward}
 // Call only with a table-certified proof from an actually committed move.
 export function rememberMistake(progress,board,proof){if(!proof)return false;const key=noteKey(board);if(progress.notes.some(x=>noteKey(x.board)===key))return false;progress.notes=cleanNotes([{board,hole:proof.hole},...progress.notes]);return true}
 export function forgetMistake(progress,board){const key=noteKey(board),note=progress.notes.find(x=>noteKey(x.board)===key);if(note&&!progress.notesArchive.some(x=>noteKey(x.board)===key))progress.notesArchive.push(note);progress.notes=progress.notes.filter(x=>noteKey(x.board)!==key);syncPracticeFromBadges(progress)}
@@ -141,7 +154,7 @@ export function rewardPractice(p,id){
 export const COUNTING_QUESTIONS=Object.freeze([[5,1],[4,1],[4,2],[2,2],[3,3],[1,3],[2,4],[0,4],[1,5],[5,5],[0,6],[4,6],[5,7],[3,7],[4,8],[2,8],[3,9],[1,10],[2,11],[0,12],[0,13],[5,14],[2,16],[4,20]].map(([hole,n],i)=>{const board=Array(12).fill(0);board[hole]=n;board[(hole+1)%6]=1;board[6+i%6]=1;return Object.freeze({id:`c${String(i+1).padStart(2,'0')}`,board:Object.freeze(board),hole,turn:0})}));
 
 export const RECORD_FORMAT='mancala-kids-record';
-export const RECORD_VERSION=2;
+export const RECORD_VERSION=3;
 // File and pasted-text imports use this same validator. Loading local older
 // state remains tolerant; an explicitly imported broken record is never reset.
 function validateProgressRecord(raw,version){
@@ -150,18 +163,18 @@ function validateProgressRecord(raw,version){
  const fail=()=>{throw Error('きろくの なかみが こわれているよ。いまの きろくは かわらないよ。')};
  if(!object(raw))fail();const known=Object.keys(loadProgress(null));
  if(Object.keys(raw).some(k=>!known.includes(k)))fail();
- if((version===2?known:['wins','badges','avatar']).some(k=>!Object.hasOwn(raw,k)))fail();
+ if((version===3?known:version===2?known.filter(k=>!['appearance','teacherMet'].includes(k)):['wins','badges','avatar']).some(k=>!Object.hasOwn(raw,k)))fail();
  const has=k=>Object.hasOwn(raw,k);
  const array=(key,test,length=null)=>{if(!has(key))return;const a=raw[key];if(!Array.isArray(a)||(length!==null&&a.length!==length)||a.some(x=>!test(x)))fail()};
  const strings=key=>{array(key,x=>typeof x==='string'&&x.length>0);if(has(key)&&new Set(raw[key]).size!==raw[key].length)fail()};
  for(const [key,length] of [['wins',4],['sideWins',2],['challengeWins',2],['challengeGames',2]])array(key,number,length);
  for(const key of ['foodSpent','bonusStars'])if(has(key)&&!number(raw[key]))fail();
- for(const key of ['sound','teacherWin','teacherLongWin'])if(has(key)&&typeof raw[key]!=='boolean')fail();
+ for(const key of ['sound','teacherWin','teacherLongWin','teacherMet'])if(has(key)&&typeof raw[key]!=='boolean')fail();
  for(const key of ['badges','owned','practiceDone'])strings(key);
  const eligible=SHOP_ITEMS.filter(x=>x.kind!=='food').map(x=>x.id);
  if(has('owned')&&raw.owned.some(id=>!eligible.includes(id)))fail();
  const mapNumbers=(key,ids,max=Number.MAX_SAFE_INTEGER)=>{if(!has(key))return;const value=raw[key];if(!object(value)||Object.entries(value).some(([id,n])=>!ids.includes(id)||!number(n)||n>max))fail()};
- mapNumbers('paid',raw.owned||[]);mapNumbers('food',SHOP_ITEMS.filter(x=>x.kind==='food').map(x=>x.id));mapNumbers('growth',AVATAR_IDS,GROWTH_MAX);
+ mapNumbers('paid',raw.owned||[]);mapNumbers('food',SHOP_ITEMS.filter(x=>x.kind==='food').map(x=>x.id));mapNumbers('growth',AVATAR_IDS,GROWTH_MAX);mapNumbers('appearance',AVATAR_IDS,GROWTH_NAMES.length-1);if(has('appearance')&&Object.keys(raw.appearance).some(id=>raw.growth?.[id]!==GROWTH_MAX))fail();
  if(has('memories')){if(!object(raw.memories))fail();for(const [id,m] of Object.entries(raw.memories)){if(!AVATAR_IDS.includes(id)||!object(m)||Object.entries(m).some(([k,n])=>!['games','wins','practice','fed'].includes(k)||!number(n)))fail()}}
  for(const key of ['notes','notesArchive'])if(has(key)){const a=raw[key];if(!Array.isArray(a))fail();for(const note of a){if(!object(note)||Object.keys(note).some(k=>!['board','hole'].includes(k)))fail();try{validate(note.board)}catch{fail()}if(terminal(note.board)!==null||!Number.isInteger(note.hole)||note.hole<0||note.hole>5||!note.board[note.hole])fail()}if(cleanNotes(a,key==='notes'?NOTE_LIMIT:Infinity).length!==a.length)fail()}
  if(has('tipProgress')){if(!object(raw.tipProgress))fail();for(const [id,indices] of Object.entries(raw.tipProgress)){if(!TIP_IDS.includes(id)||!Array.isArray(indices)||indices.some(i=>!Number.isInteger(i)||i<0||i>7)||new Set(indices).size!==indices.length)fail()}}
@@ -174,14 +187,14 @@ function validateProgressRecord(raw,version){
  for(const key of ['clothes','accessory','background','boardTheme','stoneTheme'])if(has(key)&&p[key]!==raw[key])fail();
  // All keys in current dictionaries are required in current exports. Legacy
 // v1 allows sparse dictionaries, so old food/avatars receive zero defaults.
- if(version===2){for(const key of ['paid','food','growth','memories','tipProgress']){if(Object.keys(raw[key]).length!==Object.keys(p[key]).length)fail()}for(const m of Object.values(raw.memories))if(Object.keys(m).length!==4)fail()}
+ if(version>=2){for(const key of ['paid','food','growth','memories','tipProgress']){if(Object.keys(raw[key]).length!==Object.keys(p[key]).length)fail()}for(const m of Object.values(raw.memories))if(Object.keys(m).length!==4)fail()}
  return p;
 }
 export function exportProgress(progress){validateProgressRecord(progress,RECORD_VERSION);return JSON.stringify({format:RECORD_FORMAT,version:RECORD_VERSION,progress},null,2)}
 export function parseProgress(text){
  let envelope;try{envelope=JSON.parse(text)}catch{throw Error('きろくを よめないよ。ファイルや もじを たしかめてね。')}
  if(!envelope||envelope.format!==RECORD_FORMAT||!Object.hasOwn(envelope,'progress'))throw Error('マンカラの もりの きろくでは ないよ。');
- if(![1,RECORD_VERSION].includes(envelope.version))throw Error('この きろくの ばんは まだ よめないよ。');
+ if(![1,2,RECORD_VERSION].includes(envelope.version))throw Error('この きろくの ばんは まだ よめないよ。');
  return validateProgressRecord(envelope.progress,envelope.version);
 }
 export const LESSONS=[
@@ -192,4 +205,4 @@ export const LESSONS=[
 ];
 
 // The old wins+badges formula is the migration baseline; only new bonuses are added.
-export function recordWin(progress,level,turn,n){const reward=winReward(level,n);progress.wins[level]++;progress.sideWins[turn]++;progress.bonusStars+=reward-1;if(level===3){progress.teacherWin=true;if(n===4)progress.teacherLongWin=true}return reward}
+export function recordWin(progress,level,turn,n){const reward=winReward(level,n);progress.wins[level]++;if(level>=2)progress.teacherMet=true;progress.sideWins[turn]++;progress.bonusStars+=reward-1;if(level===3){progress.teacherWin=true;if(n===4)progress.teacherLongWin=true}return reward}
