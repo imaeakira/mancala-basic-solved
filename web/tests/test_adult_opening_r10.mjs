@@ -41,10 +41,10 @@ test('sixth opening ply without full table stays unknown; unknowns never become 
  assert.equal(a.acts,null);assert.ok(a.pending);await a.pending;assert.equal(a.value,null);assert.ok(a.acts.some(x=>x.value===null));
  const alternatives=adultOpeningChoices(a.acts,0,'strategy');assert.deepEqual(alternatives,a.acts);
 });
-test('winning side picks a confirmed winning branch, opponent keeps all replies, and all mode keeps every move',()=>{
+test('winning side can pick every confirmed winning branch, opponent keeps all replies, and all mode keeps every move',()=>{
  const acts=[{hole:0,value:1},{hole:2,value:null},{hole:3,value:1},{hole:4,value:0}];
- assert.deepEqual(adultOpeningChoices(acts,0,'strategy'),[acts[2]]);
- assert.deepEqual(adultOpeningChoices(acts,0,'strategy',1),[acts[0]]);
+ assert.deepEqual(adultOpeningChoices(acts,0,'strategy'),[acts[0],acts[2]]);
+ assert.deepEqual(adultOpeningChoices(acts,0,'strategy',1),[acts[0],acts[2]]);
  assert.equal(adultOpeningChoices(acts,1,'strategy'),acts);
  assert.equal(adultOpeningChoices(acts,0,'all'),acts);
  assert.deepEqual(adultOpeningChoices(null,0,'strategy'),[]);

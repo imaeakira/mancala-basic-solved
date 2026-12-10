@@ -68,9 +68,9 @@ def run():
             b=launch(pw);p=b.new_page(viewport={'width':1366,'height':900},reduced_motion='reduce');boot(p)
             expect(p.locator('#coverage')).to_contain_text('225,792,840');assert not any(u.endswith('/research.json') for u in reads)
             go(p,'results');expect(p.locator('#result-first h2')).to_have_text('1. 初期盤面は先手の勝ち');expect(p.locator('.result-first-choice')).to_have_count(10);expect(p.locator('.result-first-choice.is-win')).to_have_count(2);assert sum(u.endswith('/research.json') for u in reads)==1
-            first=p.locator('#result-first');opening=p.locator('#result-opening');assert_path(p,'');first.get_by_role('button',name='3 → 5 先手 勝ち').click();board,turn,goals=assert_path(p,'35');expect(opening.locator('.status')).to_contain_text('先手が勝つ');assert opening.get_by_label('木の範囲').input_value()=='all';assert opening.locator('.result-branch:enabled').count()==6
+            first=p.locator('#result-first');opening=p.locator('#result-opening');assert_path(p,'');first.get_by_role('button',name='3 → 5 先手 勝ち').click();board,turn,goals=assert_path(p,'35');expect(opening.locator('.status')).to_contain_text('先手が勝つ');assert opening.get_by_label('木の範囲').input_value()=='strategy';assert opening.locator('.result-branch:enabled').count()==6
             first.get_by_role('button',name='3 → 6 先手 勝ち').click();assert_path(p,'36');expect(opening.get_by_label('木の範囲')).to_have_value('strategy');expect(opening.locator('.result-branch:enabled')).to_have_count(6)
-            opening.get_by_role('button',name='1手戻る').click();assert_path(p,'3');expect(opening.locator('.result-branch:enabled')).to_have_count(1);opening.locator('.result-branch:enabled').click();assert_path(p,'36');opening.locator('.result-branch:enabled').first.click();assert_path(p,'361');opening.locator('.result-branch:enabled').click();assert_path(p,'3615');opening.locator('.result-branch:enabled').first.click();assert_path(p,'36151');expect(opening.locator('.result-opening-view')).to_have_attribute('data-source','prepared');assert opening.locator('.result-branch:enabled').count()>0
+            opening.get_by_role('button',name='1手戻る').click();assert_path(p,'3');expect(opening.locator('.result-branch:enabled')).to_have_count(2);opening.locator('.result-branch[data-hole="5"]:enabled').click();assert_path(p,'36');opening.locator('.result-branch:enabled').first.click();assert_path(p,'361');opening.locator('.result-branch[data-hole="4"]:enabled').click();assert_path(p,'3615');opening.locator('.result-branch:enabled').first.click();assert_path(p,'36151');expect(opening.locator('.result-opening-view')).to_have_attribute('data-source','prepared');assert opening.locator('.result-branch:enabled').count()>0
             print('PASS lazy load, first-turn outcomes, exact boards, all replies and prepared depth remains playable')
             first.get_by_role('button',name='3 → 5 先手 勝ち').click();assert_path(p,'35');opening.get_by_role('button',name='先手側で続きを体験').click();expect(p.locator('.puzzle-stage')).to_have_attribute('data-problem-id','研究：3 → 5');expect(p.locator('.puzzle-evaluation')).to_contain_text('あなたが勝てる');assert snap(p.locator('.puzzle-stage .board'))==expected_ring(board,turn,goals);p.get_by_role('button',name='1手進む').click();expect(p.locator('.puzzle-history span')).to_have_count(1);expect(p.locator('.puzzle-unavailable')).to_be_visible();expect(p.locator('.puzzle-evaluation')).to_contain_text('未確認');expect(p.get_by_role('button',name='最後まで自動で進める')).to_be_disabled();p.get_by_role('button',name='1手戻る').click();expect(p.locator('.puzzle-evaluation')).to_contain_text('あなたが勝てる');p.get_by_role('button',name='研究結果へ戻る').click();expect(first).to_be_visible();assert sum(u.endswith('/research.json') for u in reads)==1;print('PASS start from known losing side, exact root, missing larger table pauses without guessing, return')
             heur=p.locator('#result-heuristics');expect(heur.locator('.result-rate-row')).to_have_count(9)
@@ -92,6 +92,7 @@ def run():
             heur.get_by_label('比べる盤の集め方').select_option('endgame_all');expect(heur.locator('.result-source-note')).to_contain_text('初期盤面から到達可能かどうかを問わず')
             end=p.locator('#result-endgame');expect(end).to_contain_text('規則2　相手が次の手番で勝つ手を避ける')
             endrows=[r for r in data['endgame'] if r[1]]
+            end.locator('.endgame-detail > summary').click()
             expect(end.locator('.result-endgame-table tbody tr')).to_have_count(len(endrows))
             for index,row in enumerate(endrows):
                 cells=end.locator('.result-endgame-table tbody tr').nth(index)
@@ -124,6 +125,10 @@ def run():
             heur.get_by_label('比べる盤の集め方').select_option('walk_mixed');heur.get_by_label('盤上の石数').fill('20');heur.get_by_label('盤上の石数').press('Tab')
             for width,height,label in [(1366,657,'pc'),(390,844,'phone')]:
                 p.set_viewport_size({'width':width,'height':height});first.get_by_role('button',name='3 → 6 先手 勝ち').click();expect(opening).to_be_visible();no_overflow(p)
+                # The results view is rebuilt on return from a puzzle. Open its
+                # optional numerical details again before measuring or shooting.
+                if end.locator('.endgame-detail').get_attribute('open') is None:
+                    end.locator('.endgame-detail > summary').click()
                 # Seven/six-row summaries fit as a whole: internal clipping must
                 # never hide the last row or its percentage on a short desktop.
                 for selector in ('.result-endgame-table', '.result-reachable-table'):

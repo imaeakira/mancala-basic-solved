@@ -136,7 +136,7 @@ def run():
                 for tab in ('play','practice','learn','research'):
                     go(page,tab);entry_geometry(page,tab)
                     if tag!='landscape':
-                        controls={'play':['新しい対局','小さい表で試す'],'practice':['新しい対局','小さい表で試す'],'learn':['答えを見る','もう一度','次のルール'],'research':['初期盤面','小さい表の局面']}[tab]
+                        controls={'play':['新規対局開始','途中盤面から開始'],'practice':['新規対局開始','練習用の盤面'],'learn':['答えを見る','もう一度','次のルール'],'research':['初期盤面','小さい表の局面']}[tab]
                         m[tab]={title:check_rect(page.get_by_role('button',name=title,exact=True),(tag,tab,title)) for title in controls}
                         indicator={'play':'.game-event','practice':'.game-event','learn':'.lesson-panel > .status','research':'.research-position-value'}[tab]
                         m[tab]['evaluation']=check_rect(page.locator(indicator).first,(tag,tab,indicator))

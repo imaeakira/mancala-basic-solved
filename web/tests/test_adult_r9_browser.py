@@ -93,7 +93,7 @@ def run():
                 expect(p.locator('.history span')).to_have_count(3)
                 expect(p.get_by_text('相手の直前の判断：入門：ランダム')).to_be_visible()
                 # Explicit start applies both values, and only then schedules the first AI move.
-                button(p,'新しい対局').click();labels(p,'後手','中級')
+                button(p,'新規対局開始').click();labels(p,'後手','中級')
                 expect(p.locator('.history span')).to_have_count(0)
                 p.wait_for_function('window.__aiQueue.length===1')
                 p.evaluate('window.__releaseAI()')
@@ -111,7 +111,7 @@ def run():
             advance(p,2000);thaw(p);ready(p);child,same,last,goals=sow(INITIAL,2)
             assert same and ring(p.locator('.board'))==list(child[:6])+[goals[0]]+list(child[6:])+[goals[1]]
             labels(p,'先手','入門')
-            button(p,'小さい表で試す').click();labels(p,'後手','初級')
+            button(p,'途中盤面から開始').click();labels(p,'後手','初級')
             p.close();print('PASS frozen animation and explicit small-table start',flush=True)
             p=b.new_page(viewport={'width':1366,'height':900},reduced_motion='reduce',accept_downloads=True);boot(p)
             # Import and end-result are not reset by selectors.
@@ -120,7 +120,7 @@ def run():
             expect(p.locator('.game-stage')).to_have_class(re.compile('victory'));before=snap(p);choices(p,1,3)
             assert snap(p)==before and record(p)['moves']==[6]
             expect(p.locator('.event-text')).to_have_text('あなたの勝ち')
-            go(p,'practice');button(p,'小さい表で試す').click()
+            go(p,'practice');button(p,'練習用の盤面').click()
             button(p,'ヒントを表示').click();expect(p.locator('.actions .tag').first).to_be_visible()
             before=snap(p);p.get_by_label('演出の速さ').select_option('fast');assert snap(p)==before
             p.get_by_label('ヒント表示').select_option('always');assert snap(p)==before
@@ -150,6 +150,7 @@ def run():
             button(p,'選んだ木を開く').click();expect(p.get_by_text('深さ 0着手（4着手まで事前に用意）',exact=False)).to_be_visible()
             go(p,'results');first=p.locator('#result-first');opening=p.locator('#result-opening')
             first.get_by_role('button',name='3 → 5 先手 勝ち').click()
+            opening.get_by_label('木の範囲').select_option('all');opening.get_by_role('button',name='範囲を切り替える').click()
             old=ring(opening.locator('.board'));path=opening.locator('.result-path').inner_text()
             opening.get_by_label('木の範囲').select_option('strategy')
             assert ring(opening.locator('.board'))==old and opening.locator('.result-path').inner_text()==path

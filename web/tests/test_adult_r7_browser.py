@@ -85,9 +85,9 @@ def run():
                 p=b.new_page(viewport={'width':w,'height':h},device_scale_factor=1,is_mobile=touch,has_touch=touch);boot(p);freeze(p);import_board(p,human=int(touch),turn=int(touch));win(p)
                 assert starts(p)==1 and notes(p)==[523.25,659.25,783.99],(starts(p),notes(p));reports.append(dict(name=name,**show_middle(p)))
                 p.evaluate('window.scrollTo(0,0)');p.screenshot(path=str(OUT/(name+'_victory_during.png')));end_light(p);p.screenshot(path=str(OUT/(name+'_victory_after.png')))
-                expect(p.get_by_role('button',name='新しい対局')).to_be_enabled();p.locator('nav [data-tab=learn]').click();expect(p.locator('h1')).to_contain_text('ルール');p.locator('nav [data-tab=play]').click();expect(p.locator('.game-stage.victory')).to_be_visible();assert starts(p)==1 and p.locator('.victory-light').count()==0
+                expect(p.get_by_role('button',name='新規対局開始')).to_be_enabled();p.locator('nav [data-tab=learn]').click();expect(p.locator('h1')).to_contain_text('ルール');p.locator('nav [data-tab=play]').click();expect(p.locator('.game-stage.victory')).to_be_visible();assert starts(p)==1 and p.locator('.victory-light').count()==0
                 p.get_by_role('button',name='待った').click();expect(p.locator('.game-stage.finished')).to_have_count(0);win(p);assert starts(p)==2
-                p.get_by_role('button',name='新しい対局').click();expect(p.locator('.victory-light')).to_have_count(0);expect(p.locator('.game-stage.finished')).to_have_count(0);thaw(p);p.close();print(f'PASS {name}: win, one-shot light, chord, undo, new game',flush=True)
+                p.get_by_role('button',name='新規対局開始').click();expect(p.locator('.victory-light')).to_have_count(0);expect(p.locator('.game-stage.finished')).to_have_count(0);thaw(p);p.close();print(f'PASS {name}: win, one-shot light, chord, undo, new game',flush=True)
             p=b.new_page(viewport={'width':1366,'height':657});boot(p);freeze(p)
             p.get_by_role('button',name='音：オン').click();import_board(p);win(p);show_middle(p);assert not notes(p)
             p.get_by_label('演出の速さ').select_option('instant');expect(p.locator('.victory-light')).to_have_count(0);p.get_by_role('button',name='音：オフ').click();import_board(p);win(p,False);assert starts(p)==1 and not notes(p)

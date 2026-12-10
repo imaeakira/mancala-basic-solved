@@ -69,7 +69,7 @@ def match_views(harness, browser, width, height, tag, mobile):
     # Do not let the opponent's timer run during the second-seat orientation check.
     page.evaluate('''()=>{const native=window.setTimeout;window.setTimeout=(fn,ms,...args)=>ms===180?0:native(fn,ms,...args)}''')
     page.locator('.match-controls select').nth(0).select_option('1')
-    page.get_by_role('button', name='新しい対局', exact=True).click()
+    page.get_by_role('button', name='新規対局開始', exact=True).click()
     board = page.locator('.game-stage .board')
     board_numbers(board, 1)
     shot(page, tag + '_game_second')

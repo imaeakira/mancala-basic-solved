@@ -107,13 +107,13 @@ def run():
             finished_move(p);ready(p);assert ring(p)==work and mark(p)==[6];expect(p.locator('.game-event')).to_contain_text('連続着手');shot(p,'sow_07_again',True)
             print('PASS actual animated drops, each displayed ring, final own-goal mark and extra turn; controlled clock')
             # Keyboard skip during a flight; exact once and focus restoration.
-            p.get_by_role('button',name='新しい対局').click();p.locator('.board [data-slot="2"]').click();advance(p,0);advance(p,285);expect(p.locator('.flying-stone.visible')).to_have_count(1)
+            p.get_by_role('button',name='新規対局開始').click();p.locator('.board [data-slot="2"]').click();advance(p,0);advance(p,285);expect(p.locator('.flying-stone.visible')).to_have_count(1)
             skip=p.get_by_role('button',name='演出を飛ばす');skip.focus();skip.press('Enter');finished_move(p);assert ring(p)==work;assert p.locator('.history span').count()==1
             assert p.locator('.board .pit:focus').count()==1;assert advance(p,10000)==0
             p.get_by_role('button',name='待った').click();assert ring(p)==expected(INITIAL,[0,0],0)
             print('PASS keyboard skip, one commit, focus restored and undo')
             # Reset/undo/nav cancel pending animation; deliberately advance a stale clock.
-            for label in ['新しい対局','待った']:
+            for label in ['新規対局開始','待った']:
                 p.locator('.board [data-slot="2"]').click();advance(p,0);advance(p,200);expect(p.locator('.board.sowing')).to_have_count(1);p.get_by_role('button',name=label).click();assert advance(p,10000)==0;assert ring(p)==expected(INITIAL,[0,0],0);assert p.locator('.history span').count()==0
             p.locator('.board [data-slot="2"]').click();advance(p,0);advance(p,200);expect(p.locator('.board.sowing')).to_have_count(1);p.locator('nav [data-tab=learn]').click();expect(p.locator('h1')).to_contain_text('ルール');assert advance(p,10000)==0;p.locator('nav [data-tab=play]').click();expect(p.locator('h1')).to_have_text('対局');ready(p);assert ring(p)==work and p.locator('.history span').count()==1
             p.get_by_role('button',name='待った').click();assert ring(p)==expected(INITIAL,[0,0],0)
@@ -157,7 +157,7 @@ def run():
             p.get_by_role('button',name='音：オン').click();expect(p.get_by_role('button',name='音：オフ')).to_have_attribute('aria-pressed','false');p.get_by_role('button',name='音：オフ').click();expect(p.get_by_role('button',name='音：オン')).to_have_attribute('aria-pressed','true')
             print('PASS touch, speed change mid-move, mute control')
             # All data fetches must be from configured local table or generated study content in this fixture.
-            p.get_by_role('button',name='小さい表で試す').click();p.get_by_role('button',name='ヒントを表示').click();expect(p.locator('.actions .tag').first).not_to_have_text('未確認');shot(p,'phone_hint')
+            p.get_by_role('button',name='途中盤面から開始').click();p.get_by_role('button',name='ヒントを表示').click();expect(p.locator('.actions .tag').first).not_to_have_text('未確認');shot(p,'phone_hint')
             p.locator('nav [data-tab=research]').click();p.get_by_role('button',name='小さい表の局面').click();expect(p.locator('.actions .tag').first).not_to_have_text('未確認');layout(p);shot(p,'phone_research')
             assert all(x.startswith(url) or x.startswith(('data:','blob:','about:')) for x in requests),requests
             assert all('/data/' in x or '/content/' in x for x in http_requests),http_requests

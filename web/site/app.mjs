@@ -4,7 +4,31 @@ import {chooseMove} from './ai.mjs';
 import {DATA_BASE,FALLBACK_BASE,FALLBACK_MAX,GITHUB_URL,ARTICLE_URL} from './config.mjs';
 const table=new Table(DATA_BASE,{fallbackBase:FALLBACK_BASE,fallbackMax:FALLBACK_MAX,onBusy:msg=>{if(msg)document.querySelector('#coverage').textContent=msg;else coverage()}}), page=globalThis.document?.querySelector('#page'), nav=globalThis.document?.querySelector('#nav');
 const SAMPLE=[0,0,1,0,1,2,0,0,0,2,0,2];
-const names=['先手','後手'], labels=['入門：ランダム','初級：連続着手','中級：4手先を読む','上級：確定勝ち＋難しい応手','達人：勝敗表'];
+const names=['先手','後手'];
+export const adultOpponentLevels=Object.freeze([
+ {label:'入門：ランダム',detail:'指せる穴から毎回同じ確率で選びます。'},
+ {label:'初級：連続手優先',detail:'1手で勝てる手を優先し、なければ連続手を優先します。その候補の中からランダムに選びます。どちらもなければ全合法手からランダムに選びます。'},
+ {label:'中級：4手先を読む',detail:'4着手先まで読み、終局の勝敗や自陣・相手の残石とゴールまでの距離を基に選びます。勝敗表による確定ではありません。'},
+ {label:'上級：相手のミスも狙う',detail:'勝敗表で勝ち手が確認できれば選びます（1手で勝つ手を優先）。全手が負けなら、手番を渡す手のうち相手の負け手の割合が最も高い手を優先します。比較できる手がなければ最初の合法手を選びます。'},
+ {label:'達人：最善手を選ぶ',detail:'勝敗表で勝ち手が確認できれば選びます（1手で勝つ手を優先）。全手が負けなら最初の合法手を選びます。負けの局面から必ず勝てるわけではありません。'}
+]);
+const labels=adultOpponentLevels.map(x=>x.label);
+export const ADULT_RANDOM_MIN=12;
+// Sample a legal random walk, then select a nonterminal position within the local dense table.
+// The path is a witness, in model (zero-based, mover-relative) numbering; no table reads.
+export function adultRandomStart({min=ADULT_RANDOM_MIN,max=FALLBACK_MAX,previous=null,rng=Math.random}={}){
+ if(!Number.isInteger(min)||!Number.isInteger(max)||min<2||max<min||max>=48)throw Error('途中盤面の石数範囲が不正です。');
+ const previousKey=previous?.join(',');
+ for(let attempt=0;attempt<32;attempt++){
+  let board=INITIAL.slice();const path=[],candidates=[];
+  while(terminal(board)===null&&sum(board)>=min){
+   if(sum(board)<=max&&board.join(',')!==previousKey)candidates.push({board,path:path.slice()});
+   const legal=moves(board),m=legal[Math.floor(rng()*legal.length)];path.push(m.hole);board=m.board;
+  }
+  if(candidates.length)return candidates[Math.floor(rng()*candidates.length)];
+ }
+ throw Error('途中盤面を選べませんでした。もう一度お試しください。');
+}
 const fmt=n=>n.toLocaleString('ja-JP'), valueText=v=>v===1?'勝ち':v===0?'負け':'未確認', valueClass=v=>v===1?'wintext':v===0?'losstext':'unknown';
 function el(tag,cls='',text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
 function append(parent,...children){parent.append(...children.filter(x=>x!==null&&x!==undefined));return parent}
@@ -13,7 +37,7 @@ function btn(text,fn,cls='',disabled=false){const b=el('button',cls,text);b.type
 function select(label,items,value,fn){const l=el('label','',label),s=el('select');s.setAttribute('aria-label',label);for(const [v,t] of items){const o=el('option','',t);o.value=v;s.append(o)}s.value=String(value);s.onchange=()=>fn(s.value);return append(l,s)}
 function panel(title,...children){return append(el('section','panel'),title?el('h2','',title):null,...children)}
 function status(text,err=false){const e=el('div','status'+(err?' error':''),text);e.setAttribute('role','status');return e}
-function heading(k,title,desc){page.append(append(el('div','view-heading'),el('h1','',title),el('p','intro',desc)))}
+function heading(k,title){page.append(append(el('div','view-heading'),el('h1','',title)))}
 function layout(left,right){page.append(append(el('div','columns'),append(el('div','stack'),...left),append(el('div','stack'),...right)))}
 const DEFAULT_TAB='play';
 let active=DEFAULT_TAB,epoch=0,mountedMotion=null,mountedVictory=null;
@@ -202,7 +226,7 @@ function showLesson(answer=null){
  refresh();
 }
 function renderLearn(){
- heading('02 / LEARN','ルールを試す','先に自分の6つの穴を空にすれば勝ち。');
+ heading('02 / LEARN','ルール');
  const l=lessons[lessonIndex],m=sow(l.p,l.h),ok=lessonAnswer===m.last,motion=lessonMotion;
  const steps=el('div','lessonsteps'),short=['配る向き','自分側','相手側','一周後','勝ち方'];
  lessons.forEach((x,i)=>{const b=btn(`${i+1}. ${short[i]}`,()=>resetLesson(i));b.setAttribute('aria-label',`${i+1}. ${x.title}`);b.setAttribute('aria-current',i===lessonIndex?'true':'false');steps.append(b)});
@@ -245,12 +269,15 @@ async function importGame(g,file){if(!file)return;const rev=g.rev;try{if(file.si
 function scheduleAI(g){const tab=g.practice?'practice':'play';if(active!==tab||terminal(g.board)!==null||g.turn===g.human||g.pending||g.checking||g.motion)return;const rev=g.rev,pending={rev};g.pending=pending;setTimeout(async()=>{if(g.pending!==pending||g.rev!==rev)return;try{const result=await chooseMove(g.board,g.level,table);if(g.pending!==pending||g.rev!==rev)return;g.pending=null;if(active!==tab)return;g.aiNote=result.note;if(result.move)commit(g,result.move)}catch(e){if(g.pending===pending&&g.rev===rev){g.pending=null;g.note='相手の処理に失敗：'+e.message;if(active===tab){const m=moves(g.board)[0];if(m){g.aiNote='代行：最初の合法手';commit(g,m)}}}}},180)}
 function scrollMatch(){if(window.matchMedia('(max-width: 900px)').matches)page.querySelector('.game-stage')?.scrollIntoView({block:'start',behavior:'instant'})}
 function renderGame(g,token){
- const tab=g.practice?'practice':'play';if(g.practice)heading('03 / TRAINING','自力で勝ち筋を維持する練習','先手で勝ち筋を維持する練習です。勝敗表を参照できない場合は「未確認」と表示します。');else page.append(append(el('div','match-heading'),el('h1','','対局'),el('p','intro','下段の穴を選んで対局。先に自陣を空にした人が勝ち。')));
+ const tab=g.practice?'practice':'play';if(g.practice)heading('03 / TRAINING','勝ち筋練習');else page.append(append(el('div','match-heading'),el('h1','','対局')));
  const motion=g.motion,over=terminal(g.board)!==null,human=g.turn===g.human&&!over&&!g.checking&&!g.pending&&!motion,show=g.hint==='always'||(g.hint==='ask'&&g.show),known=!motion&&show&&g.data?.rev===g.rev?g.data.acts:null;
  const controls=el('div','controls match-controls');if(!g.practice){
   append(controls,select(`次の自分の手番（今：${names[g.human]}）`,[[0,'先手'],[1,'後手']],g.nextHuman,v=>{g.nextHuman=+v}),
    select(`次の対局相手（今：${labels[g.level].split('：')[0]}）`,labels.map((x,i)=>[i,x]),g.nextLevel,v=>{g.nextLevel=+v}));
- }controls.append(btn('新しい対局',()=>startGame(g),'primary'),btn('小さい表で試す',()=>startGame(g,SAMPLE.slice())));
+ }controls.append(btn('新規対局開始',()=>startGame(g),'primary'),g.practice?btn('練習用の盤面',()=>startGame(g,SAMPLE.slice())):btn('途中盤面から開始',()=>{
+  let selected;try{selected=adultRandomStart({previous:g.lastRandomStart})}catch(e){g.note=e.message;refresh();return}
+  g.lastRandomStart=selected.board.slice();startGame(g,selected.board);
+ }));
  const boardHolder=el('div','board-holder');let boardNode;
  const draw=acts=>{if(motion){boardNode=boardView(motion.before,{turn:motion.turn,bottom:g.human,relative:false,goals:motion.goals})}else boardNode=boardView(g.board,{turn:g.turn,bottom:g.human,relative:false,goals:g.goals,marks:g.mark,values:acts,onHole:human?h=>humanMove(g,h):null});
   const focus=document.activeElement?.closest('.board button');const slot=focus?.dataset.slot;boardHolder.replaceChildren(boardNode);if(slot!==undefined)boardNode.querySelector(`[data-slot="${slot}"]:enabled`)?.focus({preventScroll:true});};draw(known);
@@ -271,7 +298,7 @@ function renderGame(g,token){
  const hints=el('div');const fill=acts=>{hints.replaceChildren(el('p','',actionSummary(acts)),actionList(acts,human?h=>humanMove(g,h):null,true,{turn:g.turn,bottom:g.human}));for(const reason of new Set(acts.map(x=>x.reason).filter(x=>x?.includes('表の置き場が混んでいます')||x?.includes('同梱表で確定'))))hints.append(el('p','note',reason));if(acts.some(x=>x.value===null))hints.append(el('p','note','未確認は勝ち負けのどちらでもありません。表を取得できない局面でも対局は続けられます。'));draw(acts)};
  if(motion)hints.append(el('p','small','配り終えてから勝敗を確認できます。'));else if(show){if(known)fill(known);else{hints.append(el('p','small','勝敗表を読み込み中…'));const rev=g.rev;table.actions(g.board).then(acts=>{if(g.rev===rev&&alive(token,tab)){g.data={rev,acts};fill(acts)}})}}else hints.append(el('p','small',over?'対局は終了しました。':'答えを表示すると、現在の手番から見た各着手の勝敗を確認できます。'));
  const feedback=g.note?status(g.note,g.note.includes('未確認')||g.note.includes('勝ち筋を失う')):null;feedback?.classList.add('game-feedback');
- layout([panel(null,controls,feedback,stage,append(el('div','controls experience-controls'),speed,sound),motionQuery?.matches?el('p','small','端末の設定により配る動きを省略します。'):null,el('p','small','下段はあなたの陣です。穴とゴールの番号は公式マニュアルと同じです。'),g.aiNote?el('p','note',`相手の直前の判断：${g.aiNote}`):null,append(el('div','controls record-controls'),btn('待った',()=>undo(g),'',!g.history.length),btn('棋譜を書き出す',()=>exportGame(g)),btn('棋譜を読み込む',()=>file.click()),file)),panel('着手の記録',history)], [panel('次の一手',append(el('div','controls'),select('ヒント表示',[['always','常に'],['ask','求めた時だけ'],['off','なし']],g.hint,v=>{g.hint=v;g.show=false;refresh()}),btn(show?'答えを隠す':'ヒントを表示',()=>{g.show=!show;g.hint='ask';refresh()},'',g.hint==='off'||over||!!motion),show&&!motion?btn('再取得',()=>{g.data=null;coverage();refresh()}):null),hints),append(el('details','panel match-explanation'),el('summary','',g.practice?'練習の約束':'強さの違い'),el('p','',g.practice?'負けと確定した手を選び、勝てる別の手がある場合は盤面を変えずに知らせます。未確認の手は断定せずに進めます。':'上級・達人は勝ち手が確認できれば必ずその手を選びます。表が不足していれば中級で代行します。上級の「難しい手」は人間の実測ではありません。'))]);
+ layout([panel(null,controls,feedback,stage,append(el('div','controls experience-controls'),speed,sound),motionQuery?.matches?el('p','small','端末の設定により配る動きを省略します。'):null,el('p','small','下段はあなたの陣です。穴とゴールの番号は公式マニュアルと同じです。'),g.aiNote?el('p','note',`相手の直前の判断：${g.aiNote}`):null,append(el('div','controls record-controls'),btn('待った',()=>undo(g),'',!g.history.length),btn('棋譜を書き出す',()=>exportGame(g)),btn('棋譜を読み込む',()=>file.click()),file)),panel('着手の記録',history)], [panel('次の一手',append(el('div','controls'),select('ヒント表示',[['always','常に'],['ask','求めた時だけ'],['off','なし']],g.hint,v=>{g.hint=v;g.show=false;refresh()}),btn(show?'答えを隠す':'ヒントを表示',()=>{g.show=!show;g.hint='ask';refresh()},'',g.hint==='off'||over||!!motion),show&&!motion?btn('再取得',()=>{g.data=null;coverage();refresh()}):null),hints),append(el('details','panel match-explanation'),el('summary','',g.practice?'練習の約束':'強さの違い'),g.practice?el('p','','負けと確定した手を選び、勝てる別の手がある場合は盤面を変えずに知らせます。未確認の手は断定せずに進めます。'):append(el('div','opponent-level-guide'),append(el('ul'),...adultOpponentLevels.map(x=>append(el('li'),el('strong','',x.label.split('：')[0]+'：'),el('span','',x.detail)))),el('p','note','上級・達人で勝ち手を確認できず、未確認の手がある場合は中級の読みで代行します。上級の相手の負け手の割合は、人間の実測ではありません。'),el('p','note',`途中盤面から開始：初期盤面から合法手をランダムに進め、${ADULT_RANDOM_MIN}〜${FALLBACK_MAX}石の非終局を選びます。盤面の一様抽出ではありません。その盤面の手番側を新しい対局の先手とし、両ゴールは0から数えます。`)))]);
  page.querySelector('.columns')?.classList.add('game-columns');
  if(motion){const view=animateAdultMove(boardNode,hand,detail,motion,()=>{if(g.motion!==motion)return;g.motion=null;refresh()});mountedMotion={finish:view.finish,cancel:()=>{view.cancel();if(g.motion===motion)g.motion=null}}}else{showVictory(stage,g);scheduleAI(g)}
 }
@@ -351,7 +378,7 @@ function puzzleMove(s,h,source,animate=true){
  refresh();
 }
 function renderPuzzles(token){
- heading('04 / PUZZLES',puzzle.study?'研究局面を試す':'次の一手','穴を選び、終局まで試せます。');
+ heading('04 / PUZZLES','勝ち手クイズ');
  const host=el('div','stack puzzle-host');page.append(host);host.append(panel(null,el('p','small','問題を読み込み中…')));
  (puzzle.study?Promise.resolve({puzzles:[]}):content('puzzles')).then(data=>{
   if(!alive(token,'puzzles'))return;
@@ -416,7 +443,7 @@ const research={mode:'edit',position:{board:[...INITIAL],goals:[0,0]},history:[]
 function setResearchPosition(board,goals=[0,0],note=''){
  research.position={board:board.slice(),goals:goals.slice()};research.history=[];research.note=note;research.mode='edit';
 }
-function renderResearch(token){heading('05 / EXPLORE','盤面を調べる',research.mode==='tree'?'先手を下段に固定します。下段は1〜6番、上段は8〜13番。左ゴールは14番、右ゴールは7番です。':'手番側は下段（1〜6番）、相手は上段（8〜13番）。');const modes=append(el('div','tabs'),btn('自由盤面',()=>{research.mode='edit';refresh()},research.mode==='edit'?'primary':''),btn('序盤の木',()=>{research.mode='tree';refresh()},research.mode==='tree'?'primary':''));modes.classList.add('research-modes');page.append(modes);if(research.mode==='tree'){renderTree(token);return}
+function renderResearch(token){heading('05 / EXPLORE','自由研究');const modes=append(el('div','tabs'),btn('自由盤面',()=>{research.mode='edit';refresh()},research.mode==='edit'?'primary':''),btn('序盤の木',()=>{research.mode='tree';refresh()},research.mode==='tree'?'primary':''));modes.classList.add('research-modes');page.append(modes);if(research.mode==='tree'){renderTree(token);return}
  const position=research.position,{board:p,goals}=position,inputs=[],positionValue=el('strong','research-position-value',terminal(p)===null?'勝敗表を確認中…':`手番側：${valueText(terminal(p))}（終局）`);positionValue.setAttribute('role','status');
  // The visual order mirrors boardView: top 6→1, bottom 1→6.
  // Store inputs by model index, not DOM order, so validate() always receives a then b.
@@ -474,11 +501,10 @@ export function adultTreeAnalysis(reader){
  };
 }
 const treeAnalysis=adultTreeAnalysis(table);
-export function adultOpeningChoices(acts,turn,mode,preparedChoice=null){
+export function adultOpeningChoices(acts,turn,mode){
  if(!acts)return [];
  if(mode==='all'||turn===1)return acts;
- if(preparedChoice)return acts.filter(a=>a.hole===preparedChoice-1);
- const wins=acts.filter(a=>a.value===1);return wins.length?[wins.at(-1)]:acts;
+ const wins=acts.filter(a=>a.value===1);return wins.length?wins:acts;
 }
 function researchActions(p,winning){return moves(p).map(m=>({...m,value:winning.includes(m.hole+1)?1:0,reason:'全48石の分析結果（生成時の表）'}))}
 const sourceLabels={reach_uniform:'到達可能な序盤局面を均等に抽出',walk_random:'ランダムに指す模擬対局',walk_mixed:'安全を重視する模擬対局',endgame_all:'8石以下の全配置'};
@@ -499,20 +525,20 @@ function openingResults(d){
  const state=resultsState,first=el('div','result-first-grid'),treeHost=el('div','result-opening-view');let drawId=0,localMotion=null;
  const root=d.tree[''],completed=d.first.filter(r=>r[1]),winning=completed.filter(r=>r[2]);
  const firstSection=resultSection('first','01 / FIRST TURN','初期盤面は'+(root[1]?'先手の勝ち':'後手の勝ち'),el('p','result-lead',`各穴${d.initial}石から、両者が最善手を続けた場合。最初の勝ち筋は ${root[2].split('').map(x=>`${x}番`).join('・')} から始まります。初回手番${completed.length}通りのうち、先手が勝てるのは ${winning.map(r=>pathText(r[0],d.initial)).join(' と ')} です。`),first,el('p','note','着手列の番号は盤に表示される番号です。先手の手は1〜6番、後手の手は8〜13番で表します。選ぶと「序盤の勝ち筋」の盤に反映されます。'));
- const treeSection=resultSection('opening','02 / OPENING','序盤の勝ち筋をたどる',el('p','','勝つ先手の手を1つ選んだ例と、相手のすべての応手を辿れます。全合法着手の木では、別の勝ち筋や間違えた手も試せます。'),treeHost);
+ const treeSection=resultSection('opening','02 / OPENING','序盤の勝ち筋をたどる',el('p','','先手のすべての勝ち手と、後手のすべての応手を辿れます。全合法着手の木では、負けの手も試せます。手番側とは、その局面で次に石を配る側で、先手とは限りません。'),treeHost);
  function draw(){
   localMotion?.cancel();localMotion=null;
   const serial=++drawId,path=state.path,node=d.tree[path],{board,turn,goals}=researchPosition(d.initial,path),over=terminal(board)!==null;
   const prepared=node?researchActions(board,[...node[2]].map(Number)):null,analysis=treeAnalysis.get(board,prepared),acts=analysis.acts;
-  const value=terminal(board)??node?.[1]??analysis.value,choice=state.mode==='strategy'?d.strategy[path]:null,allowed=over?[]:adultOpeningChoices(acts,turn,state.mode,choice);
+  const value=terminal(board)??node?.[1]??analysis.value,allowed=over?[]:adultOpeningChoices(acts,turn,state.mode);
   const current=()=>treeHost.isConnected&&active==='results'&&serial===drawId&&state.path===path;
   const experience=researchExperience();
   const choose=h=>{if(!current()||!allowed.some(a=>a.hole===h))return;const m=sow(board,h);if(state.mode==='strategy'&&turn===0&&acts.find(a=>a.hole===h).value!==1){state.mode='all';state.nextMode='all'}state.path+=String(h+1);treeHost.querySelector('.status').textContent='石を配っています…';researchSow(treeHost,boardNode,experience,board,goals,turn,m,draw);localMotion=mountedMotion};
-  first.replaceChildren(...completed.map(([p,,v])=>{const b=btn('',()=>{state.path=p;state.mode=p in d.strategy?'strategy':'all';state.nextMode=state.mode;draw();treeSection.scrollIntoView({block:'start'})},'result-first-choice '+(v?'is-win':'is-loss'));b.dataset.path=p;b.setAttribute('aria-pressed',String(path===p));append(b,el('strong','',pathText(p,d.initial)),el('span',v?'wintext':'losstext',v?'先手 勝ち':'先手 負け'));return b}));
-  const actionButtons=el('div','result-branch-grid');for(const a of acts||[]){const number=adultOfficialHoleNumber(a.hole,turn,0),available=allowed.includes(a),b=btn('',()=>choose(a.hole),'result-branch '+(a.value===1?'is-win':a.value===0?'is-loss':'is-unknown'),!available);b.dataset.number=String(number);b.dataset.hole=String(a.hole);append(b,el('strong','',`${number}番　${a.absent?'未収録':valueText(a.value)}`),el('span','small',available?(state.mode==='strategy'&&turn===0&&a.value===1?'この勝ち筋の手':moveKind(a)==='again'?'連続着手':'次の局面へ'):'全合法着手の木で試せます'));actionButtons.append(b)}
+  first.replaceChildren(...completed.map(([p,,v])=>{const b=btn('',()=>{state.path=p;state.mode=v?'strategy':'all';state.nextMode=state.mode;draw();treeSection.scrollIntoView({block:'start'})},'result-first-choice '+(v?'is-win':'is-loss'));b.dataset.path=p;b.setAttribute('aria-pressed',String(path===p));append(b,el('strong','',pathText(p,d.initial)),el('span',v?'wintext':'losstext',v?'先手 勝ち':'先手 負け'));return b}));
+  const actionButtons=el('div','result-branch-grid');for(const a of acts||[]){const number=adultOfficialHoleNumber(a.hole,turn,0),available=allowed.includes(a),b=btn('',()=>choose(a.hole),'result-branch '+(a.value===1?'is-win':a.value===0?'is-loss':'is-unknown'),!available);b.dataset.number=String(number);b.dataset.hole=String(a.hole);append(b,el('strong','',`${number}番　${a.absent?'未収録':valueText(a.value)}`),el('span','small',available?(state.mode==='strategy'&&turn===0&&a.value===1?'勝ち筋を維持する手':moveKind(a)==='again'?'連続着手':'次の局面へ'):'全合法着手の木で試せます'));actionButtons.append(b)}
   const seat=turn+1,firstWin=value===null?null:turn===0?value:1-value;
   const summary=over?`終局：${firstWin===1?'先手':'後手'}の勝ち（ルールで確定）`:analysis.pending?`手番：${names[turn]} ／ 勝敗表を確認中…`:value===null?`手番：${names[turn]} ／ 勝敗は未確認です。`:`手番：${names[turn]} ／ 手番側は${valueText(value)} ／ 最善手なら${firstWin?'先手':'後手'}が勝つ`;
-  const note=over?'自陣が空になったところで終局です。':analysis.pending?'この局面の各手を読み込んでいます。終わるまで少しお待ちください。':acts?.some(a=>a.value===null)?'読めない手の勝敗は未確認です。再取得するか、穴を自分で選んで先へ進めます。':state.mode==='strategy'?'先手は右端の勝ち手を1つ選び、後手はすべての応手を示します。最短・最長の手順ではありません。':'穴を選んで次の局面へ進めます。勝敗は、そこから両者が最善手を続けた場合の値です。';
+  const note=over?'自陣が空になったところで終局です。':analysis.pending?'この局面の各手を読み込んでいます。終わるまで少しお待ちください。':acts?.some(a=>a.value===null)?'読めない手の勝敗は未確認です。再取得するか、穴を自分で選んで先へ進めます。':state.mode==='strategy'?'先手はどの勝ち手でも選べます。後手はすべての応手を選べます。最短・最長の手順ではありません。':'穴を選んで次の局面へ進めます。勝敗は、そこから両者が最善手を続けた場合の値です。';
   const pathLabel=el('p','result-path',`${path.length>10?'… '+adultOfficialPathTail(Array(12).fill(d.initial),path,8):pathText(path,d.initial)}　${path.length}着手　${sum(board)}石`);pathLabel.title=pathText(path,d.initial);
   const boardNode=boardView(board,{turn,bottom:0,goals,relative:false,values:acts,onHole:choose,allowedHoles:allowed.map(a=>a.hole)});
   treeHost.setAttribute('aria-busy',String(!!analysis.pending));treeHost.dataset.depth=String(path.length);treeHost.dataset.source=analysis.source;
@@ -557,7 +583,15 @@ function accuracyResults(d){
 }
 function endgameResults(d){
  const portion=(part,total)=>append(el('div','result-count-rate'),el('span','',num(part)),el('small','',`全体の${pct(part/total)}`));
- return resultSection('endgame','04 / ENDGAME','終盤の確実な規則',append(el('div','result-certificates'),append(el('article'),el('strong','','規則1　今の手番で自陣を空にする'),el('p','','今の手番で自陣を空にできる手を選びます。続けて指す手を含み、必ず勝ち手です。')),append(el('article'),el('strong','','規則2　相手が次の手番で勝つ手を避ける'),el('p','','自分が勝たずに手番を渡し、相手がその手番で自陣を空にできる手は避けます。その手は必ず負け手です。指せる手がすべてこれに当たれば、その局面は負けです。'))),el('p','','2つの規則で分かる盤は限られます。下の表は、8石以下でまだ両陣に石がある盤をすべて数えたものです。初期盤面から到達可能かどうかを問わず、すべての局面を対象としています。'),el('p','note','割合の分母は、各行の「全体」です。「規則1で勝ち」は今の手番で勝てる局面、「規則2で負け」はどの手も相手の勝利を許す局面。「2規則では不明」は勝敗が不明という意味ではなく、この2つだけでは決められない盤です。'),resultTable(['石数','全体','規則1で勝ち','規則2で負け','2規則では不明'],d.endgame.filter(r=>r[1]).map(r=>[`${r[0]}石`,num(r[1]),portion(r[4],r[1]),portion(r[5],r[1]),portion(r[6],r[1])]),'result-endgame-table'));
+ const rows=d.endgame.filter(r=>r[1]),categories=['規則1で勝ち','規則2で負け','2規則では不明'];
+ const legend=append(el('div','endgame-legend'),...categories.map((label,i)=>append(el('span',''),el('i',`endgame-key endgame-k${i}`),el('span','',label))));
+ const chart=append(el('div','endgame-chart'),legend,...rows.map(r=>{
+  const bar=el('div','endgame-bar'),values=el('div','endgame-values');bar.setAttribute('aria-hidden','true');
+  [4,5,6].forEach((key,i)=>{const part=el('span',`endgame-k${i}`);part.style.width=`${100*r[key]/r[1]}%`;bar.append(part);const item=append(el('div','endgame-value'),append(el('span','endgame-category'),el('i',`endgame-key endgame-k${i}`),el('span','',categories[i])),el('strong','',pct(r[key]/r[1])),el('small','',`${num(r[key])}局面`));item.dataset.count=String(r[key]);values.append(item)});
+  const row=append(el('div','endgame-chart-row'),append(el('div','endgame-row-title'),el('strong','',`${r[0]}石`),el('span','',`全 ${num(r[1])}局面`)),bar,values);row.dataset.stones=String(r[0]);return row;
+ }));
+ const details=append(el('details','result-details endgame-detail'),el('summary','','数値の一覧を見る'),resultTable(['石数','全体',...categories],rows.map(r=>[`${r[0]}石`,num(r[1]),portion(r[4],r[1]),portion(r[5],r[1]),portion(r[6],r[1])]),'result-endgame-table'));
+ return resultSection('endgame','04 / ENDGAME','終盤の確実な規則',append(el('div','result-certificates'),append(el('article'),el('strong','','規則1　今の手番で自陣を空にする'),el('p','','今の手番で自陣を空にできる手を選びます。続けて指す手を含み、必ず勝ち手です。')),append(el('article'),el('strong','','規則2　相手が次の手番で勝つ手を避ける'),el('p','','自分が勝たずに手番を渡し、相手がその手番で自陣を空にできる手は避けます。その手は必ず負け手です。指せる手がすべてこれに当たれば、その局面は負けです。'))),el('p','','2つの規則で分かる盤は限られます。下のグラフは、8石以下でまだ両陣に石がある盤をすべて数えたものです。初期盤面から到達可能かどうかを問わず、すべての局面を対象としています。'),el('p','note','割合の分母は、各石数の全局面数です。「規則1で勝ち」は今の手番で勝てる局面、「規則2で負け」はどの手も相手の勝利を許す局面。「2規則では不明」は勝敗が不明という意味ではなく、この2つだけでは決められない盤です。'),chart,details);
 }
 function mistakesResults(d){
  const state=resultsState,host=el('div','result-mistake-view');
@@ -579,14 +613,14 @@ function populationResults(d,publication){
    el('p','note','42石以下の到達可能数は1つの道具による数え上げで、別の全規模の実装とは未照合です。43〜48石は別々の2つの実装の数と一致しています。'),
    append(el('details','result-details result-all-reachable'),el('summary','','0〜48石：到達可能な局面の一覧（49層）'),resultTable(['盤上','すべての並び','到達可能な局面','到達割合','手番側の勝ち割合'],all.layers.map(r=>[`${r.stones}石`,num(r.arrangements),num(r.positions),percent(r.positions,r.arrangements),percent(r.wins,r.positions)]),'result-full-reach-table'))):null;
 
- return resultSection('population','06 / POSITIONS','初期盤面から到達可能な局面',el('p','','各穴4個の初期盤面から、ルールに従って到達可能な盤を48石から0石まで数えています。先手・後手を区別せず、手番側から見た局面を数えています。手番側が最善手で勝てる盤の割合であり、先手の勝率や実戦で現れる頻度ではありません。'),full,el('p','note','公開の勝敗表は42石以下のすべての並びと、43〜48石の到達可能な局面だけを収録しています。以下は43〜48石の詳細です。'),resultTable(['盤上','到達可能な局面','うち手番側の勝ち'],reachable.map(r=>[`${r.stones}石`,num(r.positions),countRate(r.wins,r.positions)]),'result-reachable-table'),el('p','note',`43石の数には、片方の陣が空になった終局 ${num(reachable.find(x=>x.stones===43)?.terminal)}件を含みます。48石ではまだ石がゴールに入っていないため、両陣は24・24です。`),append(el('details','result-details'),el('summary','','両陣の石数の分かれ方'),resultTable(['盤上','手番側の石数の範囲','分かれ方'],splits),el('p','note','数えた局面が1つ以上ある分かれ方だけを載せています。範囲内の穴の並びがすべて実現する、という意味ではありません。')),append(el('details','result-details result-all-arrangements'),el('summary','',`${publication.dense_max}石以下：すべての配置（到達可能な局面を含む）`),el('p','result-population-caveat',`ここからは性質の違う集計です。${publication.dense_max}石以下は到達可能かどうかを問わず、石の並べ方をすべて収めています。初期盤面から到達可能な局面はすべてこの中に含まれます。表は両陣に石がある盤だけです。`),resultTable(['盤上','両陣に石がある全配置','うち手番側の勝ち'],low.map(r=>[`${r[0]}石`,num(r[1]),countRate(r[2],r[1])]),'result-all-positions-table')));
+ return resultSection('population','06 / POSITIONS','初期盤面から到達可能な局面',el('p','','各穴4個の初期盤面から、ルールに従って到達可能な盤を48石から0石まで数えています。先手・後手を区別せず、手番側から見た局面を数えています。手番側とは、その局面で次に石を配る側（終局では表の基準となる側）で、先手とは限りません。手番側が最善手で勝てる盤の割合であり、先手の勝率や実戦で現れる頻度ではありません。'),el('p','note','非終局では、勝ち手が1つでもあれば手番側の勝ち、すべての合法手が負け手なら負けです。ただし、この判定の仕組みだけで、集計で勝ちが多くなった理由まで確定するわけではありません。'),full,el('p','note','公開の勝敗表は42石以下のすべての並びと、43〜48石の到達可能な局面だけを収録しています。以下は43〜48石の詳細です。'),resultTable(['盤上','到達可能な局面','うち手番側の勝ち'],reachable.map(r=>[`${r.stones}石`,num(r.positions),countRate(r.wins,r.positions)]),'result-reachable-table'),el('p','note',`43石の数には、片方の陣が空になった終局 ${num(reachable.find(x=>x.stones===43)?.terminal)}件を含みます。48石ではまだ石がゴールに入っていないため、両陣は24・24です。`),append(el('details','result-details'),el('summary','','両陣の石数の分かれ方'),resultTable(['盤上','手番側の石数の範囲','分かれ方'],splits),el('p','note','数えた局面が1つ以上ある分かれ方だけを載せています。範囲内の穴の並びがすべて実現する、という意味ではありません。')),append(el('details','result-details result-all-arrangements'),el('summary','',`${publication.dense_max}石以下：すべての配置（到達可能な局面を含む）`),el('p','result-population-caveat',`ここからは性質の違う集計です。${publication.dense_max}石以下は到達可能かどうかを問わず、石の並べ方をすべて収めています。初期盤面から到達可能な局面はすべてこの中に含まれます。表は両陣に石がある盤だけです。`),resultTable(['盤上','両陣に石がある全配置','うち手番側の勝ち'],low.map(r=>[`${r[0]}石`,num(r[1]),countRate(r[2],r[1])]),'result-all-positions-table')));
 }
 function verificationResults(d){
  const link=el('a','','公開リポジトリ');link.href=GITHUB_URL||'https://github.com/imaeakira/mancala-basic-solved';link.rel='noopener noreferrer';
  return resultSection('verification','07 / SIMULATION','模擬対局の先後比較',el('p','','両者が同じ目安で指す模擬対局で、先手が何回勝つかを比べました。'),resultTable(['指し方','対局数','先手の勝ち','先手勝率'],d.seats.map(x=>[sourceLabels[x[0]],num(x[1]),num(x[2]),pct(x[4])]),'result-seat-table'),el('p','note','「ランダムに指す」は指せる穴を毎回同じ確率で選びます。「安全を重視」は80%で安全複合、20%でランダムに選びます。人間の実測勝率や、最善手を続けた時の勝率ではありません。'),append(el('details','result-details'),el('summary','','抽出による幅の目安を見る'),resultTable(['指し方','先手勝率の95%区間'],d.seats.map(x=>[sourceLabels[x[0]],ci(x[5],x[6])]))),append(el('p','note'),el('span','','解析と検証の詳しい資料は、'),link,el('span','','で公開しています。')));
 }
 function renderResults(token){
- heading('06 / RESULTS','全48石の研究結果','勝敗表に基づく結論と、盤面で確かめる攻略法。');const host=el('div','stack results-host');page.append(host);host.append(panel(null,el('p','small','研究結果を読み込み中…')));
+ heading('06 / RESULTS','研究結果');const host=el('div','stack results-host');page.append(host);host.append(panel(null,el('p','small','研究結果を読み込み中…')));
  Promise.all([content('research'),content('research-publication')]).then(([d,publication])=>{if(!alive(token,'results'))return;const sections=[...openingResults(d),accuracyResults(d),endgameResults(d),mistakesResults(d),populationResults(d,publication),verificationResults(d)];const links=el('div','result-index');sections.forEach(s=>links.append(btn(s.querySelector('h2').textContent,()=>s.scrollIntoView({block:'start'}))));host.replaceChildren(links,...sections)}).catch(e=>{if(alive(token,'results'))host.replaceChildren(panel(null,status(`研究結果を読めません：${e.message}`,true),btn('再取得',()=>refresh())))})
 }
 if(page&&nav){

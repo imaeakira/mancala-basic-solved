@@ -178,8 +178,8 @@ def lesson_titles(page):
 
 def primary_controls(page, tab):
     controls = {
-        'play': ('新しい対局',),
-        'practice': ('新しい対局',),
+        'play': ('新規対局開始',),
+        'practice': ('新規対局開始',),
         'learn': ('答えを見る', 'もう一度', '次のルール'),
         'puzzles': ('答えを見る', 'もう一度', '次の問題'),
         'research': ('初期盤面', '小さい表の局面'),
