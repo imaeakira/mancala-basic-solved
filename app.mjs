@@ -525,6 +525,17 @@ function openingResults(d){
  }
  draw();return [firstSection,treeSection];
 }
+function choiceResults(choice){
+ const rows=choice.rows,eligible=rows.filter(r=>r.choice_n>0);
+ const lower=eligible.length>0&&eligible.every(r=>r.rates.every(rate=>rate<r.random_expected));
+ const finding=lower?`${eligible.map(r=>r.n).every((n,i)=>n===eligible[0].n+i)?`${eligible[0].n}〜${eligible.at(-1).n}石`:`${eligible.map(r=>r.n).join('・')}石`}では、3つの目安はいずれもランダムに選ぶ期待値を下回っています。`:'石数ごとの正答率とランダムに選ぶ期待値を比べられます。';
+ const cell=(top,bottom)=>append(el('div','result-choice-pair'),el('span','',top),el('small','',bottom));
+ const table=resultTable(['石数','選び分け／勝ち手あり',...choice.rules.map(id=>ruleLabels[id]),'ランダム（期待値）'],rows.map(r=>[
+  `${r.n}石`,cell(num(r.choice_n),`／${num(r.winning_n)}`),...r.correct_n.map((hits,i)=>cell(num(hits),pct(r.rates[i]))),pct(r.random_expected)
+ ]),'result-choice-table');
+ const view=append(el('div','result-choice'),el('h3','','選び分けが要る盤だけの割合'),el('p','','「8石以下の全配置」のうち、勝ち手と負け手が混ざる盤だけを対象にします。到達可能な序盤局面や模擬対局では未集計です。'),el('p','note','左から、対象の盤数／勝ち手がある盤数、各目安の正答数と正答率、ランダムに選ぶ期待値。0〜2石では対象がなく、割合は — です。'),table,el('p','result-choice-finding',finding));
+ view.id='result-endgame-choice';return view;
+}
 function accuracyResults(d){
  const state=resultsState,host=el('div','result-accuracy-view');let trendOpen=false;
  const glossaryItems=append(el('ul','result-glossary-items'),...d.heuristic_rules.map((id,i)=>append(el('li'),el('strong','',`${ruleLabels[id]}：`),el('span','',ruleNotes[i]))));
@@ -542,7 +553,7 @@ function accuracyResults(d){
   host.replaceChildren(controls,el('p','note result-source-note',sourceNotes[state.source]),el('p','result-sample',`調べた盤 ${fmt(sample)}件 ／ うち勝ち手がある盤 ${fmt(winning)}件${mode==='census'?'（この範囲のすべて）':''}`),chart,more);
   if(focus)host.querySelector(`[data-stone-control="${focus}"]`)?.focus({preventScroll:true});
  }
- draw();return resultSection('heuristics','03 / HEURISTICS','指し方の目安はどこまで当たるか',el('p','','勝ち手がある盤で、その目安が勝ち手を選べた割合です。1着手ごとの値で、対局の勝率ではありません。まず目安の意味を確かめ、比べる盤の集め方と石数を選んでください。'),glossary,host,append(el('details','result-details'),el('summary','','割合と調べ方の補足'),el('p','','割合の分母（勝ち手がある盤）には、指せる穴が1つしかない盤や、どの穴を選んでも勝てる盤も含まれます。勝ち手と負け手を選び分ける必要がある盤だけの割合ではありません。'),el('p','','「ランダムに選ぶ」は、各盤での勝ち手の数÷指せる穴の数を平均した期待値です。各目安と同じ盤で比べています。'),el('p','','95%区間は、抽出した盤による数値の幅の目安です。目安の正答率はWilson、無作為の期待値はHoeffdingで求めています。すべて数えた範囲では両端が一致します。勝ち手がある盤が0件なら、割合は — と表示します。'),el('p','','序盤の盤は、盤ごとに同じ重みで、重複を許して抽出しています（小さい集合は全数）。模擬対局は、その石数に達した対局ごとに盤を1つ選びます。4つの集め方は混ぜずに比べています。')),el('p','note','人間の対局記録ではなく、常に通用する攻略法を示す値でもありません。'));
+ draw();return resultSection('heuristics','03 / HEURISTICS','指し方の目安はどこまで当たるか',el('p','','勝ち手がある盤で、その目安が勝ち手を選べた割合です。1着手ごとの値で、対局の勝率ではありません。まず目安の意味を確かめ、比べる盤の集め方と石数を選んでください。'),glossary,host,choiceResults(d.endgame_choice),append(el('details','result-details'),el('summary','','割合と調べ方の補足'),el('p','','割合の分母（勝ち手がある盤）には、指せる穴が1つしかない盤や、どの穴を選んでも勝てる盤も含まれます。勝ち手と負け手を選び分ける必要がある盤だけの割合ではありません。選び分けが必要な盤に限った割合は、直前の「選び分けが要る盤だけの割合」で確認できます（8石以下の全配置のみ）。'),el('p','','「ランダムに選ぶ」は、各盤での勝ち手の数÷指せる穴の数を平均した期待値です。各目安と同じ盤で比べています。'),el('p','','95%区間は、抽出した盤による数値の幅の目安です。目安の正答率はWilson、無作為の期待値はHoeffdingで求めています。すべて数えた範囲では両端が一致します。勝ち手がある盤が0件なら、割合は — と表示します。'),el('p','','序盤の盤は、盤ごとに同じ重みで、重複を許して抽出しています（小さい集合は全数）。模擬対局は、その石数に達した対局ごとに盤を1つ選びます。4つの集め方は混ぜずに比べています。')),el('p','note','人間の対局記録ではなく、常に通用する攻略法を示す値でもありません。'));
 }
 function endgameResults(d){
  const portion=(part,total)=>append(el('div','result-count-rate'),el('span','',num(part)),el('small','',`全体の${pct(part/total)}`));

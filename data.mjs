@@ -19,13 +19,13 @@ async function boundedJSON(r,limit=524288){
 async function inflate(enc,length){return boundedStream(new Blob([enc]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader(),length)}
 function retrySeconds(r){const rate=r.headers.get('RateLimit')||'',match=rate.match(/(?:^|;)\s*t\s*=\s*(\d+)/i);if(match)return Math.max(1,Number(match[1]));const retry=r.headers.get('Retry-After');if(retry&&/^\d+$/.test(retry))return Math.max(1,Number(retry));if(retry){const t=Date.parse(retry);if(Number.isFinite(t))return Math.max(1,Math.ceil((t-Date.now())/1000))}return 300}
 export class Table {
-  constructor(base,{fetcher=globalThis.fetch.bind(globalThis),cacheSize=128,timeout=8000,version=2,now=()=>Date.now(),fallbackBase=null,fallbackMax=20,fallbackSparseMin=null,onBusy=()=>{},folder=null,optimize=true,prefetch=null,persistent=true,prefetchRequests=12,prefetchBytes=1048576,prefetchPerMinute=64,prefetchBytesPerMinute=8388608,indexBase=null,indexSource=null,earlyBase=null,earlyMin=null}={}){
+  constructor(base,{fetcher=globalThis.fetch.bind(globalThis),cacheSize=128,timeout=8000,version=2,now=()=>Date.now(),fallbackBase=null,fallbackMax=20,fallbackSparseMin=null,onBusy=()=>{},folder=null,optimize=true,prefetch=null,prefetchActions=true,persistent=true,prefetchRequests=12,prefetchBytes=1048576,prefetchPerMinute=64,prefetchBytesPerMinute=8388608,indexBase=null,indexSource=null,earlyBase=null,earlyMin=null}={}){
     const clean=base.replace(/\/$/,''),configured=clean===DATA_BASE.replace(/\/$/,'')&&version===2;
     const directory=folder??(configured?DATA_FOLDER:`v${version}`);
     if(!/^[A-Za-z0-9_-]+$/.test(directory))throw Error('表のフォルダー名が不正');
     this.base=clean+`/${directory}/`;this.version=version;this.fetcher=fetcher;this.cacheSize=cacheSize;this.timeout=timeout;this.now=now;this.cache=new Map();this.inflight=new Map();this.urls=new Map();this.blockedUntil=0;this.manifestPromise=null;this.blocks=null;this.fallbackMax=fallbackMax;this.onBusy=onBusy;
     this.fallbackSparseMin=fallbackSparseMin??(configured?FALLBACK_SPARSE_MIN:49);
-    this.optimize=optimize;this.autoPrefetch=prefetch??(configured&&/^https:\/\/huggingface\.co\//.test(clean));
+    this.optimize=optimize;this.prefetchActions=prefetchActions;this.autoPrefetch=prefetch??(configured&&/^https:\/\/huggingface\.co\//.test(clean));
     this.prefetchLimits={requests:prefetchRequests,bytes:prefetchBytes,perMinute:prefetchPerMinute,bytesPerMinute:prefetchBytesPerMinute};
     this.prefetchWindow={since:now(),requests:0,bytes:0};this.prefetchGeneration=0;this.prefetchTimer=null;this.prefetchTask=Promise.resolve();this.preparedKey='';
     this.activeRequests=0;this.activeForeground=0;this.activeBackground=0;this.requestQueue=[];this.rangeQueue=[];this.rangeTimer=null;this.store=null;this.localIndexFailures=new Set();
@@ -226,15 +226,15 @@ export class Table {
       },work);
     },work);
   }
-  async lookup(p,{coverage=false,_work=null}={}){
+  async lookup(p,{coverage=false,_work=null,tableEvidence=false}={}){
     const t=terminal(p),{A,B,i}=locate(p);if(t!==null&&!coverage)return {value:t,reason:'ルールで確定'};
     // Complete bundled layers are authoritative; never consume remote quota for them.
     if(this.fallback&&(A+B<=this.fallbackMax||A+B>=this.fallbackSparseMin)){
-      const local=await this.fallback.lookup(p,{coverage});
+      const local=await this.fallback.lookup(p,{coverage,tableEvidence});
       return local.value===null?local:{...local,reason:`${local.reason}／同梱表で確定`,fallback:true};
     }
     if(this.early&&A+B>=this.earlyMin){
-      const early=await this.early.lookup(p,{coverage});
+      const early=await this.early.lookup(p,{coverage,tableEvidence});
       if(early.value!==null||early.absent)return early.absent?early:{...early,reason:`${early.reason}／序盤の同梱表で確定`,fallback:true};
       // A missing optional early file uses the ordinary immutable remote table.
     }
@@ -242,14 +242,14 @@ export class Table {
     try{await this.manifest(_work);const b=this.blocks.get(`${A},${B}`);if(!b)result={value:t,reason:t!==null?'ルールで確定（表に未収録）':'表に未収録'};
       else if(b.kind==='sparse'){
         let value=null;if(b.count){const index=await this.sparseIndex(b,_work),c=upper(index.first,i);if(c>=0){const {ids,bits}=await this.sparsePage(b,c,index,_work),j=upper(ids,i);if(j>=0&&ids[j]===i)value=(bits[j>>>3]>>(j%8))&1}}
-        result=value===null?{value:null,reason:ABSENT,absent:true}:{value,reason:'勝敗表'};
-      }else{const c=Math.floor(i/CHUNK),j=i%CHUNK,bytes=await this.chunk(b,c,_work);result={value:(bytes[Math.floor(j/8)]>>(j%8))&1,reason:'勝敗表'}}
+        result=value===null?{value:null,reason:ABSENT,absent:true}:{value,reason:'勝敗表',...(tableEvidence?{tableVerified:true}:{})};
+      }else{const c=Math.floor(i/CHUNK),j=i%CHUNK,bytes=await this.chunk(b,c,_work);result={value:(bytes[Math.floor(j/8)]>>(j%8))&1,reason:'勝敗表',...(tableEvidence?{tableVerified:true}:{})}}
     }catch(e){if(_work&&e.code==='PREFETCH_STOP')throw e;result={value:t,reason:`表を読めません：${e.message}${t!==null?'（ルールで確定）':''}`}}
     return result;
   }
-  async actions(p){
-    const result=await Promise.all(moves(p).map(async m=>{const r=await this.lookup(m.board);return {...m,value:actionValue(r.value,m.same),reason:r.reason,absent:r.absent}}));
-    if(this.autoPrefetch&&result.length&&result.every(m=>m.value!==null)){
+  async actions(p,{tableEvidence=false}={}){
+    const result=await Promise.all(moves(p).map(async m=>{const r=await this.lookup(m.board,{tableEvidence});return {...m,value:actionValue(r.value,m.same),reason:r.reason,absent:r.absent,...(tableEvidence?{tableVerified:r.tableVerified===true}:{})}}));
+    if(this.autoPrefetch&&this.prefetchActions&&result.length&&result.every(m=>m.value!==null)){
       // Only the I/O order changes: callers still receive the original hole
       // order. A proven winning continuation is the most useful first branch.
       const order=result.filter(m=>m.value===1).map(m=>m.hole);
@@ -267,7 +267,7 @@ export class Table {
     this.prefetchTimer=setTimeout(()=>{
       this.prefetchTimer=null;
       this.prefetchTask=this.prepare(board,{...options,_generation:generation}).catch(()=>{});
-    },80);
+    },options.delay??80);
     this.prefetchTimer.unref?.();
   }
   async prepare(p,{includeCurrent=true,depth=1,order=[],_generation=null}={}){
