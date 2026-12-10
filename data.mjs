@@ -19,7 +19,7 @@ async function boundedJSON(r,limit=524288){
 async function inflate(enc,length){return boundedStream(new Blob([enc]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader(),length)}
 function retrySeconds(r){const rate=r.headers.get('RateLimit')||'',match=rate.match(/(?:^|;)\s*t\s*=\s*(\d+)/i);if(match)return Math.max(1,Number(match[1]));const retry=r.headers.get('Retry-After');if(retry&&/^\d+$/.test(retry))return Math.max(1,Number(retry));if(retry){const t=Date.parse(retry);if(Number.isFinite(t))return Math.max(1,Math.ceil((t-Date.now())/1000))}return 300}
 export class Table {
-  constructor(base,{fetcher=globalThis.fetch.bind(globalThis),cacheSize=128,timeout=8000,version=2,now=()=>Date.now(),fallbackBase=null,fallbackMax=20,fallbackSparseMin=null,onBusy=()=>{},folder=null,optimize=true,prefetch=null,prefetchActions=true,persistent=true,prefetchRequests=12,prefetchBytes=1048576,prefetchPerMinute=64,prefetchBytesPerMinute=8388608,indexBase=null,indexSource=null,earlyBase=null,earlyMin=null}={}){
+  constructor(base,{fetcher=globalThis.fetch.bind(globalThis),cacheSize=128,timeout=8000,version=2,now=()=>Date.now(),fallbackBase=null,fallbackMax=20,fallbackSparseMin=null,onBusy=()=>{},folder=null,optimize=true,prefetch=null,prefetchActions=true,persistent=true,persistenceOptions=undefined,prefetchRequests=12,prefetchBytes=1048576,prefetchPerMinute=64,prefetchBytesPerMinute=8388608,indexBase=null,indexSource=null,earlyBase=null,earlyMin=null}={}){
     const clean=base.replace(/\/$/,''),configured=clean===DATA_BASE.replace(/\/$/,'')&&version===2;
     const directory=folder??(configured?DATA_FOLDER:`v${version}`);
     if(!/^[A-Za-z0-9_-]+$/.test(directory))throw Error('表のフォルダー名が不正');
@@ -36,7 +36,7 @@ export class Table {
     // may reject the import / IndexedDB; ordinary Range loading still works.
     this.persistenceReady=persistent?import('./table-cache.mjs').then(m=>{
       const namespace=m.pinnedTableNamespace(this.base,this.version);
-      if(namespace)this.store=m.createPersistentByteCache(namespace);
+      if(namespace)this.store=m.createPersistentByteCache(namespace,persistenceOptions);
       return this.store;
     }).catch(()=>null):Promise.resolve(null);
     this.fallback=fallbackBase&&fallbackBase.replace(/\/$/,'')!==clean?new Table(fallbackBase,{fetcher,cacheSize:32,timeout,version,now,folder:`v${version}`,optimize,prefetch:false,persistent:false}):null;

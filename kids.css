@@ -474,3 +474,8 @@ html.selection-active:has(.loss-controls .rewind-win:not([hidden])){--selection-
 .player .seat-mark{display:inline-block;margin-right:.35em;padding:1px .45em;border-radius:7px;font-weight:800;background:#e7dff5;color:#563d80}
 .player[data-same-avatar-seat="first"] .seat-mark{background:#dff1e8;color:#205c42}
 .player.opponent-thinking .turn-chip{background:#fff0d6;color:#714514;font-weight:800}
+
+/* R24: teacher art uses the same 64px slot as the other rewards. */
+.teacher-unlocked .mascot.sticker-art{flex:0 0 64px;width:64px;max-width:64px}
+.answer-actions[data-correct=true] .primary-action{flex:1 0 100%;font-size:clamp(18px,3vw,21px)}
+.answer-actions .tip-progress{flex:1 0 100%;margin:0}
