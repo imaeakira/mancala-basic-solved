@@ -479,3 +479,47 @@ html.selection-active:has(.loss-controls .rewind-win:not([hidden])){--selection-
 .teacher-unlocked .mascot.sticker-art{flex:0 0 64px;width:64px;max-width:64px}
 .answer-actions[data-correct=true] .primary-action{flex:1 0 100%;font-size:clamp(18px,3vw,21px)}
 .answer-actions .tip-progress{flex:1 0 100%;margin:0}
+
+/* R25: only interactive counting goals are enlarged; the ordinary match board
+   retains its original geometry. The grid owns the hit targets (no overlap). */
+@media(max-width:480px){
+ .count-answer-board[data-layout=side] .kid-board{grid-template-columns:44px repeat(6,minmax(0,1fr)) 44px}
+ .count-answer-board[data-layout=side] .kid-pit.goal{min-width:44px;min-height:44px}
+}
+@media(max-width:620px){
+ .shell[data-screen=home] .home-extras .home-card{flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:3px}
+ .shell[data-screen=home] .home-extras .home-card>span:last-child{text-align:center}
+}
+/* Four entrances in the first landscape viewport, including 568×320. */
+@media(orientation:landscape) and (max-height:520px){
+ .shell[data-screen=home] .home-hero{padding:4px 12px;gap:8px;min-height:0}
+ .shell[data-screen=home] .home-self{width:70px;max-width:30%;gap:0}
+ .shell[data-screen=home] .home-self .hero-art{width:56px;min-height:0}
+ .shell[data-screen=home] .home-self .self-caption{font-size:10px;line-height:1.1}
+ .shell[data-screen=home] .hero-copy h1{font-size:20px;line-height:1.15;white-space:normal}
+ .shell[data-screen=home] .hero-copy .eyebrow{font-size:11px;margin-bottom:0}
+ .shell[data-screen=home] .hero-copy p{font-size:12px;margin-top:0}
+ .shell[data-screen=home] .home-options{gap:6px;margin-top:6px;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .shell[data-screen=home] .home-options .home-card,.shell[data-screen=home] .home-options .home-card:first-child{min-height:65px;padding:3px 6px;gap:6px;flex-direction:row;align-items:center;justify-content:flex-start;text-align:left}
+ .shell[data-screen=home] .home-options .home-card .mascot,.shell[data-screen=home] .home-options .home-card .home-illustration{width:37px;min-height:0}
+ .shell[data-screen=home] .home-options .home-card strong{font-size:14px;line-height:1.15;word-break:normal;overflow-wrap:anywhere}
+ .shell[data-screen=home] .home-options .home-card .sub{font-size:11px;line-height:1.15;margin-top:2px}
+}
+/* A post-answer group starts with the feedback and the primary action, ahead
+   of stickers/extra explanations. Leave PC practice layout intact. */
+@media(max-width:620px),(orientation:landscape) and (max-height:520px){
+ .compact-result .game-message,.round-result .game-message{margin:4px 0;min-height:0;font-size:15px;line-height:1.4;padding:5px 8px;scroll-margin-top:3px}
+ .compact-result .game-message .mascot svg,.round-result .game-message .mascot svg{width:36px;height:36px}
+ .compact-result .answer-actions{margin:4px 0 8px;gap:4px}
+ .compact-result .answer-actions .primary-action{flex:1 0 100%;min-height:58px;margin:0}
+ .round-result .end-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:4px 0 8px}
+ .round-result .end-actions button{white-space:normal;min-width:0;font-size:14px;min-height:44px;padding:4px}
+ .round-result .end-actions .primary-action{font-size:17px}
+}
+.round-result .end-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.round-result .end-actions:empty{display:none}
+/* The existing fixed loss actions remain immediately tappable. The opponent
+   choice joins them; on very short displays three columns save vertical space. */
+.loss-controls{grid-template-columns:repeat(3,minmax(0,1fr))}
+.loss-controls:has(.rewind-win:not([hidden])){grid-template-columns:repeat(3,minmax(0,1fr))}
+.loss-controls button{white-space:normal;line-height:1.15;font-size:clamp(12px,3vw,18px)}

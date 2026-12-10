@@ -40,9 +40,9 @@ function status(text,err=false){const e=el('div','status'+(err?' error':''),text
 function heading(k,title){page.append(append(el('div','view-heading'),el('h1','',title)))}
 function layout(left,right){page.append(append(el('div','columns'),append(el('div','stack'),...left),append(el('div','stack'),...right)))}
 const DEFAULT_TAB='play';
-let active=DEFAULT_TAB,epoch=0,mountedMotion=null,mountedVictory=null;
+let active=DEFAULT_TAB,epoch=0,mountedMotion=null,mountedVictory=null,gameView=null;
 const alive=(token,tab)=>epoch===token&&active===tab;
-function refresh(){const token=++epoch;const oldFocus=document.activeElement;const keepBoardFocus=oldFocus?.matches('.board button:focus-visible,.skip-motion:focus-visible');if(mountedMotion){mountedMotion.cancel();mountedMotion=null}mountedVictory?.cancel();page.replaceChildren();document.body.dataset.tab=active;for(const b of nav.querySelectorAll('button')){if(b.dataset.tab===active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')}({learn:renderLearn,play:()=>renderGame(games.play,token),practice:()=>renderGame(games.practice,token),puzzles:()=>renderPuzzles(token),research:()=>renderResearch(token),results:()=>renderResults(token)})[active]();if(keepBoardFocus&&(active==='play'||active==='practice')){const target=page.querySelector('.skip-motion:not(:disabled),.board .pit:enabled');target?.focus({preventScroll:true})}}
+function refresh(){gameView=null;const token=++epoch;const oldFocus=document.activeElement;const keepBoardFocus=oldFocus?.matches('.board button:focus-visible,.skip-motion:focus-visible');if(mountedMotion){mountedMotion.cancel();mountedMotion=null}mountedVictory?.cancel();page.replaceChildren();document.body.dataset.tab=active;for(const b of nav.querySelectorAll('button')){if(b.dataset.tab===active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')}({learn:renderLearn,play:()=>renderGame(games.play,token),practice:()=>renderGame(games.practice,token),puzzles:()=>renderPuzzles(token),research:()=>renderResearch(token),results:()=>renderResults(token)})[active]();if(keepBoardFocus&&(active==='play'||active==='practice')){const target=page.querySelector('.skip-motion:not(:disabled),.board .pit:enabled');target?.focus({preventScroll:true})}}
 function openTab(t){if(!['learn','play','practice','puzzles','research','results'].includes(t))t=DEFAULT_TAB;if(active!==t){document.querySelector('.puzzle-list-dialog[open]')?.close();if(active==='play'||active==='practice')games[active].celebrate=false;if(active==='puzzles'&&puzzle.session)puzzle.session.celebrate=false}if(active==='puzzles'&&t!=='puzzles'&&puzzle.session){puzzle.session.auto=false;puzzle.session.paused=true}active=t;refresh();window.scrollTo(0,0)}
 if(nav)nav.onclick=e=>{const t=e.target.closest('button')?.dataset.tab;if(t){if(location.hash!==`#${t}`)location.hash=t;else openTab(t)}};
 globalThis.window?.addEventListener('hashchange',()=>openTab(location.hash.slice(1)));
@@ -146,6 +146,31 @@ function boardView(p,{turn=0,bottom=turn,goals=[0,0],onHole=null,onSlot=null,mar
  for(let h=0;h<6;h++){pit(bottom,h,h+2,3,display[h]);pit(top,h,7-h,2,display[h+6])}
  for(const player of [top,bottom]){const slot=player===turn?6:13,number=player===bottom?7:14;const b=btn('',onSlot?()=>onSlot(slot):()=>{},'goal '+(player===bottom?'bottom-goal':'top-goal')+(marks.includes(slot)?' mark':''),!onSlot);b.dataset.slot=slot;b.dataset.player=player;b.dataset.number=String(number);b.dataset.name=`${playerNames[player]}のゴール（${number}番）`;const stones=el('span','stones');stones.setAttribute('aria-hidden','true');append(b,el('span','goal-number',String(number)),el('span','goal-label','ゴール'),stones,el('span','count'));paintSlot(b,goals[player]);board.append(b)}return board
 }
+// A match keeps the same physical board and buttons throughout a move. Slot
+// numbers are mover-relative; player and hole are the stable physical keys.
+function updateMatchBoard(board,p,turn,bottom,goals,marks,values,onHole){
+ const display=turn===bottom?p:flip(p);
+ for(const [side,player] of [['top',1-bottom],['bottom',bottom]]){
+  const label=board.querySelector('.rowlabel.'+side);
+  label.querySelector('.seat-light').classList.toggle('lit',turn===player);
+  label.children[1].textContent=`${names[player]}の陣${turn===player?' ・手番':''}`;
+ }
+ for(const b of board.querySelectorAll('[data-slot]')){
+  const player=+b.dataset.player,isPit=b.classList.contains('pit'),h=+b.dataset.hole;
+  const slot=isPit?(player===turn?h:h+7):(player===turn?6:13);
+  const count=isPit?display[(player===bottom?0:6)+h]:goals[player];
+  const m=isPit&&player===turn?values?.find(v=>v.hole===h):null;
+  b.dataset.slot=String(slot);b.classList.toggle('mark',marks.includes(slot));
+  b.classList.toggle('win',m?.value===1);b.classList.toggle('loss',m?.value===0);
+  const evaluation=m?(m.absent?'未収録':valueText(m.value)):'';
+  const oldEval=b.querySelector('.hole-eval');
+  if(m?.value===1||m?.value===0){const text=m.value===1?'勝':'負';if(oldEval)oldEval.textContent=text;else b.append(el('span','hole-eval',text))}else oldEval?.remove();
+  const enabled=!!(isPit&&onHole&&player===turn&&count>0);
+  b.disabled=!enabled;b.onclick=enabled?()=>onHole(h):null;
+  if(+b.dataset.count!==count){b.dataset.evaluation=evaluation;paintSlot(b,count)}
+  else if(b.dataset.evaluation!==evaluation){b.dataset.evaluation=evaluation;b.setAttribute('aria-label',`${b.dataset.name}、石${count}個${evaluation?'、'+evaluation:''}`)}
+ }
+}
 // A single flying stone and a hand counter. Only changed holes are repainted on impact.
 // No state writes here: cancellation/skip can only dispose of the visual projection.
 function animateAdultMove(board,hand,detail,projection,done){
@@ -234,7 +259,8 @@ function renderLearn(){
  const dest=m.last===6?'7番（自分のゴール）':m.last===13?'14番（相手のゴール）':m.last<6?`${m.last+1}番（自分の穴）`:`${m.last+1}番（相手の穴）`;
  const msg=motion?'石を配っています。最後の石の行き先を確かめましょう。':lessonShown?`${ok?'正解！':lessonAnswer===null?'答え：':'そこではありません。最後は'} ${dest}。${{end:'自陣が空なので勝ちです。',again:'同じ人がもう一度着手します。',pass:'相手に手番が移ります。'}[moveKind(m)]}`:'最後の石が入る穴またはゴールを選んでください。';
  const hand=el('span','hand-count',motion?'手元 0 石':''),detail=el('span','motion-detail',motion?'石を配ります':lessonShown?'金色の輪：最後の石':`金色の輪の${l.h+1}番から配ります`),skip=btn('演出を飛ばす',()=>mountedMotion?.finish(),'skip-motion',!motion);skip.hidden=!motion;
- const stage=append(el('div','game-stage lesson-stage'),b,append(el('div','motion-strip'),hand,detail,skip));
+ const goalAnswer=(n,slot,side)=>{const button=btn(`${n}番 ゴール`,()=>showLesson(slot),'lesson-goal-answer '+side);button.setAttribute('aria-label',`${n}番のゴールを答える`);return button};
+ const stage=append(el('div','game-stage lesson-stage'),b,append(el('div','motion-strip'+(!lessonShown?' lesson-answer-strip':'')),!lessonShown?goalAnswer(14,13,'left'):null,hand,detail,skip,!lessonShown?goalAnswer(7,6,'right'):null));
  const actions=append(el('div','controls lesson-controls'),btn('答えを見る',()=>showLesson(),'',lessonShown),btn('もう一度',()=>resetLesson()),btn(lessonIndex===4?'対局に進む':'次のルール',()=>{if(lessonIndex===4)location.hash='play';else resetLesson(lessonIndex+1)},'primary'));
  const sound=btn(visualSettings.sound?'音：オン':'音：オフ',()=>toggleAdultSound(sound));sound.setAttribute('aria-pressed',String(visualSettings.sound));
  const extra=append(el('details','lesson-more'),el('summary','','演出の設定・配った順番'),append(el('div','controls experience-controls'),select('演出の速さ',[['slow','ゆっくり'],['normal','標準'],['fast','速い'],['instant','演出なし']],visualSettings.speed,setAdultSpeed),sound),el('p','note',lessonShown&&!motion?'配った順番：'+m.path.map(s=>s===6?'7番（自分のゴール）':s===13?'14番（相手のゴール）':s<6?`${s+1}番（自分の陣）`:`${s+1}番（相手の陣）`).join(' → '):'答えを選ぶと、石を配った順番も確認できます。'));
@@ -245,8 +271,24 @@ function renderLearn(){
  if(motion){const view=animateAdultMove(b,hand,detail,motion,()=>{if(lessonMotion!==motion)return;lessonMotion=null;refresh()});mountedMotion={finish:view.finish,cancel:()=>{view.cancel();if(lessonMotion===motion)lessonMotion=null}}}
 }
 function makeGame(practice=false){return {practice,board:[...INITIAL],start:[...INITIAL],turn:0,initialTurn:0,human:0,level:practice?4:0,nextHuman:0,nextLevel:practice?4:0,hint:practice?'ask':'ask',show:false,history:[],goals:[0,0],rev:0,pending:null,checking:false,note:'',aiNote:'',data:null,mark:[],motion:null,event:'start'}}
+// Only the ordinary match is saved. The record is written after a committed
+// move, never from animation or a pending AI request. Replay reconstructs the
+// board, absolute goals, current turn and undo history from one source of truth.
+export const ADULT_MATCH_STORAGE_KEY='mancala-adult-match-v1';
+export function adultMatchRecord(g){return {version:1,rules:'mancala-basic-48',start:g.start,initialTurn:g.initialTurn,human:g.human,level:g.level,moves:g.history.map(x=>x.hole+1)}}
+export function adultRestoreMatch(j){
+ if(!j||j.version!==1||j.rules!=='mancala-basic-48'||![0,1].includes(j.human)||!Number.isInteger(j.level)||j.level<0||j.level>=labels.length||!Array.isArray(j.moves)||j.moves.some(h=>!Number.isInteger(h)||h<1||h>6))throw Error('対局の続きの形式が違います');
+ const r=replay(j.start,j.initialTurn,j.moves.map(h=>h-1));
+ if(terminal(r.board)!==null)throw Error('終局済みの対局です');
+ const goals=[0,0],history=r.history.map(s=>{const entry={board:s.board,turn:s.turn,hole:s.move.hole,goals:goals.slice()};goals[s.turn]+=s.move.goals[0];goals[1-s.turn]+=s.move.goals[1];return entry});
+ const last=r.history.at(-1)?.move;
+ return {start:j.start.slice(),initialTurn:j.initialTurn,human:j.human,nextHuman:j.human,level:j.level,nextLevel:j.level,board:r.board,turn:r.turn,goals,history,mark:last?[last.same?last.last:(last.last+7)%14]:[],event:'resume'};
+}
+function clearMatchRecord(g){if(!g.practice)try{localStorage.removeItem(ADULT_MATCH_STORAGE_KEY)}catch{/* Storage is optional. */}}
+function saveMatchRecord(g){if(g.practice)return;if(terminal(g.board)!==null){clearMatchRecord(g);return}try{localStorage.setItem(ADULT_MATCH_STORAGE_KEY,JSON.stringify(adultMatchRecord(g)))}catch{/* Play remains available if storage is disabled or full. */}}
+function restoreMatch(g){try{const raw=localStorage.getItem(ADULT_MATCH_STORAGE_KEY);if(raw)Object.assign(g,adultRestoreMatch(JSON.parse(raw)))}catch{clearMatchRecord(g)}}
 const games={play:makeGame(),practice:makeGame(true)};
-function resetGame(g,p=INITIAL,turn=0){g.board=validate([...p]);g.start=g.board.slice();g.initialTurn=turn;g.turn=turn;g.history=[];g.goals=[0,0];g.rev++;g.pending=null;g.checking=false;g.show=false;g.note='';g.aiNote='';g.data=null;g.mark=[];g.motion=null;g.celebrate=false;g.event='start';refresh()}
+function resetGame(g,p=INITIAL,turn=0){clearMatchRecord(g);g.board=validate([...p]);g.start=g.board.slice();g.initialTurn=turn;g.turn=turn;g.history=[];g.goals=[0,0];g.rev++;g.pending=null;g.checking=false;g.show=false;g.note='';g.aiNote='';g.data=null;g.mark=[];g.motion=null;g.celebrate=false;g.event='start';refresh()}
 // Selecting the next match never refreshes, cancels animation, changes the
 // current opponent, or touches a revision. Only an explicit start applies it.
 function startGame(g,p=INITIAL){
@@ -258,19 +300,19 @@ function commit(g,m){
  g.motion=allowMotion()?{before,goals,turn,move:m,frames:adultSowFrames(before,goals,turn,m)}:null;
  g.history.push({board:before,turn,hole:m.hole,goals});g.goals[turn]+=m.goals[0];g.goals[1-turn]+=m.goals[1];g.board=m.board;g.event=moveKind(m);g.mark=[m.same?m.last:(m.last+7)%14];if(!m.same)g.turn=1-turn;
  g.celebrate=g.event==='end'&&(terminal(g.board)===1?g.turn:1-g.turn)===g.human;
- g.rev++;g.pending=null;g.checking=false;g.data=null;g.show=false;refresh();
+ g.rev++;g.pending=null;g.checking=false;g.data=null;g.show=false;saveMatchRecord(g);updateGameView(g);
 }
 async function humanMove(g,h){if(g.turn!==g.human||g.pending||g.checking||g.motion||terminal(g.board)!==null||!g.board[h])return;const m=sow(g.board,h);if(!g.practice){g.note='';commit(g,m);return}
  const rev=g.rev;g.checking=true;g.note='勝ち筋を維持できるか確認中…';refresh();const acts=await table.actions(g.board);if(g.rev!==rev)return;g.checking=false;const chosen=acts.find(a=>a.hole===h);if(chosen.value===0&&acts.some(a=>a.value===1)){const number=adultOfficialHoleNumber(h,g.turn,g.human);g.note=`${number}番は勝ち筋を失う手です。勝ち手：${acts.filter(a=>a.value===1).map(a=>`${adultOfficialHoleNumber(a.hole,g.turn,g.human)}番`).join('、')}。盤面を変えずにやり直せます。`;g.show=true;g.data={rev,acts};if(active==='practice')refresh();return}
  g.note=chosen.value===null?`勝ち筋を維持できるか未確認です。${chosen.reason}`:chosen.value===1?'勝ち筋を維持しました。':'この局面の選択は負けと確定しています。';if(active==='practice')commit(g,m);else{g.note='操作を中断しました。';g.rev++;g.data=null}}
-function undo(g){if(!g.history.length)return;let idx=g.history.length-1;while(idx>=0&&g.history[idx].turn!==g.human)idx--;if(idx<0)idx=0;const s=g.history[idx];g.board=s.board;g.turn=s.turn;g.goals=s.goals;g.history=g.history.slice(0,idx);g.rev++;g.pending=null;g.checking=false;g.data=null;g.note='着手を戻しました。';g.aiNote='';g.show=false;g.motion=null;g.mark=[];g.celebrate=false;g.event='undo';refresh()}
+function undo(g){if(!g.history.length)return;let idx=g.history.length-1;while(idx>=0&&g.history[idx].turn!==g.human)idx--;if(idx<0)idx=0;const s=g.history[idx];g.board=s.board;g.turn=s.turn;g.goals=s.goals;g.history=g.history.slice(0,idx);g.rev++;g.pending=null;g.checking=false;g.data=null;g.note='着手を戻しました。';g.aiNote='';g.show=false;g.motion=null;g.mark=[];g.celebrate=false;g.event='undo';saveMatchRecord(g);refresh()}
 function exportGame(g){const obj={version:1,rules:'mancala-basic-48',start:g.start,initialTurn:g.initialTurn,human:g.human,moves:g.history.map(x=>x.hole+1)};const url=URL.createObjectURL(new Blob([JSON.stringify(obj,null,2)],{type:'application/json'}));const a=el('a');a.href=url;a.download='mancala-game.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
-async function importGame(g,file){if(!file)return;const rev=g.rev;try{if(file.size>1000000)throw Error('棋譜が大きすぎます');const j=JSON.parse(await file.text());if(j.version!==1||j.rules!=='mancala-basic-48'||![0,1].includes(j.human)||!Array.isArray(j.moves)||j.moves.some(h=>!Number.isInteger(h)||h<1||h>6))throw Error('棋譜の形式が違います');const r=replay(j.start,j.initialTurn,j.moves.map(h=>h-1));if(g.rev!==rev)return;const goals=[0,0];g.history=r.history.map(s=>{const entry={board:s.board,turn:s.turn,hole:s.move.hole,goals:goals.slice()};goals[s.turn]+=s.move.goals[0];goals[1-s.turn]+=s.move.goals[1];return entry});g.start=j.start.slice();g.initialTurn=j.initialTurn;g.human=g.practice?0:j.human;g.board=r.board;g.turn=r.turn;g.goals=goals;g.rev++;g.pending=null;g.checking=false;g.data=null;g.show=false;g.note='棋譜を読み込みました。';g.aiNote='';g.motion=null;g.mark=[];g.celebrate=false;g.event='import';if(active===(g.practice?'practice':'play'))refresh()}catch(e){if(g.rev===rev){g.note=`読み込み失敗：${e.message}`;if(active===(g.practice?'practice':'play'))refresh()}}}
+async function importGame(g,file){if(!file)return;const rev=g.rev;try{if(file.size>1000000)throw Error('棋譜が大きすぎます');const j=JSON.parse(await file.text());if(j.version!==1||j.rules!=='mancala-basic-48'||![0,1].includes(j.human)||!Array.isArray(j.moves)||j.moves.some(h=>!Number.isInteger(h)||h<1||h>6))throw Error('棋譜の形式が違います');const r=replay(j.start,j.initialTurn,j.moves.map(h=>h-1));if(g.rev!==rev)return;const goals=[0,0];g.history=r.history.map(s=>{const entry={board:s.board,turn:s.turn,hole:s.move.hole,goals:goals.slice()};goals[s.turn]+=s.move.goals[0];goals[1-s.turn]+=s.move.goals[1];return entry});g.start=j.start.slice();g.initialTurn=j.initialTurn;g.human=g.practice?0:j.human;g.board=r.board;g.turn=r.turn;g.goals=goals;g.rev++;g.pending=null;g.checking=false;g.data=null;g.show=false;g.note='棋譜を読み込みました。';g.aiNote='';g.motion=null;g.mark=[];g.celebrate=false;g.event='import';saveMatchRecord(g);if(active===(g.practice?'practice':'play'))refresh()}catch(e){if(g.rev===rev){g.note=`読み込み失敗：${e.message}`;if(active===(g.practice?'practice':'play'))refresh()}}}
 function scheduleAI(g){const tab=g.practice?'practice':'play';if(active!==tab||terminal(g.board)!==null||g.turn===g.human||g.pending||g.checking||g.motion)return;const rev=g.rev,pending={rev};g.pending=pending;setTimeout(async()=>{if(g.pending!==pending||g.rev!==rev)return;try{const result=await chooseMove(g.board,g.level,table);if(g.pending!==pending||g.rev!==rev)return;g.pending=null;if(active!==tab)return;g.aiNote=result.note;if(result.move)commit(g,result.move)}catch(e){if(g.pending===pending&&g.rev===rev){g.pending=null;g.note='相手の処理に失敗：'+e.message;if(active===tab){const m=moves(g.board)[0];if(m){g.aiNote='代行：最初の合法手';commit(g,m)}}}}},180)}
 function scrollMatch(){if(window.matchMedia('(max-width: 900px)').matches)page.querySelector('.game-stage')?.scrollIntoView({block:'start',behavior:'instant'})}
+function updateGameView(g){if(gameView?.g===g&&alive(gameView.token,g.practice?'practice':'play'))gameView.update();else refresh()}
 function renderGame(g,token){
  const tab=g.practice?'practice':'play';if(g.practice)heading('03 / TRAINING','勝ち筋練習');else page.append(append(el('div','match-heading'),el('h1','','対局')));
- const motion=g.motion,over=terminal(g.board)!==null,human=g.turn===g.human&&!over&&!g.checking&&!g.pending&&!motion,show=g.hint==='always'||(g.hint==='ask'&&g.show),known=!motion&&show&&g.data?.rev===g.rev?g.data.acts:null;
  const controls=el('div','controls match-controls');if(!g.practice){
   append(controls,select(`次の自分の手番（今：${names[g.human]}）`,[[0,'先手'],[1,'後手']],g.nextHuman,v=>{g.nextHuman=+v}),
    select(`次の対局相手（今：${labels[g.level].split('：')[0]}）`,labels.map((x,i)=>[i,x]),g.nextLevel,v=>{g.nextLevel=+v}));
@@ -278,29 +320,54 @@ function renderGame(g,token){
   let selected;try{selected=adultRandomStart({previous:g.lastRandomStart})}catch(e){g.note=e.message;refresh();return}
   g.lastRandomStart=selected.board.slice();startGame(g,selected.board);
  }));
- const boardHolder=el('div','board-holder');let boardNode;
- const draw=acts=>{if(motion){boardNode=boardView(motion.before,{turn:motion.turn,bottom:g.human,relative:false,goals:motion.goals})}else boardNode=boardView(g.board,{turn:g.turn,bottom:g.human,relative:false,goals:g.goals,marks:g.mark,values:acts,onHole:human?h=>humanMove(g,h):null});
-  const focus=document.activeElement?.closest('.board button');const slot=focus?.dataset.slot;boardHolder.replaceChildren(boardNode);if(slot!==undefined)boardNode.querySelector(`[data-slot="${slot}"]:enabled`)?.focus({preventScroll:true});};draw(known);
- const turnNow=motion?motion.turn:g.turn,thinking=!motion&&!over&&g.turn!==g.human,kind=motion?'sowing':over?'end':g.checking?'checking':thinking?'thinking':g.event;
- const msg=motion?`${names[turnNow]}の着手（${turnNow===g.human?'あなた':'相手'}）`:over?winnerText(g.board,g.turn):g.checking?'着手を確認中…':`${names[g.turn]}の手番（${g.turn===g.human?'あなた':'相手'}）`;
- const won=over&&(terminal(g.board)===1?g.turn:1-g.turn)===g.human;
- const signal=motion?'石を配っています':over?won?'あなたの勝ち':'相手の勝ち':g.checking?'勝敗を照合中':thinking?g.event==='pass'?'手番交代 · 相手が考えています':'相手が考えています':g.event==='again'?'連続着手 · もう一手':g.event==='pass'?'手番交代':g.event==='start'?'対局開始':g.event==='undo'?'着手を戻しました':g.event==='import'?'棋譜を再開':'着手を選択';
- const meta=append(el('div','meta match-meta'),el('strong','',msg),el('span','',`盤上 ${sum(motion?motion.before:g.board)}石 / ${g.history.length}手`));meta.setAttribute('role','status');
- const emblem=el('span',over&&!motion?'result-emblem':'event-dot');emblem.setAttribute('aria-hidden','true');
- const event=append(el('div','game-event '+kind),emblem,el('span','event-text',signal));event.setAttribute('role','status');
- const hand=el('span','hand-count',motion?'手元 0 石':'');const detail=el('span','motion-detail',motion?'石を配ります':g.mark.length?'金色の輪：最後の石':'下段があなたの陣');const skip=btn('演出を飛ばす',()=>mountedMotion?.finish(),'skip-motion',!motion);skip.hidden=!motion;
+ const initial=g.motion,boardNode=boardView(initial?initial.before:g.board,{turn:initial?initial.turn:g.turn,bottom:g.human,relative:false,goals:initial?initial.goals:g.goals});
+ const boardHolder=append(el('div','board-holder'),boardNode);
+ const meta=append(el('div','meta match-meta'),el('strong'),el('span'));meta.setAttribute('role','status');
+ const emblem=el('span','event-dot');emblem.setAttribute('aria-hidden','true');
+ const eventText=el('span','event-text'),event=append(el('div','game-event'),emblem,eventText);event.setAttribute('role','status');
+ const hand=el('span','hand-count'),detail=el('span','motion-detail'),skip=btn('演出を飛ばす',()=>mountedMotion?.finish(),'skip-motion',true);
  const strip=append(el('div','motion-strip'),hand,detail,skip);
  const speed=select('演出の速さ',[['slow','ゆっくり'],['normal','標準'],['fast','速い'],['instant','演出なし']],visualSettings.speed,setAdultSpeed);
  const sound=btn(visualSettings.sound?'音：オン':'音：オフ',()=>toggleAdultSound(sound));sound.setAttribute('aria-pressed',String(visualSettings.sound));
- const stage=append(el('div','game-stage '+(over&&!motion?'finished '+(won?'victory':'defeat'):!motion&&g.event==='start'?'opening':'')),meta,event,boardHolder,strip,append(el('div','stage-key'),el('span','','● 金色の縁＝最後の石'),el('span','','緑の縁＝勝ち手（ヒント時）')));
- const history=el('div','history');g.history.forEach((s,i)=>history.append(el('span','',`${i+1}. ${names[s.turn]} ${adultOfficialHoleNumber(s.hole,s.turn,g.human)}番`)));if(!g.history.length)history.textContent='まだ着手はありません。';
+ const stage=append(el('div','game-stage'),meta,event,boardHolder,strip,append(el('div','stage-key'),el('span','','● 金色の縁＝最後の石'),el('span','','緑の縁＝勝ち手（ヒント時）')));
+ const history=el('div','history');let historyCount=0;
  const file=el('input');file.type='file';file.accept='.json,application/json';file.hidden=true;file.onchange=()=>importGame(g,file.files[0]);
- const hints=el('div');const fill=acts=>{hints.replaceChildren(el('p','',actionSummary(acts)),actionList(acts,human?h=>humanMove(g,h):null,true,{turn:g.turn,bottom:g.human}));for(const reason of new Set(acts.map(x=>x.reason).filter(x=>x?.includes('表の置き場が混んでいます')||x?.includes('同梱表で確定'))))hints.append(el('p','note',reason));if(acts.some(x=>x.value===null))hints.append(el('p','note','未確認は勝ち負けのどちらでもありません。表を取得できない局面でも対局は続けられます。'));draw(acts)};
- if(motion)hints.append(el('p','small','配り終えてから勝敗を確認できます。'));else if(show){if(known)fill(known);else{hints.append(el('p','small','勝敗表を読み込み中…'));const rev=g.rev;table.actions(g.board).then(acts=>{if(g.rev===rev&&alive(token,tab)){g.data={rev,acts};fill(acts)}})}}else hints.append(el('p','small',over?'対局は終了しました。':'答えを表示すると、現在の手番から見た各着手の勝敗を確認できます。'));
- const feedback=g.note?status(g.note,g.note.includes('未確認')||g.note.includes('勝ち筋を失う')):null;feedback?.classList.add('game-feedback');
- layout([panel(null,controls,feedback,stage,append(el('div','controls experience-controls'),speed,sound),motionQuery?.matches?el('p','small','端末の設定により配る動きを省略します。'):null,el('p','small','下段はあなたの陣です。穴とゴールの番号は公式マニュアルと同じです。'),g.aiNote?el('p','note',`相手の直前の判断：${g.aiNote}`):null,append(el('div','controls record-controls'),btn('待った',()=>undo(g),'',!g.history.length),btn('棋譜を書き出す',()=>exportGame(g)),btn('棋譜を読み込む',()=>file.click()),file)),panel('着手の記録',history)], [panel('次の一手',append(el('div','controls'),select('ヒント表示',[['always','常に'],['ask','求めた時だけ'],['off','なし']],g.hint,v=>{g.hint=v;g.show=false;refresh()}),btn(show?'答えを隠す':'ヒントを表示',()=>{g.show=!show;g.hint='ask';refresh()},'',g.hint==='off'||over||!!motion),show&&!motion?btn('再取得',()=>{g.data=null;coverage();refresh()}):null),hints),append(el('details','panel match-explanation'),el('summary','',g.practice?'練習の約束':'強さの違い'),g.practice?el('p','','負けと確定した手を選び、勝てる別の手がある場合は盤面を変えずに知らせます。未確認の手は断定せずに進めます。'):append(el('div','opponent-level-guide'),append(el('ul'),...adultOpponentLevels.map(x=>append(el('li'),el('strong','',x.label.split('：')[0]+'：'),el('span','',x.detail)))),el('p','note','上級・達人で勝ち手を確認できず、未確認の手がある場合は中級の読みで代行します。上級の相手の負け手の割合は、人間の実測ではありません。'),el('p','note',`途中盤面から開始：初期盤面から合法手をランダムに進め、${ADULT_RANDOM_MIN}〜${FALLBACK_MAX}石の非終局を選びます。盤面の一様抽出ではありません。その盤面の手番側を新しい対局の先手とし、両ゴールは0から数えます。`)))]);
+ const feedback=status('');feedback.classList.add('game-feedback');const aiNote=el('p','note'),undoButton=btn('待った',()=>undo(g));
+ const hints=el('div'),hintMode=select('ヒント表示',[['always','常に'],['ask','求めた時だけ'],['off','なし']],g.hint,v=>{g.hint=v;g.show=false;refresh()}),hintButton=btn('ヒントを表示',()=>{const show=g.hint==='always'||(g.hint==='ask'&&g.show);g.show=!show;g.hint='ask';refresh()}),retry=btn('再取得',()=>{g.data=null;coverage();refresh()});
+ layout([panel(null,controls,feedback,stage,append(el('div','controls experience-controls'),speed,sound),motionQuery?.matches?el('p','small','端末の設定により配る動きを省略します。'):null,el('p','small','下段はあなたの陣です。穴とゴールの番号は公式マニュアルと同じです。'),aiNote,append(el('div','controls record-controls'),undoButton,btn('棋譜を書き出す',()=>exportGame(g)),btn('棋譜を読み込む',()=>file.click()),file)),panel('着手の記録',history)], [panel('次の一手',append(el('div','controls'),hintMode,hintButton,retry),hints),append(el('details','panel match-explanation'),el('summary','',g.practice?'練習の約束':'強さの違い'),g.practice?el('p','','負けと確定した手を選び、勝てる別の手がある場合は盤面を変えずに知らせます。未確認の手は断定せずに進めます。'):append(el('div','opponent-level-guide'),append(el('ul'),...adultOpponentLevels.map(x=>append(el('li'),el('strong','',x.label.split('：')[0]+'：'),el('span','',x.detail)))),el('p','note','上級・達人で勝ち手を確認できず、未確認の手がある場合は中級の読みで代行します。上級の相手の負け手の割合は、人間の実測ではありません。'),el('p','note',`途中盤面から開始：初期盤面から合法手をランダムに進め、${ADULT_RANDOM_MIN}〜${FALLBACK_MAX}石の非終局を選びます。盤面の一様抽出ではありません。その盤面の手番側を新しい対局の先手とし、両ゴールは0から数えます。`)))]);
  page.querySelector('.columns')?.classList.add('game-columns');
- if(motion){const view=animateAdultMove(boardNode,hand,detail,motion,()=>{if(g.motion!==motion)return;g.motion=null;refresh()});mountedMotion={finish:view.finish,cancel:()=>{view.cancel();if(g.motion===motion)g.motion=null}}}else{showVictory(stage,g);scheduleAI(g)}
+ let restoreBoardFocus=false;
+ const update=()=>{
+  const motion=g.motion,over=terminal(g.board)!==null,human=g.turn===g.human&&!over&&!g.checking&&!g.pending&&!motion,show=g.hint==='always'||(g.hint==='ask'&&g.show),known=!motion&&show&&g.data?.rev===g.rev?g.data.acts:null;
+  const turnNow=motion?motion.turn:g.turn,thinking=!motion&&!over&&g.turn!==g.human,kind=motion?'sowing':over?'end':g.checking?'checking':thinking?'thinking':g.event;
+  const msg=motion?`${names[turnNow]}の着手（${turnNow===g.human?'あなた':'相手'}）`:over?winnerText(g.board,g.turn):g.checking?'着手を確認中…':`${names[g.turn]}の手番（${g.turn===g.human?'あなた':'相手'}）`;
+  const won=over&&(terminal(g.board)===1?g.turn:1-g.turn)===g.human;
+  const signal=motion?'石を配っています':over?won?'あなたの勝ち':'相手の勝ち':g.checking?'勝敗を照合中':thinking?g.event==='pass'?'手番交代 · 相手が考えています':'相手が考えています':g.event==='again'?'連続着手 · もう一手':g.event==='pass'?'手番交代':g.event==='start'?'対局開始':g.event==='undo'?'着手を戻しました。':g.event==='import'?'棋譜を再開':g.event==='resume'?'途中の対局を再開':'着手を選択';
+  const focus=document.activeElement;
+  if(motion)restoreBoardFocus=focus?.matches('.board button:focus-visible');
+  else restoreBoardFocus=restoreBoardFocus||focus?.matches('.skip-motion:focus-visible');
+  stage.className='game-stage '+(over&&!motion?'finished '+(won?'victory':'defeat'):!motion&&g.event==='start'?'opening':'');
+  meta.children[0].textContent=msg;meta.children[1].textContent=`盤上 ${sum(motion?motion.before:g.board)}石 / ${g.history.length}手`;
+  emblem.className=over&&!motion?'result-emblem':'event-dot';event.className='game-event '+kind;eventText.textContent=signal;
+  hand.textContent=motion?'手元 0 石':'';delete hand.dataset.remaining;detail.textContent=motion?'石を配ります':g.mark.length?'金色の輪：最後の石':'下段があなたの陣';skip.disabled=!motion;skip.hidden=!motion;
+  updateMatchBoard(boardNode,motion?motion.before:g.board,turnNow,g.human,motion?motion.goals:g.goals,motion?[]:g.mark,known,human?h=>humanMove(g,h):null);
+  // Append only the new history entry, not the whole record or sidebar.
+  if(!historyCount)history.textContent=g.history.length?'':'まだ着手はありません。';
+  for(let i=historyCount;i<g.history.length;i++){const s=g.history[i];history.append(el('span','',`${i+1}. ${names[s.turn]} ${adultOfficialHoleNumber(s.hole,s.turn,g.human)}番`))}historyCount=g.history.length;
+  feedback.hidden=!g.note;feedback.textContent=g.note;feedback.classList.toggle('error',g.note.includes('未確認')||g.note.includes('勝ち筋を失う'));
+  aiNote.hidden=!g.aiNote;aiNote.textContent=g.aiNote?`相手の直前の判断：${g.aiNote}`:'';undoButton.disabled=!g.history.length;
+  hintButton.textContent=show?'答えを隠す':'ヒントを表示';hintButton.disabled=g.hint==='off'||over||!!motion;retry.hidden=!show||!!motion;
+  const fill=acts=>{hints.replaceChildren(el('p','',actionSummary(acts)),actionList(acts,human?h=>humanMove(g,h):null,true,{turn:g.turn,bottom:g.human}));for(const reason of new Set(acts.map(x=>x.reason).filter(x=>x?.includes('表の置き場が混んでいます')||x?.includes('同梱表で確定'))))hints.append(el('p','note',reason));if(acts.some(x=>x.value===null))hints.append(el('p','note','未確認は勝ち負けのどちらでもありません。表を取得できない局面でも対局は続けられます。'));updateMatchBoard(boardNode,g.board,g.turn,g.human,g.goals,g.mark,acts,human?h=>humanMove(g,h):null)};
+  if(motion)replace(hints,el('p','small','配り終えてから勝敗を確認できます。'));else if(show){if(known)fill(known);else{replace(hints,el('p','small','勝敗表を読み込み中…'));const rev=g.rev;table.actions(g.board).then(acts=>{if(g.rev===rev&&alive(token,tab)&&!g.motion){g.data={rev,acts};fill(acts)}})}}else replace(hints,el('p','small',over?'対局は終了しました。':'答えを表示すると、現在の手番から見た各着手の勝敗を確認できます。'));
+  if(motion){
+   const view=animateAdultMove(boardNode,hand,detail,motion,()=>{if(g.motion!==motion)return;g.motion=null;mountedMotion=null;update()});
+   mountedMotion={finish:view.finish,cancel:()=>{view.cancel();if(g.motion===motion)g.motion=null}};
+  }else{
+   if(restoreBoardFocus&&(document.activeElement===document.body||document.activeElement===skip||document.activeElement?.closest('.board'))){boardNode.querySelector('.pit:enabled')?.focus({preventScroll:true})}restoreBoardFocus=false;
+   showVictory(stage,g);scheduleAI(g);
+  }
+ };
+ gameView={g,token,update};update();
 }
 // Generated study content is local to the site; separate from live table queries.
 const contentCache=new Map();
@@ -628,5 +695,5 @@ if(page&&nav){
  document.addEventListener('keydown',()=>{if(['play','practice','puzzles','learn','research','results'].includes(active))armAdultAudio()},{capture:true});
  document.addEventListener('visibilitychange',()=>{if(document.hidden){mountedVictory?.cancel();mountedMotion?.finish()}});
  motionQuery?.addEventListener('change',()=>{if(motionQuery.matches){mountedVictory?.cancel();mountedMotion?.finish()}});
- openTab(location.hash.slice(1));coverage();
+ restoreMatch(games.play);openTab(location.hash.slice(1));coverage();
 }
