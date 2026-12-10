@@ -182,7 +182,7 @@ def primary_controls(page, tab):
         'practice': ('新しい対局',),
         'learn': ('答えを見る', 'もう一度', '次のルール'),
         'puzzles': ('答えを見る', 'もう一度', '次の問題'),
-        'research': ('初期局面', '小さい表の局面'),
+        'research': ('初期盤面', '小さい表の局面'),
     }
     for title in controls[tab]:
         button = page.get_by_role('button', name=title, exact=True)
@@ -344,7 +344,7 @@ def run():
                 expect(page.locator('.status')).to_contain_text('読み込みました')
                 before = ring(page)
                 page.locator(f'.board [data-slot="{bad_hole - 1}"]').click()
-                expect(page.locator('.status')).to_contain_text('勝ちを手放す')
+                expect(page.locator('.status')).to_contain_text('勝ち筋を失う')
                 assert ring(page) == before
                 assert page.evaluate('scrollY') == 0
                 assert rect_in_view(page.locator('.status')), ('practice result', page.viewport_size, page.locator('.status').bounding_box())

@@ -28,7 +28,7 @@ def run():
                 p=b.new_page(viewport={'width':w,'height':h},reduced_motion='reduce',accept_downloads=True)
                 env.boot(p,stored=legacy)
                 parent(p);click(p,'もじを ひらく');text=p.get_by_label('うつす きろく',exact=True).input_value();exported=json.loads(text);expected=exported['progress']
-                assert exported['version']==2 and 'daily:2026-12-09' in expected['badges']
+                assert exported['version']==3 and 'daily:2026-12-09' in expected['badges']
                 with p.expect_download() as event:click(p,'ファイルに かきだす')
                 download=event.value
                 assert download.suggested_filename=='mancala-kids-record.json'

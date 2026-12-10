@@ -1,12 +1,13 @@
-# 練習サイトと公開用の表の道具（web/）
+# 練習用サイトと公開用の表の道具（web/）
 
-マンカラ・ベーシックの練習サイトと、勝敗表を公開用の形に変換する道具です。
+マンカラ・ベーシックの練習用サイトと、勝敗表を公開用の形に変換する道具です。
 
 - 子ども向け「マンカラの もり」（`site/index.html`）と、大人向け「マンカラ研究室」（`site/adult.html`）。
 - 静的なサイトです。サーバー側の処理・ログイン・広告・外部の追跡はありません。特定の団体・製品の公式のサイトではありません。
-- 公開しているサイト：https://imaeakira.github.io/mancala-basic-solved/
-- サイトが読む勝敗表は Hugging Face のデータセット（https://huggingface.co/datasets/imaeakira/mancala-basic-solved ）です。42石以下の全局面と、43〜48石で初期配置から到達できる局面を収録しています。形式は [`docs/web-format.md`](docs/web-format.md)、説明は [`docs/dataset-card.md`](docs/dataset-card.md)。
-- サイトには20石以下の全局面（225,792,840局面・231区画）の小さい表を同梱しています。公開の表に届かない時も、この表で対局できます。
+- 公開しているサイト（大人向け）：https://imaeakira.github.io/mancala-basic-solved/adult.html
+- 公開しているサイト（子ども向け）：https://imaeakira.github.io/mancala-basic-solved/
+- サイトが読む勝敗表は Hugging Face のデータセット（https://huggingface.co/datasets/imaeakira/mancala-basic-solved ）です。42石以下の全局面と、43〜48石で初期盤面から到達可能な局面を収録しています。形式は [`docs/web-format.md`](docs/web-format.md)、説明は [`docs/dataset-card.md`](docs/dataset-card.md)。
+- サイトには20石以下の全局面（225,792,840局面・231区画）の小さい表を同梱しています。公開の表を読めない時も、この表で対局できます。
 
 ## 置き場
 

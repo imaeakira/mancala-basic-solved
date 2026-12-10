@@ -1,8 +1,8 @@
 """Hugging Face の Dataset Viewer 用の小さな表（CSV）を、公開用の表から作る。
 
 summary.csv … 盤上の石の数と両陣の石の分かれ方ごとの、収録した局面の数と手番の人の勝ちの数（目録から）。
-              収録した局面が無い分かれ方（初めの盤から届かない 43〜48石の分かれ方）は載せない。
-opening.csv … 初めの盤から、すべての指し方で --depth 回の種まきまで進めた各局面（指し方の列ごとに1行）と、
+              収録した局面が無い分かれ方（初期盤面から到達できない 43〜48石の分かれ方）は載せない。
+opening.csv … 初期盤面から、すべての指し方で --depth 回の種まきまで進めた各局面（指し方の列ごとに1行）と、
               勝敗・勝てる手（公開用の表を引く）。各局面で「勝てる手が1つ以上ある ⇔ 手番の人の勝ち」を確かめる。
 
 使い方: python -E -s make_viewer_tables.py <公開用の表のフォルダ（v2/ か v1/ を含む）> <出力のフォルダ> [--depth 5]
@@ -29,7 +29,7 @@ def summary_rows(reader):
             continue
         rows.append(dict(stones_on_board=n, mover_side_stones=A, opponent_side_stones=B, positions=count, mover_wins=wins,
                          mover_win_rate=f'{wins / count:.4f}',
-                         coverage='reachable from the start' if b.get('kind') == 'sparse' else 'all arrangements'))
+                         coverage='reachable from the initial position' if b.get('kind') == 'sparse' else 'all arrangements'))
     return rows
 
 

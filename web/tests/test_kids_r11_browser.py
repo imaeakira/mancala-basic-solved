@@ -30,7 +30,7 @@ def run():
         p.on('pageerror', lambda e: errors.append(str(e)))
         if not bridge:
             p.route('**/*', lambda r: r.continue_() if r.request.url.startswith(url) else r.abort())
-            p.add_init_script('Math.random=()=>0'); p.goto(url); return
+            p.add_init_script("""Math.random=()=>0;if(!localStorage.getItem('mancala-kids-r3'))localStorage.setItem('mancala-kids-r3',JSON.stringify({teacherMet:true}))"""); p.goto(url); return
         def http(path, headers):
             target = urllib.parse.urljoin(url, path); assert target.startswith(url), target
             try: r = urllib.request.urlopen(urllib.request.Request(target, headers=headers), timeout=5)
@@ -39,7 +39,7 @@ def run():
         p.expose_function('__http', http)
         html = (ROOT / 'site/index.html').read_text(encoding='utf-8').replace('<link rel="stylesheet" href="kids.css">', '<style>' + (ROOT / 'site/kids.css').read_text(encoding='utf-8') + '</style>').replace('<script type="module" src="kids.mjs"></script>', '')
         p.set_content(html)
-        p.evaluate('''()=>{const m=new Map();Object.defineProperty(window,'localStorage',{value:{getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,String(v))},configurable:true});window.fetch=async(path,opt={})=>{const x=await window.__http(path,opt.headers||{});return new Response(Uint8Array.from(x.body),{status:x.status,headers:x.headers})};Math.random=()=>0}''')
+        p.evaluate('''()=>{const m=new Map([['mancala-kids-r3',JSON.stringify({teacherMet:true})]]);Object.defineProperty(window,'localStorage',{value:{getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,String(v))},configurable:true});window.fetch=async(path,opt={})=>{const x=await window.__http(path,opt.headers||{});return new Response(Uint8Array.from(x.body),{status:x.status,headers:x.headers})};Math.random=()=>0}''')
         p.add_script_tag(content=code)
 
     def settle(p): p.evaluate('()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))')

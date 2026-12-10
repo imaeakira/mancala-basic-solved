@@ -67,12 +67,12 @@ def run():
         with sync_playwright() as pw:
             b=launch(pw);p=b.new_page(viewport={'width':1366,'height':900},reduced_motion='reduce');boot(p)
             expect(p.locator('#coverage')).to_contain_text('225,792,840');assert not any(u.endswith('/research.json') for u in reads)
-            go(p,'results');expect(p.locator('#result-first h2')).to_have_text('初期局面は先手の勝ち');expect(p.locator('.result-first-choice')).to_have_count(10);expect(p.locator('.result-first-choice.is-win')).to_have_count(2);assert sum(u.endswith('/research.json') for u in reads)==1
+            go(p,'results');expect(p.locator('#result-first h2')).to_have_text('1. 初期盤面は先手の勝ち');expect(p.locator('.result-first-choice')).to_have_count(10);expect(p.locator('.result-first-choice.is-win')).to_have_count(2);assert sum(u.endswith('/research.json') for u in reads)==1
             first=p.locator('#result-first');opening=p.locator('#result-opening');assert_path(p,'');first.get_by_role('button',name='③ → ⑤ 先手 勝ち').click();board,turn,goals=assert_path(p,'35');expect(opening.locator('.status')).to_contain_text('先手が勝つ');assert opening.get_by_label('木の範囲').input_value()=='all';assert opening.locator('.result-branch:enabled').count()==6
             first.get_by_role('button',name='③ → ⑥ 先手 勝ち').click();assert_path(p,'36');expect(opening.get_by_label('木の範囲')).to_have_value('strategy');expect(opening.locator('.result-branch:enabled')).to_have_count(6)
             opening.get_by_role('button',name='1手戻る').click();assert_path(p,'3');expect(opening.locator('.result-branch:enabled')).to_have_count(1);opening.locator('.result-branch:enabled').click();assert_path(p,'36');opening.locator('.result-branch:enabled').first.click();assert_path(p,'361');opening.locator('.result-branch:enabled').click();assert_path(p,'3615');opening.locator('.result-branch:enabled').first.click();assert_path(p,'36151');expect(opening.locator('.result-opening-view')).to_have_attribute('data-source','prepared');assert opening.locator('.result-branch:enabled').count()>0
             print('PASS lazy load, first-turn outcomes, exact boards, all replies and prepared depth remains playable')
-            first.get_by_role('button',name='③ → ⑤ 先手 勝ち').click();assert_path(p,'35');opening.get_by_role('button',name='先手側で続きを体験').click();expect(p.locator('.puzzle-stage .meta strong')).to_contain_text('研究：③ → ⑤');expect(p.locator('.puzzle-evaluation')).to_contain_text('あなたが勝てる');assert snap(p.locator('.puzzle-stage .board'))==expected_ring(board,turn,goals);p.get_by_role('button',name='1手進む').click();expect(p.locator('.puzzle-history span')).to_have_count(1);expect(p.locator('.puzzle-unavailable')).to_be_visible();expect(p.locator('.puzzle-evaluation')).to_contain_text('未確認');expect(p.get_by_role('button',name='最後まで自動で進める')).to_be_disabled();p.get_by_role('button',name='1手戻る').click();expect(p.locator('.puzzle-evaluation')).to_contain_text('あなたが勝てる');p.get_by_role('button',name='研究結果へ戻る').click();expect(first).to_be_visible();assert sum(u.endswith('/research.json') for u in reads)==1;print('PASS start from known losing side, exact root, missing larger table pauses without guessing, return')
+            first.get_by_role('button',name='③ → ⑤ 先手 勝ち').click();assert_path(p,'35');opening.get_by_role('button',name='先手側で続きを体験').click();expect(p.locator('.puzzle-stage')).to_have_attribute('data-problem-id','研究：③ → ⑤');expect(p.locator('.puzzle-evaluation')).to_contain_text('あなたが勝てる');assert snap(p.locator('.puzzle-stage .board'))==expected_ring(board,turn,goals);p.get_by_role('button',name='1手進む').click();expect(p.locator('.puzzle-history span')).to_have_count(1);expect(p.locator('.puzzle-unavailable')).to_be_visible();expect(p.locator('.puzzle-evaluation')).to_contain_text('未確認');expect(p.get_by_role('button',name='最後まで自動で進める')).to_be_disabled();p.get_by_role('button',name='1手戻る').click();expect(p.locator('.puzzle-evaluation')).to_contain_text('あなたが勝てる');p.get_by_role('button',name='研究結果へ戻る').click();expect(first).to_be_visible();assert sum(u.endswith('/research.json') for u in reads)==1;print('PASS start from known losing side, exact root, missing larger table pauses without guessing, return')
             heur=p.locator('#result-heuristics');expect(heur.locator('.result-rate-row')).to_have_count(9)
             for source,rows in data['accuracy'].items():
                 heur.get_by_label('比べる盤の集め方').select_option(source);n=rows[0][0];heur.get_by_label('盤上の石数').fill(str(n));heur.get_by_label('盤上の石数').press('Tab');row=rows[0]
@@ -89,8 +89,8 @@ def run():
             heur.get_by_role('button',name='石数を1つ減らす').click();expect(count).to_have_value('45')
             count.fill('48');count.press('Tab');expect(heur.get_by_role('button',name='石数を1つ増やす')).to_be_disabled()
             count.fill('43');count.press('Tab');expect(heur.get_by_role('button',name='石数を1つ減らす')).to_be_disabled()
-            heur.get_by_label('比べる盤の集め方').select_option('endgame_all');expect(heur.locator('.result-source-note')).to_contain_text('初めの盤から届くかどうかは区別していません')
-            end=p.locator('#result-endgame');expect(end).to_contain_text('規則2　相手の即手番上がりを許さない')
+            heur.get_by_label('比べる盤の集め方').select_option('endgame_all');expect(heur.locator('.result-source-note')).to_contain_text('初期盤面から到達可能かどうかを問わず')
+            end=p.locator('#result-endgame');expect(end).to_contain_text('規則2　相手が次の手番で勝つ手を避ける')
             endrows=[r for r in data['endgame'] if r[1]]
             expect(end.locator('.result-endgame-table tbody tr')).to_have_count(len(endrows))
             for index,row in enumerate(endrows):
@@ -106,15 +106,15 @@ def run():
                 expect(cells.locator('.result-count-rate > span')).to_have_text(f'{row["wins"]:,}')
                 expect(cells.locator('.result-count-rate > small')).to_have_text(f'{row["wins"]/row["positions"]*100:.1f}%')
             expect(pop).to_contain_text('終局 262件');expect(pop).to_contain_text('両陣は24・24')
-            expect(pop.locator('.result-population-caveat')).to_contain_text('初めの盤から届くかどうかは調べていません')
+            expect(pop.locator('.result-population-caveat')).to_contain_text('初期盤面から到達可能な局面はすべてこの中に含まれます')
             assert [r[0] for r in data['layers'] if r[0]<=42 and r[1]]==[int(t[:-1]) for t in pop.locator('.result-all-positions-table tbody th').all_text_contents()]
-            verification=p.locator('#result-verification');expect(verification.locator('h2')).to_have_text('模擬対局の先後比較')
+            verification=p.locator('#result-verification');expect(verification.locator('h2')).to_have_text('7. 模擬対局の先後比較')
             expect(verification.locator('.result-seat-table tbody tr')).to_have_count(len(data['seats']))
             expect(verification.locator('.result-checklist')).to_have_count(0)
             expect(p.locator('.results-host')).not_to_contain_text('.tsv')
             expect(verification).not_to_contain_text('SHA-256');expect(verification).not_to_contain_text('検査器')
             no_overflow(p);print('PASS four independent populations, exact rates, definitions, keyboard stone picker, rule percentages, reachable counts and public-facing verification')
-            traps=p.locator('#result-mistakes');i=next(i for i,r in enumerate(data['examples']) if r[1]<=8);example=data['examples'][i];traps.get_by_label('例題').select_option(str(i));traps.get_by_role('button',name='答えを見る').click();expect(traps.locator('.status')).to_contain_text(f'穴{example[3]}は負け');assert [a['hole'] for a in fixture.actions(example[2]) if a['value']]==example[4];traps.get_by_role('button',name='次の一手として試す').click();expect(p.locator('.puzzle-stage .meta strong')).to_contain_text('誤答例');p.locator(f'.board [data-slot="{example[3]-1}"]').click();expect(p.locator('.puzzle-host .status').first).to_contain_text('不正解');
+            traps=p.locator('#result-mistakes');i=next(i for i,r in enumerate(data['examples']) if r[1]<=8);example=data['examples'][i];traps.get_by_label('例題').select_option(str(i));traps.get_by_role('button',name='答えを見る').click();expect(traps.locator('.status')).to_contain_text(f'穴{example[3]}は負け');assert [a['hole'] for a in fixture.actions(example[2]) if a['value']]==example[4];traps.get_by_role('button',name='次の一手として試す').click();expect(p.locator('.puzzle-stage')).to_have_attribute('data-problem-id',f'研究：誤答例{i+1}');p.locator(f'.board [data-slot="{example[3]-1}"]').click();expect(p.locator('.puzzle-host .status').first).to_contain_text('不正解');
             # Let the exact opponent finish its reply; if nonterminal, auto-play the rest.
             p.wait_for_function("()=>document.querySelector('.puzzle-stage.finished')||!document.querySelector('.puzzle-stage .game-event.thinking')&&document.querySelector('.puzzle-navigation .primary:not(:disabled)')",timeout=20000)
             if not p.locator('.puzzle-stage.finished').count():p.get_by_role('button',name='最後まで自動で進める').click()
@@ -135,13 +135,13 @@ def run():
                 if width==390:
                     dims=opening.locator('.board .pit').evaluate_all('xs=>xs.map(x=>({w:x.getBoundingClientRect().width,h:x.getBoundingClientRect().height}))');assert min(x['w'] for x in dims)>=44 and min(x['h'] for x in dims)>=44,dims
             # Original puzzle: after terminal, hint text must have inset and remain within viewport.
-            go(p,'puzzles');expect(p.locator('.puzzle-stage .meta strong')).to_contain_text(q['id']);p.locator(f'.board [data-slot="{q["winning"][0]-1}"]').click();p.wait_for_function("()=>document.querySelector('.puzzle-stage.finished')||!document.querySelector('.puzzle-stage .game-event.thinking')&&document.querySelector('.puzzle-navigation .primary:not(:disabled)')",timeout=20000)
+            go(p,'puzzles');expect(p.locator('.puzzle-stage')).to_have_attribute('data-problem-id',q['id']);p.locator(f'.board [data-slot="{q["winning"][0]-1}"]').click();p.wait_for_function("()=>document.querySelector('.puzzle-stage.finished')||!document.querySelector('.puzzle-stage .game-event.thinking')&&document.querySelector('.puzzle-navigation .primary:not(:disabled)')",timeout=20000)
             if not p.locator('.puzzle-stage.finished').count():p.get_by_role('button',name='最後まで自動で進める').click()
             expect(p.locator('.puzzle-stage.finished')).to_be_visible(timeout=30000);note=p.locator('.puzzle-hints > p.small');expect(note).to_contain_text('ヒントを表示すると');r=note.evaluate('e=>{let a=e.getBoundingClientRect(),b=e.parentElement.getBoundingClientRect();return {left:a.left,right:a.right,inset:a.left-b.left,vw:innerWidth}}');assert r['inset']>=10 and r['left']>=10 and r['right']<=r['vw']-10,r;no_overflow(p);shot(p,'.puzzle-hints','phone_puzzle_hint_after_terminal');print('PASS desktop/phone sections, 44px board, terminal hint inset',r)
             # Internal verification metadata must stay out of the reading UI, even
             # if the original data includes a complete record and long evidence text.
             x=b.new_page(viewport={'width':390,'height':844});boot(x,'results',complete=True)
-            expect(x.locator('#result-verification h2')).to_have_text('模擬対局の先後比較')
+            expect(x.locator('#result-verification h2')).to_have_text('7. 模擬対局の先後比較')
             expect(x.locator('#result-verification .result-checklist')).to_have_count(0)
             expect(x.locator('#result-verification')).not_to_contain_text('試験用の確認済み記録')
             expect(x.locator('#result-verification a')).to_have_attribute('href','https://github.com/imaeakira/mancala-basic-solved')

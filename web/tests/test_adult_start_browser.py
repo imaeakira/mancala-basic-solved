@@ -146,7 +146,7 @@ def run():
                 p.screenshot(path=str(OUT/(name+'_initial.png')),full_page=False,animations='disabled')
                 first_move(p,touch);print(f'PASS {name} {w}x{h}: default match, entire board visible, first move without scroll: {report}',flush=True)
                 p.close()
-            p=b.new_page(viewport={'width':390,'height':844},has_touch=True,is_mobile=True,reduced_motion='reduce');boot(p,'#unknown-tab',offline=True);assert_entry(p);expect(p.locator('#coverage')).to_contain_text('勝敗表を読めません');assert_entry(p);first_move(p,True)
+            p=b.new_page(viewport={'width':390,'height':844},has_touch=True,is_mobile=True,reduced_motion='reduce');boot(p,'#unknown-tab',offline=True);assert_entry(p);expect(p.locator('#coverage')).to_contain_text('勝敗表を読み込めません');assert_entry(p);first_move(p,True)
             print('PASS unknown fragment falls back to playable match, even without manifest',flush=True)
             p.locator('nav [data-tab=learn]').click();expect(p.locator('nav [data-tab=learn]')).to_have_attribute('aria-current','page');expect(p.locator('h1')).to_contain_text('ルール');expect(p.locator('.lessonsteps button')).to_have_count(5)
             p.locator('.brand').click();expect(p.locator('nav [data-tab=play]')).to_have_attribute('aria-current','page');expect(p.locator('.history span')).to_have_count(1)

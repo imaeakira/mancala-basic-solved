@@ -96,7 +96,7 @@ def run():
 
             opening.get_by_label('木の範囲').select_option('all')
             opening.get_by_role('button', name='範囲を切り替える', exact=True).click()
-            opening.get_by_role('button', name='初期局面', exact=True).click()
+            opening.get_by_role('button', name='初期盤面', exact=True).click()
             current, turn, goals, depth = [4]*12, 0, [0, 0], 0
             while terminal(current) is None:
                 expect(view).to_have_attribute('aria-busy', 'false')
@@ -147,7 +147,7 @@ def run():
             assert ring(tree.locator('.board')) == current[:6] + [goals[turn]] + current[6:] + [goals[1-turn]]
             assert depth > 4, depth
             assert (turn if terminal(current) == 1 else 1-turn) == 0
-            tree.get_by_role('button', name='前の節へ', exact=True).click()
+            tree.get_by_role('button', name='1手戻る', exact=True).click()
             expect(tree).to_have_attribute('data-depth', str(depth-1))
             expect(tree.locator('.actions button').first).to_be_enabled()
             print(f'PASS sample tree continues beyond depth 4 to terminal in {depth} plies, with exact local values and undo', flush=True)

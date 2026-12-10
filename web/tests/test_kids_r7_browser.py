@@ -55,7 +55,7 @@ def run():
         b=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM') or shutil.which('chromium'),args=['--no-sandbox'])
         p=b.new_page(viewport={'width':390,'height':844},has_touch=True,reduced_motion='reduce');boot(p)
         # An embedded opening excerpt still permits an ordinary review, but not the new notebook.
-        start(p,2);expect(p.locator('.opening-note')).to_contain_text('かてる ばん');assert '。・' not in p.locator('.opening-note').text_content();pick(p,0);ready(p);assert not saved(p)['notes'];print('PASS opening punctuation and no notebook entry from embedded opening excerpt')
+        start(p,2);expect(p.locator('.position-line')).to_have_attribute('data-outcome','win');expect(p.locator('.opening-note')).to_be_hidden();assert '。・' not in p.locator('.position-line').text_content();pick(p,0);ready(p);assert not saved(p)['notes'];print('PASS opening punctuation and no notebook entry from embedded opening excerpt')
         # R17: no interruptions in ordinary matches; counting is now explicitly selected.
         start(p);pick(p,0);ready(p);pick(p,1);ready(p);assert not p.locator('.count-prompt').count();assert not p.get_by_role('button',name='あててみる',exact=True).count()
         home(p);p.get_by_role('button',name='れんしゅう あそびかた・クイズ').click();p.get_by_role('button',name='さいごは どこ？',exact=False).click();expect(p.locator('.guess-target')).to_have_count(14);before=ring(p);source=int(p.locator('.kid-pit.source').get_attribute('data-slot'));target=(source+before[source])%14;shot(p,'counting_phone');p.locator(f'[data-slot="{target}"]').tap();expect(p.locator('.game-message')).to_contain_text('せいかい');assert ring(p)[target]==before[target]+1;assert p.locator('.kid-pit.last').get_attribute('data-slot')==str(target)

@@ -3,8 +3,9 @@
 日本レクリエーション協会の「マンカラ・ベーシック」（6つの穴×2列・各穴4個・両方のゴールに配る・先に自陣を空にした人の勝ち）について、盤上の石が48個以下の**全 1,399,358,844,975 局面**の勝敗を、後退解析で求めたプロジェクトです。
 
 - **結果**：初期局面は、双方が最善を尽くせば**先手の勝ち**です。先手の最初の手番の指し方（続けて指す手を含めて10通り）のうち、勝てるのは **③→⑤** と **③→⑥** の2通りだけで、ほかの8通りは後手の勝ちになります（穴の番号は各自から見て左から①〜⑥）。
-- **練習サイト**：https://imaeakira.github.io/mancala-basic-solved/
-- **勝敗表（Hugging Face）**：<https://huggingface.co/datasets/imaeakira/mancala-basic-solved>（公開の表は、42石以下の全局面と、43〜48石で初期配置から到達できる局面です。48石以下の全局面の表は、この解析器で作り直せます）
+- **練習用サイト（大人向け）**：https://imaeakira.github.io/mancala-basic-solved/adult.html
+- **練習用サイト（子ども向け）**：https://imaeakira.github.io/mancala-basic-solved/
+- **勝敗表（Hugging Face）**：<https://huggingface.co/datasets/imaeakira/mancala-basic-solved>（公開の表は、42石以下の全局面と、43〜48石で初期盤面から到達可能な局面です。48石以下の全局面の表は、この解析器で作り直せます）
 - **解説記事（note）**：準備中
 
 ## ルール
@@ -19,7 +20,7 @@
 | [`verify/independent/`](verify/independent/) | 別に書いたもう1つの解析器と、全局面の局所の整合の検査器 |
 | [`research/reach/`](research/reach/) | 初期局面から到達できる局面の数え上げ（解析器とは別の実装） |
 | [`analysis/`](analysis/) | 勝敗表から攻略法を引き出す分析（初手と序盤の勝ち筋・人が使える目安の正答率・間違えやすい局面・終盤の規則） |
-| [`web/`](web/) | 練習サイトと、公開用の形への変換の道具 |
+| [`web/`](web/) | 練習用サイトと、公開用の形への変換の道具 |
 | [`docs/`](docs/) | ルール・表の形式・公開用の形式 |
 
 ## 検証
@@ -37,7 +38,6 @@
 
 - このプロジェクトの独自のソースコード：MIT License（[`LICENSE`](LICENSE)）
 - 独自の勝敗表のデータと文書（README などの説明を含む）：CC BY 4.0
-- 同梱する第三者のソフトウェアと文書は、それぞれのライセンスのままです（`verify/independent/third_party/zlib-1.3.1/` は zlib License）。
 
 このプロジェクトは個人の取り組みで、特定の団体・製品の公式のものではありません。開発には AI（Anthropic Claude・OpenAI ChatGPT・Google Gemini）の支援を使いました。
 
@@ -48,7 +48,8 @@
 This project computes, by retrograde analysis, the game-theoretic value of **all 1,399,358,844,975 positions** with at most 48 stones of "Mancala Basic" as described by the Japan Recreation Association (two rows of six pits, four stones per pit, stones are sown into both stores, and the first player to empty their own row wins).
 
 - Result: with perfect play the initial position is a **first-player win**. Of the 10 possible first turns (counting extra moves), only ③→⑤ and ③→⑥ win; the other 8 lose (pits are numbered ①–⑥ from each player's left).
-- Practice site: https://imaeakira.github.io/mancala-basic-solved/
+- Practice site for adults (Japanese): https://imaeakira.github.io/mancala-basic-solved/adult.html
+- Practice site for children (Japanese): https://imaeakira.github.io/mancala-basic-solved/
 - Win/loss table (Hugging Face): https://huggingface.co/datasets/imaeakira/mancala-basic-solved (all positions with at most 42 stones, plus the positions with 43–48 stones that are reachable from the initial position; the full table of all positions with at most 48 stones can be regenerated with the solver)
 
 The rules are specified in [`docs/rules.md`](docs/rules.md) (in Japanese). Verification: two independently written solvers agree bit-for-bit (SHA-256) on all 276 blocks with at most 22 stones; all positions with at most 27 stones agree with an earlier independent table; for the reachable positions with 43–48 stones, two independent implementations agree on the per-layer counts, terminal counts and two aggregate 64-bit fingerprints (hsum and hxor; not a byte-level SHA-256 comparison of the full lists); and an independently written checker confirmed, for all 1,399,358,844,975 positions, that each value is consistent with the values after every legal move and that the per-block manifest matches (0 mismatches, [`verify/independent/evidence/full48/`](verify/independent/evidence/full48/)). Original project code: MIT. Original data and documents: CC BY 4.0. Bundled third-party software keeps its own license (zlib: zlib License, `verify/independent/third_party/zlib-1.3.1/`). Development was assisted by AI tools (Anthropic Claude, OpenAI ChatGPT, Google Gemini). This is an independent project and is not an official product of any organization.

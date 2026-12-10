@@ -125,7 +125,7 @@ def run():
             before=snap(p);p.get_by_label('演出の速さ').select_option('fast');assert snap(p)==before
             p.get_by_label('ヒント表示').select_option('always');assert snap(p)==before
             print('PASS completed match, practice settings preserve board',flush=True)
-            go(p,'puzzles');expect(p.locator('.puzzle-stage .meta strong')).to_contain_text('L1-0001')
+            go(p,'puzzles');expect(p.locator('.puzzle-stage')).to_have_attribute('data-problem-id','L1-0001')
             p.locator('.board [data-slot="1"]').click()
             expect(p.locator('.puzzle-history span').first).to_contain_text('穴2')
             # Wait for the automatic reply or terminal, not an arbitrary delay.
@@ -133,12 +133,12 @@ def run():
             before=snap(p,history='.puzzle-history');verdict=p.locator('.puzzle-host .status').first.inner_text()
             p.get_by_label('難度').select_option('2')
             assert snap(p,history='.puzzle-history')==before and p.locator('.puzzle-host .status').first.inner_text()==verdict
-            expect(p.get_by_label('難度')).to_have_value('2');expect(p.locator('.puzzle-stage .meta strong')).to_contain_text('L1-0001')
-            button(p,'もう一度').click();expect(p.locator('.puzzle-stage .meta strong')).to_contain_text('L1-0001')
+            expect(p.get_by_label('難度')).to_have_value('2');expect(p.locator('.puzzle-stage')).to_have_attribute('data-problem-id','L1-0001')
+            button(p,'もう一度').click();expect(p.locator('.puzzle-stage')).to_have_attribute('data-problem-id','L1-0001')
             expect(p.get_by_label('難度')).to_have_value('2')
             questions=json.loads((ROOT/'site/content/puzzles.json').read_text(encoding='utf-8'))['puzzles']
             next_id=next(q['id'] for q in questions if q['level']==2)
-            button(p,'次の問題').click();expect(p.locator('.puzzle-stage .meta strong')).to_contain_text(next_id)
+            button(p,'次の問題').click();expect(p.locator('.puzzle-stage')).to_have_attribute('data-problem-id',next_id)
             expect(p.locator('.puzzle-history')).to_contain_text('まだ着手')
             print('PASS puzzle difficulty stages only; retry same, next applies',flush=True)
             go(p,'research');button(p,'序盤の木').click()

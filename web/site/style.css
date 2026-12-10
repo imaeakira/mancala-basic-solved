@@ -310,7 +310,6 @@ body[data-tab=play] .match-controls{margin-bottom:8px}
 .result-endgame-table td:nth-child(n+3){min-width:82px}
 .result-seat-table th,.result-seat-table td{white-space:normal}
 @media(min-width:901px){
- .result-glossary-items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px}
  .result-glossary>.note{margin-top:10px}
 }
 @media(max-width:650px){
@@ -392,3 +391,28 @@ body[data-tab=play] .match-controls{margin-bottom:8px}
  .game-columns>.stack:first-child>.panel:first-child>.game-feedback{grid-column:1;grid-row:2;font-size:11px;margin:0;padding:5px}
  .game-columns>.stack:first-child>.panel:first-child>.game-stage{grid-row:1/4}
 }
+
+/* R11: the puzzle chooser is a separate, scrollable overlay, not an extra row above the board. */
+.puzzle-list-dialog{box-sizing:border-box;width:min(760px,calc(100vw - 24px));max-height:min(88vh,700px);max-height:min(88dvh,700px);border:1px solid var(--line);border-radius:16px;background:var(--panel);color:var(--ink);padding:16px;overflow:auto;margin:auto;box-shadow:0 16px 70px #122d2a55}
+.puzzle-list-dialog::backdrop{background:#172e29a8}
+.puzzle-list-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.puzzle-list-header h2{margin:0;font-size:20px}
+.puzzle-filter{display:flex;align-items:center;gap:8px;font-size:14px;min-height:40px}
+.puzzle-filter input{width:20px;height:20px;accent-color:var(--accent)}
+.puzzle-list-body h3{font-size:15px;margin:16px 0 8px}
+.puzzle-list-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:6px}
+.puzzle-list-grid button{font-variant-numeric:tabular-nums;padding:4px;min-height:44px;font-size:13px}
+.puzzle-list-grid button.is-solved{background:#e7f0e3;color:#245c43;border-color:#a6c3a7}
+.puzzle-list-grid button[aria-current=true]{outline:2px solid var(--accent);outline-offset:1px}
+.result-glossary-items{display:block;list-style:disc;padding-inline-start:1.4em;margin:8px 0;font-size:13px;line-height:1.65}
+.result-glossary-items li{margin-block:6px}
+.research-experience{margin:8px 0 4px}
+.research-experience select{min-height:36px}
+.motion-strip[hidden]{display:none}
+body[data-tab=research] .motion-strip:not([hidden]),.result-board-stage .motion-strip:not([hidden]){background:#20382f;border-radius:8px;padding:4px 8px;margin-block:8px}
+@media(max-width:650px){.puzzle-list-dialog{padding:12px}.puzzle-primary>.controls button{font-size:12px;padding-inline:6px;min-height:36px}}
+@media(min-width:600px) and (max-height:500px) and (orientation:landscape){body[data-tab=puzzles] .puzzle-primary>.controls:nth-of-type(4){display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}body[data-tab=puzzles] .puzzle-primary>.controls:nth-of-type(4) button{font-size:10px;min-height:30px;padding:3px 2px}}
+
+.result-board-stage .research-experience label{color:#f3e5cb}
+
+.result-board-stage .research-experience select{color:var(--ink)}

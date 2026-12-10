@@ -17,7 +17,8 @@ def run():
     server=ThreadingHTTPServer(('127.0.0.1',0),partial(Quiet,directory=str(ROOT/'site')));threading.Thread(target=server.serve_forever,daemon=True).start();url=f'http://127.0.0.1:{server.server_port}/';bridge='--bridge' in sys.argv;errors=[];fixture=Reader(ROOT/'site/data')
     def boot(p,shared=None):
         p.on('pageerror',lambda e:errors.append(str(e)))
-        if not bridge:p.goto(url);return
+        if not bridge:
+            p.add_init_script("""if(!localStorage.getItem('mancala-kids-r3'))localStorage.setItem('mancala-kids-r3',JSON.stringify({teacherMet:true}))""");p.goto(url);return
         def http(path,headers):
             target=urllib.parse.urljoin(url,path);assert target.startswith(url),target
             try:r=urllib.request.urlopen(urllib.request.Request(target,headers=headers),timeout=5)
@@ -25,7 +26,7 @@ def run():
             with r:return dict(status=r.status,headers=dict(r.headers.items()),body=list(r.read()))
         p.expose_function('__http',http)
         html=(ROOT/'site/index.html').read_text(encoding='utf-8').replace('<link rel="stylesheet" href="kids.css">','<style>'+(ROOT/'site/kids.css').read_text(encoding='utf-8')+'</style>').replace('<script type="module" src="kids.mjs"></script>','')
-        p.set_content(html);p.evaluate('''saved=>{const m=new Map(Object.entries(saved));Object.defineProperty(window,'localStorage',{value:{getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,String(v))},configurable:true});window.__store=m;window.fetch=async(path,opt={})=>{const x=await window.__http(path,opt.headers||{});return new Response(Uint8Array.from(x.body),{status:x.status,headers:x.headers})}}''',shared or {})
+        p.set_content(html);p.evaluate('''saved=>{const m=new Map(Object.entries(saved));Object.defineProperty(window,'localStorage',{value:{getItem:k=>m.get(k)??null,setItem:(k,v)=>m.set(k,String(v))},configurable:true});window.__store=m;window.fetch=async(path,opt={})=>{const x=await window.__http(path,opt.headers||{});return new Response(Uint8Array.from(x.body),{status:x.status,headers:x.headers})}}''',shared or {"mancala-kids-r3":json.dumps({"teacherMet":True})})
         code='\n'.join(re.sub(r'^import .*?;\s*$', '',(ROOT/'site'/n).read_text(encoding='utf-8'),flags=re.M).replace('export ','') for n in ('model.mjs','data.mjs','ai.mjs','config.mjs','kids-core.mjs','kids-coach.mjs','kids-art.mjs','kids.mjs'));p.add_script_tag(content=code)
     def home(p):p.locator('#home-link').click()
     def start(p,n=2,level=0,friend=False,side="first",random_value=None):
@@ -51,7 +52,7 @@ def run():
         for n in [1,2]:
             start(p,n,0);expect(p.locator('.kid-pit.playable')).to_have_count(6);assert ring(p)==[n]*6+[0]+[n]*6+[0];speed(p)
         start(p,3,3,side="second");expect(p.locator('.kid-board')).to_be_visible();expect(p.locator('.kid-pit.playable').first).to_be_enabled(timeout=15000);assert ring(p)!=[3]*6+[0]+[3]*6+[0];assert p.locator('.kid-pit.playable').evaluate_all('xs=>xs.every(x=>Number(x.dataset.slot)<6)');expect(p.locator('.teacher-note')).to_contain_text('データを よめない');print('PASS explicitly selected 12/24 first, 36 second, teacher offline disclosure')
-        start(p,4,3);expect(p.locator('.kid-board')).to_be_visible();expect(p.locator('.opening-note')).to_contain_text('かてる ばん');assert ring(p)==[4]*6+[0]+[4]*6+[0];print('PASS 48 begins even when exact value unavailable')
+        start(p,4,3);expect(p.locator('.kid-board')).to_be_visible();expect(p.locator('.position-line')).to_contain_text('わからない');assert ring(p)==[4]*6+[0]+[4]*6+[0];print('PASS 48 begins even when exact value unavailable')
         # R13 replaces the retired rule/short-length cards with five 48-stone cards.
         # Retain the reward, retry, exact hint, and repeat/no-extra-star checks.
         cards=json.loads((ROOT/'site/content/kids-tips.json').read_text(encoding='utf-8'))['cards']
@@ -95,10 +96,11 @@ def run():
         expect(p.locator('.game-message')).to_contain_text('きみの かち');assert stars(p)==base+3;expect(p.locator('.celebration .confetti')).to_have_count(18);expect(p.locator('.sticker-reward svg[data-sticker=friend0]')).to_have_count(1);expect(p.locator('.sticker-reward svg[data-sticker=first]')).to_have_count(1);p.wait_for_timeout(180);shot(p,'win_celebration','allow');p.emulate_media(reduced_motion='reduce');p.get_by_role('button',name='ふりかえり',exact=True).click();expect(p.locator('h1')).to_have_text('たいせんの ふりかえり');assert mark(p)==[5];assert p.locator('.kid-pit.last').get_attribute('data-slot')=='0';assert ring(p)==[2]*6+[0]+[2]*6+[0];shot(p,'review');p.get_by_role('button',name='ここから やってみる！').click();expect(p.locator('.kid-pit.playable')).to_have_count(6);assert ring(p)==[2]*6+[0]+[2]*6+[0];p.get_by_role('button',name='ヒント',exact=True).click();expect(p.locator('.hint-note')).to_contain_text('かてる て');assert mark(p)==[5];print('PASS real-game review known bad -> winning hole -> exact snapshot')
         # Use a natural reachable path to an exact, all-losing position; purple != green.
         start(p,2,0);speed(p);p.evaluate('Math.random=()=>0');seq=[3,0,1,4,5,3,2,0,1,2,3,4,1,0,1,5,2,5,4,3,5,4,0,4,0,5,1,2,4,3]
+        if bridge:p.evaluate('const original=table.actions.bind(table);let fail=true;table.actions=async p=>{if(fail&&p.join(",")==="0,0,0,0,1,2,0,0,0,3,1,0"){fail=false;return moves(p).map(m=>({...m,value:null}))}return original(p)};void 0')
         for h in seq:expect(p.locator('.kid-pit.playable').first).to_be_enabled(timeout=10000);choose(p,h)
         expect(p.locator('.kid-pit.playable').first).to_be_enabled(timeout=10000);r=ring(p);assert r[:6]+r[7:13]==[0,0,0,0,1,2,0,0,0,3,1,0]
         if bridge:
-            p.evaluate('const original=table.actions.bind(table);let fail=true;table.actions=async p=>{if(fail){fail=false;return moves(p).map(m=>({...m,value:null}))}return original(p)};void 0');p.get_by_role('button',name='ヒント',exact=True).click();expect(p.locator('.hint-note')).to_contain_text('わからない');assert p.locator('.board-wrap.rule-hint').count()==1 and not p.locator('.board-wrap.resist').count();print('PASS unavailable hint retried on the same position')
+            p.get_by_role('button',name='ヒント',exact=True).click();expect(p.locator('.hint-note')).to_contain_text('わからない');assert p.locator('.board-wrap.rule-hint').count()==1 and not p.locator('.board-wrap.resist').count();print('PASS unavailable hint retried on the same position')
         p.get_by_role('button',name='ヒント',exact=True).click();expect(p.locator('.hint-note')).to_contain_text('むらさき');assert mark(p)==[4];assert p.locator('.board-wrap.resist').count()==1;shot(p,'resist');print('PASS exact all-losing reachable position, purple resistance with smallest reply count')
         saved_stars=stars(p)
         if bridge:
@@ -121,7 +123,7 @@ def run():
         for value,side in [(0,'じぶんから'),(.999,'あいてから')]:
             start(x,2,0,side='random',random_value=value);expect(x.locator('.opening-note')).to_contain_text(side+'（じゃんけん）');expect(x.locator('.kid-pit.playable').first).to_be_enabled(timeout=15000)
         print('PASS random start both results')
-        start(x,3,3,side='first');expect(x.locator('.opening-note')).to_contain_text('まけない');expect(x.locator('.opening-note')).to_contain_text('あいてからなら かてる みち');assert ring(x)==[3]*6+[0]+[3]*6+[0];shot(x,'losing_teacher_phone')
+        start(x,3,3,side='first');expect(x.locator('.position-line')).to_contain_text('わからない');expect(x.locator('.teacher-note')).to_contain_text('データを よめない');assert ring(x)==[3]*6+[0]+[3]*6+[0];shot(x,'losing_teacher_phone')
         print('PASS 36 first against teacher: conditional loss and practice, not blocked')
         # Use a real 24-stone match (second player, bot always chooses first legal hole).
         start(x,2,0,side='second',random_value=0);speed(x);base=stars(x);seq=[0,1,0,3,5,4,1,5,2,3,4,5,0,1,2,3,0,4,2,0,5,3,4,1,3,4,5,2,3,4,5]
@@ -130,7 +132,7 @@ def run():
             if i==28:
                 expect(x.locator('.kid-pit.playable').first).to_be_enabled(timeout=10000)
                 r=ring(x);pboard=tuple(r[:6]+r[7:13]);assert pboard==(0,0,0,0,1,0,0,0,0,2,2,0)
-                expect(x.locator('.chance-note')).to_contain_text('チャンス！',timeout=10000)
+                expect(x.locator('.position-line')).to_contain_text('チャンス！',timeout=10000)
                 x.get_by_role('button',name='ヒント',exact=True).click();expect(x.locator('.hint-note')).to_contain_text('かてる て');assert mark(x)==[4]==[a['hole']-1 for a in fixture.actions(pboard) if a['value']==1];shot(x,'chance_phone')
         expect(x.locator('.game-message')).to_contain_text('あとから でも かてたね');assert stars(x)==base+3;assert x.locator('.game-message .confetti').count()==0;assert x.locator('.message-wrap > .celebration[aria-hidden=true] .confetti').count()==18;shot(x,'second_win_phone');open_book(x);expect(x.locator('.side-records')).to_contain_text('あとから でも かてた！1かい')
         if bridge:
@@ -144,7 +146,7 @@ def run():
         assert stars(r)==base+len(cards['guard']);shot(r,'tip_guard');print('PASS actual 48-stone guard exercises and retry')
         # Pictures of the actual setup and a theoretical losing side at requested viewports.
         for width,height,name in [(390,844,'phone'),(820,1180,'tablet'),(1280,900,'desktop')]:
-            q=b.new_page(viewport={'width':width,'height':height},device_scale_factor=1,reduced_motion='reduce');boot(q);q.get_by_role('button',name='じぶんで えらぶ ともだち・たまの かず・ばん').click();q.locator('[data-opponent="3"]').click();q.locator('[data-size="3"]').click();q.locator('[data-start-side="first"]').click();assert q.locator('.side-choice').evaluate_all('xs=>xs.every(x=>x.getBoundingClientRect().height>=44)');assert q.evaluate('document.documentElement.scrollWidth<=innerWidth');shot(q,f'{name}_setup');q.get_by_role('button',name='はじめる！').click();expect(q.locator('.opening-note')).to_contain_text('まけない');check_layout(q);assert q.locator('#parent').evaluate('x=>getComputedStyle(x).boxShadow')=='none';assert q.locator('.kid-pit:not(.goal) .marble').first.evaluate('x=>x.getBoundingClientRect().width')>=17;shot(q,f'{name}_losing_side');q.close()
+            q=b.new_page(viewport={'width':width,'height':height},device_scale_factor=1,reduced_motion='reduce');boot(q);q.get_by_role('button',name='じぶんで えらぶ ともだち・たまの かず・ばん').click();q.locator('[data-opponent="3"]').click();q.locator('[data-size="3"]').click();q.locator('[data-start-side="first"]').click();assert q.locator('.side-choice').evaluate_all('xs=>xs.every(x=>x.getBoundingClientRect().height>=44)');assert q.evaluate('document.documentElement.scrollWidth<=innerWidth');shot(q,f'{name}_setup');q.get_by_role('button',name='はじめる！').click();expect(q.locator('.opening-note')).to_be_hidden();expect(q.locator('.position-line')).to_contain_text('わからない');expect(q.locator('.teacher-note')).to_contain_text('データを よめない');check_layout(q);assert q.locator('#parent').evaluate('x=>getComputedStyle(x).boxShadow')=='none';assert q.locator('.kid-pit:not(.goal) .marble').first.evaluate('x=>x.getBoundingClientRect().width')>=17;shot(q,f'{name}_losing_side');q.close()
         print('PASS setup and losing-side screenshots at 390/820/1280, no footer ghost border, large candy stones')
         # Actual production SVGs, separate evidence sheet (not a published page).
         script="""import {seedSVG,KID_GUIDE,KID_CAST,KID_ME} from './site/kids-art.mjs';const moods=['happy','think','joy','oops','cheer'],names=['いつも','かんがえ中','よろこぶ','おしい','おうえん'];const tile=(c,m,label)=>`<div class='tile'>${seedSVG(c,m)}<strong>${label}</strong></div>`;console.log(`<meta charset=utf-8><style>body{font:20px system-ui;color:#35465b;background:linear-gradient(140deg,#e4f7fc,#f8eafa);padding:28px}h1{font-size:32px}h2{font-size:23px}.row{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}.tile{border:1px solid #d8d6e6;background:#fffdfb;border-radius:20px;text-align:center;padding:12px}.tile svg{width:100%;max-width:150px;display:block;margin:auto}</style><h1>マンカラの もり・キャラクター</h1><h2>しずくの 表情</h2><div class=row>${moods.map((m,i)=>tile(KID_GUIDE,m,names[i])).join('')}</div><h2>もりの なかまたち</h2><div class=row>${[...KID_CAST,KID_ME].map(c=>tile(c,'happy',c.name)).join('')}</div>`);"""

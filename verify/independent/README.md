@@ -10,7 +10,6 @@
 - `tests/test_format_examples.cpp` : `docs/format.md` の「例」の全項目・順位恒等式・SHA-256・zlib・高速行遷移式の等価性試験
 - `tests/test_integration.cpp` : `ref_solver` と `check_local` の照合試験・層分割＆中断再開試験・LRU＆マルチパス省メモリ試験・変異試験（1ビット反転・区画入れ替え・目録 `sha256` 改変・余りビット非ゼロ）
 - `tests/results/` : 各試験の出力ログおよび `N=20`, `N=22` の全区画所要時間・目録データ
-- `third_party/zlib-1.3.1/` : 公式 zlib 1.3.1 ソース（Windows w64devkit ビルド用。Linux ではシステム標準の `-lz` を使用）
 
 ---
 
@@ -39,10 +38,10 @@ g++ -std=c++17 -O3 -Wall -Wextra -pthread tests/test_integration.cpp -lz -o test
 
 ### Windows（w64devkit を使う場合）
 
-同梱の `third_party/zlib-1.3.1` を静的リンクしてビルドします：
+w64devkit には zlib が入っていないので、zlib を別に用意し、ヘッダーとライブラリの場所を `ZLIB_CFLAGS` と `ZLIB_LDFLAGS` で渡して、静的にリンクしてビルドします：
 
 ```powershell
-<w64devkit>\bin\make.exe W64BIN=<w64devkit>/bin -j4 -C <repo>\verify\independent all
+<w64devkit>\bin\make.exe W64BIN=<w64devkit>/bin ZLIB_CFLAGS=-I<zlib>/include ZLIB_LDFLAGS=-L<zlib>/lib -j4 -C <repo>\verify\independent all
 ```
 
 （`w64devkit` が別のパスにある場合は `W64BIN=C:/path/to/w64devkit/bin` を付けてください。）

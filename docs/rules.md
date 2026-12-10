@@ -1,7 +1,7 @@
 # マンカラ・ベーシックのルール（正本）
 
 この文書が、このリポジトリのルールの正本です。公益財団法人 日本レクリエーション協会の「マンカラ・ベーシック」の遊び方（[PDF](https://recreation.or.jp/WP_ORJP/wp-content/uploads/mancala_basic.pdf)）に基づいています。
-解析器（`solver/`）・独立の検査器（`verify/independent/`）・練習サイト（`web/`）は、すべてこの文書に従います。
+解析器（`solver/`）・独立の検査器（`verify/independent/`）・練習用サイト（`web/`）は、すべてこの文書に従います。
 
 遊び方の説明書に書かれていない細部は、次のように決めています。
 
