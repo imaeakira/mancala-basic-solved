@@ -40,7 +40,7 @@ def run():
         p.set_content(html);p.evaluate(r'''tab=>{location.hash=tab;window.__failTable=false;window.fetch=async(path,opt={})=>{if(window.__failTable&&/\.(idx|dat)$/.test(path))throw Error('test offline');const r=await window.__http(path,opt.headers||{});return new Response(Uint8Array.from(r.body),{status:r.status,headers:r.headers})}}''',tab)
         code='\n'.join(re.sub(r'^import .*?;\s*$', '',(ROOT/'site'/n).read_text(encoding='utf-8'),flags=re.M).replace('export ','') for n in ('model.mjs','data.mjs','ai.mjs','config.mjs','app.mjs'))
         p.add_script_tag(content=code)
-    def root(p):expect(p.locator('.puzzle-stage')).to_have_attribute('data-problem-id',q['id']);expect(p.locator('.puzzle-history')).to_contain_text('まだ着手');expect(p.locator('.board .pit:enabled').first).to_be_enabled()
+    def root(p):expect(p.locator('.puzzle-stage')).to_have_attribute('data-problem-id',q['id']);expect(p.locator('.puzzle-history')).to_contain_text('まだ手を選んでいません');expect(p.locator('.board .pit:enabled').first).to_be_enabled()
     def snap(p):return p.locator('.board [data-slot]').evaluate_all('xs=>xs.sort((a,b)=>+a.dataset.slot-+b.dataset.slot).map(x=>+x.dataset.count)')
     def board_expected(board,turn,goals):return list(board[:6])+[goals[turn]]+list(board[6:])+[goals[1-turn]]
     def read_line(p):return p.locator('.puzzle-history span').all_text_contents()
@@ -92,7 +92,7 @@ def run():
             board,turn,_=verify_line(p,bad);h=fixture.actions(board)[-1]['hole'];choose(p,h)
             expect(p.locator('.puzzle-history span').nth(2)).to_contain_text(f'{h if turn==0 else h+7}番');expect(p.locator('.puzzle-evaluation')).not_to_contain_text('読み込み中')
             p.get_by_role('button',name='最後まで自動で進める').click();p.get_by_role('button',name='自動を止める').click();expect(p.get_by_role('button',name='最後まで自動で進める')).to_be_visible();n=len(read_line(p));p.wait_for_timeout(450);assert len(read_line(p))==n
-            p.get_by_role('button',name='次の問題').click();expect(p.locator('.puzzle-stage')).not_to_have_attribute('data-problem-id',q['id']);expect(p.locator('.puzzle-history')).to_contain_text('まだ着手')
+            p.get_by_role('button',name='次の問題').click();expect(p.locator('.puzzle-stage')).not_to_have_attribute('data-problem-id',q['id']);expect(p.locator('.puzzle-history')).to_contain_text('まだ手を選んでいません')
             print('PASS branch, manual play, auto pause and next problem')
             # A real in-flight animation can be skipped and reset, including navigation cancellation.
             a=b.new_page(viewport={'width':1280,'height':900});boot(a);root(a);freeze(a);choose(a,good);expect(a.locator('.board.sowing')).to_have_count(1);assert pending(a)==1;advance(a,0);advance(a,130);expect(a.locator('.hand-count')).to_have_attribute('data-remaining','1');a.get_by_role('button',name='演出を飛ばす').click();expect(a.locator('.puzzle-history span')).to_have_count(2);expect(a.locator('.board.sowing')).to_have_count(1);a.get_by_role('button',name='もう一度').click();root(a);assert advance(a,10000)==0;choose(a,good);expect(a.locator('.board.sowing')).to_have_count(1);a.locator('nav [data-tab=learn]').click();expect(a.locator('h1')).to_contain_text('ルール');assert advance(a,10000)==0;a.locator('nav [data-tab=puzzles]').click();expect(a.locator('.puzzle-history span')).to_have_count(1);expect(a.get_by_role('button',name='相手の応手を再開')).to_be_visible();a.get_by_role('button',name='相手の応手を再開').click();expect(a.locator('.board.sowing')).to_have_count(1);advance(a,0);advance(a,1801);ready(a);verify_line(a,good);thaw(a)

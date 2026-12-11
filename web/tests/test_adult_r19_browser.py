@@ -34,7 +34,7 @@ def check_rates(section,row):
     expect(host.locator('.result-sample')).to_contain_text(f"選び分けが要る盤 {row['choice_n']:,}件 ／ 非終局 {row['positions']:,}件（{rate(row['choice_n'],row['positions'])}）")
     expect(host.locator('.result-rate-label strong:last-child')).to_have_text(expected_rates(row))
     for rule in RULES:
-        expect(host.locator(f'[data-rule="{rule}"] .small')).to_have_text(f"{row[rule+'_choice_correct_n']:,} / {row['choice_n']:,} 件で勝ち手")
+        expect(host.locator(f'[data-rule="{rule}"] .small')).to_have_text(f"{row[rule+'_choice_correct_n']:,} / {row['choice_n']:,} 件で最善手")
     if not row['choice_n']:
         expect(host.locator('.result-sample')).to_contain_text('対象なし')
 
@@ -77,7 +77,7 @@ def check_secondary(section):
     expected=[[str(l),str(w),f"{TOTAL[f'l{l}_w{w}']:,}",rate(TOTAL[f'l{l}_w{w}'],TOTAL['choice_n'])] for l in range(2,7) for w in range(1,l)]
     for i,values in enumerate(zip(*expected),1):
         expect(details.locator(f'tbody tr > :nth-child({i})')).to_have_text(list(values))
-    supplemental=section.locator('details:has(> summary:text-is("割合と調べ方の補足"))')
+    supplemental=section.locator('details:has(> summary:text-is("割合と集計方法の補足"))')
     if supplemental.get_attribute('open') is None: supplemental.locator('summary').click()
     expect(supplemental).to_have_attribute('open','')
     expect(supplemental).to_contain_text('対局での出やすさや人間の勝率ではありません')

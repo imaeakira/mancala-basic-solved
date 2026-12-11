@@ -86,7 +86,7 @@ def mobile_geometry(h,browser):
         if tag in SHOTS:shot(page,tag+'_play_initial')
         if tag in {'pc','phone390','phone360','phone320','landscape844'}:entry_geometry(page,'play')
         own.nth(2).tap() if touch else own.nth(2).click()
-        expect(page.locator('.game-event')).to_contain_text('連続着手');assert ring(page)==model_ring(sow(INITIAL,2)[0],0,[1,0])
+        expect(page.locator('.game-event')).to_contain_text('もう一度自分の番');assert ring(page)==model_ring(sow(INITIAL,2)[0],0,[1,0])
         if tag in SHOTS:
             # Capture a restored ordinary match at every requested screen size.
             # Only the bridge needs a replacement page and a storage double.

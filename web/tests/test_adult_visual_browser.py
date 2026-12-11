@@ -106,7 +106,7 @@ def run():
                 advance(p,195 if i==1 else 390);expect(hand).to_have_attribute('data-remaining',str(4-i));work[slot]+=1;assert ring(p)==work,(i,ring(p),work)
                 if i in (1,2,4):shot(p,f'sow_0{i+2}_drop_{i}',True)
             assert mark(p)==[6];advance(p,249);expect(hand).to_have_attribute('data-remaining','0');assert advance(p,1)==0
-            finished_move(p);ready(p);assert ring(p)==work and mark(p)==[6];expect(p.locator('.game-event')).to_contain_text('連続着手');shot(p,'sow_07_again',True)
+            finished_move(p);ready(p);assert ring(p)==work and mark(p)==[6];expect(p.locator('.game-event')).to_contain_text('もう一度自分の番');shot(p,'sow_07_again',True)
             print('PASS actual animated drops, each displayed ring, final own-goal mark and extra turn; controlled clock')
             # Keyboard skip during a flight; exact once and focus restoration.
             p.get_by_role('button',name='新規対局開始').click();p.locator('.board [data-slot="2"]').click();advance(p,0);advance(p,285);expect(p.locator('.flying-stone.visible')).to_have_count(1)
@@ -122,7 +122,7 @@ def run():
             print('PASS reset/undo/navigation during animation, no stale visual writes')
             # Both seats; opponent goal and terminal priority, both result seals.
             p.get_by_label('演出の速さ').select_option('fast');start=(1,0,0,0,0,8,1,0,0,0,0,0);import_board(p,start,human=1,turn=1)
-            p.locator('.board [data-slot="5"]').click();advance(p,0);assert advance(p,900)==0;finished_move(p);ready(p);child,same,last,g=sow(start,5);assert same and last==13;assert ring(p)==expected(child,[g[1],g[0]],1);assert mark(p)==[13];expect(p.locator('.game-event')).to_contain_text('連続着手')
+            p.locator('.board [data-slot="5"]').click();advance(p,0);assert advance(p,900)==0;finished_move(p);ready(p);child,same,last,g=sow(start,5);assert same and last==13;assert ring(p)==expected(child,[g[1],g[0]],1);assert mark(p)==[13];expect(p.locator('.game-event')).to_contain_text('もう一度自分の番')
             start=(0,0,0,0,0,1,1,0,0,0,0,0);import_board(p,start,human=1,turn=1);p.locator('.board [data-slot="5"]').click();advance(p,0);assert advance(p,900)==0;finished_move(p);expect(p.locator('.game-stage.victory')).to_be_visible();expect(p.locator('.game-event')).to_have_text('あなたの勝ち');expect(p.locator('.result-emblem')).to_be_visible();assert mark(p)==[6];shot(p,'terminal_win',True)
             import_board(p,start,human=0,turn=1);expect(p.locator('.board.sowing')).to_have_count(1,timeout=20000);advance(p,0);assert advance(p,900)==0;expect(p.locator('.game-stage.defeat')).to_be_visible();expect(p.locator('.game-event')).to_have_text('相手の勝ち');expect(p.locator('.result-emblem')).to_be_visible();assert mark(p)==[6];shot(p,'terminal_loss',True)
             print('PASS second seat, opponent-goal extra turn, terminal priority and win/loss seals')
@@ -160,7 +160,7 @@ def run():
             print('PASS touch, speed change mid-move, mute control')
             # All data fetches must be from configured local table or generated study content in this fixture.
             p.get_by_role('button',name='途中盤面から開始').click();p.get_by_role('button',name='ヒントを表示').click();expect(p.locator('.actions .tag').first).not_to_have_text('未確認');shot(p,'phone_hint')
-            p.locator('nav [data-tab=research]').click();p.get_by_role('button',name='小さい表の局面').click();expect(p.locator('.actions .tag').first).not_to_have_text('未確認');layout(p);shot(p,'phone_research')
+            p.locator('nav [data-tab=research]').click();p.get_by_role('button',name='練習用の盤面').click();expect(p.locator('.actions .tag').first).not_to_have_text('未確認');layout(p);shot(p,'phone_research')
             assert all(x.startswith(url) or x.startswith(('data:','blob:','about:')) for x in requests),requests
             assert all('/data/' in x or '/content/' in x for x in http_requests),http_requests
             assert not any('kids' in x or x.endswith('/index.html') for x in requests+http_requests)

@@ -129,7 +129,7 @@ def research_views(harness, browser, width, height, tag, mobile):
     shot(page, tag + '_research_free_editor')
     page.evaluate('scrollTo(0,0)')
 
-    page.get_by_role('button', name='序盤の木', exact=True).click()
+    page.get_by_role('button', name='手順探索', exact=True).click()
     tree = page.locator('.tree-view')
     expect(tree.locator('.board')).to_be_visible(timeout=20000)
     board = tree.locator('.board')
@@ -147,7 +147,7 @@ def research_views(harness, browser, width, height, tag, mobile):
     assert ring(board) != before
     shot(page, tag + '_research_tree_sowing_first')
     tree.get_by_role('button', name='演出を飛ばす', exact=True).click()
-    expect(tree.locator('.tree-depth')).to_contain_text('深さ 1着手')
+    expect(tree.locator('.tree-depth')).to_contain_text('深さ 1手')
     board = tree.locator('.board')
     board_numbers(board, 0)
     expect(tree.locator('.actions button[data-number]')).to_have_count(6)
@@ -159,7 +159,7 @@ def research_views(harness, browser, width, height, tag, mobile):
     advance(page, 170)
     shot(page, tag + '_research_tree_sowing_second')
     tree.get_by_role('button', name='演出を飛ばす', exact=True).click()
-    expect(tree.locator('.tree-depth')).to_contain_text('深さ 2着手')
+    expect(tree.locator('.tree-depth')).to_contain_text('深さ 2手')
     board = tree.locator('.board')
     board_numbers(board, 0)
     expect(tree.locator('.tree-depth')).to_contain_text('1 → 8')

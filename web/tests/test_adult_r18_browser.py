@@ -94,7 +94,7 @@ def check_notice(h, browser, tag, w, height, touch):
             boot(page)
             expect(page.locator('#coverage')).to_contain_text('勝敗表を読み込めません')
             go(page,'research')
-            page.get_by_role('button',name='小さい表の局面').click()
+            page.get_by_role('button',name='練習用の盤面').click()
             expect(page.locator('.actions .tag').first).to_have_text('未確認')
             state['fail']=False
             page.get_by_role('button',name='再取得',exact=True).click()

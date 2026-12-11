@@ -94,7 +94,7 @@ def run():
             page.evaluate('window.__treeRestore()')
             print('PASS unavailable values remain unknown through the puzzle handoff', flush=True)
 
-            opening.get_by_label('木の範囲').select_option('all')
+            opening.get_by_label('探索範囲').select_option('all')
             opening.get_by_role('button', name='範囲を切り替える', exact=True).click()
             opening.get_by_role('button', name='初期盤面', exact=True).click()
             current, turn, goals, depth = [4]*12, 0, [0, 0], 0
@@ -118,9 +118,9 @@ def run():
             print(f'PASS 48-stone initial board can be manually explored through {depth} plies to terminal without a tree-depth cap', flush=True)
 
             go(page, 'research')
-            page.get_by_role('button', name='序盤の木', exact=True).click()
-            page.get_by_label('木の種類').select_option('sample-tree')
-            page.get_by_role('button', name='選んだ木を開く', exact=True).click()
+            page.get_by_role('button', name='手順探索', exact=True).click()
+            page.get_by_label('探索の開始盤面').select_option('sample-tree')
+            page.get_by_role('button', name='選んだ盤面から探索', exact=True).click()
             tree = page.locator('.tree-view')
             expect(tree).to_have_attribute('data-depth', '0')
             current = [0, 0, 1, 0, 1, 2, 0, 0, 0, 2, 0, 2]

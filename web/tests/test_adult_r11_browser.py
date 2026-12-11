@@ -102,7 +102,7 @@ def assert_public_text(page):
         elif tab=='puzzles':expect(page.locator('.puzzle-stage')).to_be_visible()
         assert not bad.search(page.locator('#page').text_content()),tab
     assert not bad.search(page.locator('meta[name=description]').get_attribute('content'))
-    assert page.locator('#result-verification').get_by_text('ランダムに指す模擬対局',exact=True).count()>=1
+    assert page.locator('#result-verification').get_by_text('ランダムに選ぶ模擬対局',exact=True).count()>=1
     for i,title in enumerate(page.locator('.result-section > h2').all_text_contents(),1):
         assert title.startswith(f'{i}. '),title
     expect(page.locator('.result-section > h2')).to_have_count(7)
@@ -111,7 +111,7 @@ def assert_public_text(page):
     definitions=page.locator('.result-glossary-items li');expect(definitions).to_have_count(8)
     page.wait_for_function("""()=>{const xs=[...document.querySelectorAll('.result-glossary-items li')],b=xs.map(e=>e.getBoundingClientRect());return b.length===8&&Math.max(...b.map(r=>r.left))-Math.min(...b.map(r=>r.left))<1&&b.slice(0,-1).every((r,i)=>r.bottom<=b[i+1].top+1)}""")
     expect(page.locator('#result-heuristics').get_by_label('比べる盤の集め方')).to_have_count(0)
-    expect(page.locator('#result-heuristics')).to_contain_text('指せる穴を毎回同じ確率で選')
+    expect(page.locator('#result-heuristics')).to_contain_text('選べる穴を毎回同じ確率で選')
 
 
 def rule_check(page,tag):
@@ -139,7 +139,7 @@ def research_mode(page,mode):
         assert page.locator('#page').text_content().count('手番側：')==1
         return page.locator('#page'),page.locator('.board')
     if mode=='tree':
-        page.get_by_role('button',name='序盤の木',exact=True).click()
+        page.get_by_role('button',name='手順探索',exact=True).click()
         host=page.locator('.tree-view');expect(host).to_have_attribute('data-depth','0')
         return host,host.locator('.board')
     host=page.locator('.result-opening-view');expect(host).to_have_attribute('data-depth','0')
@@ -194,7 +194,9 @@ def gated_lookup(page):
           const result=await native.call(this,board);resolve(result);window.__completed++;
       }))};window.__restore=()=>{T.prototype.actions=native};
     }''',BRIDGE)
-    page.get_by_role('button',name='小さい表の局面',exact=True).click()
+    for i,v in enumerate((0,0,1,0,1,2,0,0,0,2,0,2)):
+        page.locator(f'.board-editor [data-board-index="{i}"]').fill(str(v))
+    page.get_by_role('button',name='この盤面を調べる',exact=True).click()
     page.wait_for_function('window.__gates.length===1')
     board=page.locator('.board');before=ring(board);freeze(page)
     board.locator('[data-slot="2"]').click();expect(board).to_have_class(re.compile('sowing'))

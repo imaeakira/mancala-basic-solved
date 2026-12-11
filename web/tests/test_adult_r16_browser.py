@@ -20,7 +20,7 @@ from model import INITIAL, sow, terminal
 from webdata import Reader
 
 DATA = json.loads((ROOT / 'site/content/research.json').read_text(encoding='utf-8'))
-LABELS = ['対局', 'ルール', '勝ち筋練習', '勝ち手クイズ', '自由研究', '研究結果']
+LABELS = ['対局', 'ルール確認', '勝ち筋練習', '最善手クイズ', '自由研究', '研究結果']
 LEVELS = ['入門：ランダム','初級：連続手優先','中級：4手先を読む','上級：最大8手先を読む','達人：最善手＋ミス誘導']
 REMOVED = ['下段の穴を選んで対局。先に自陣を空にした人が勝ち。', '先に自分の6つの穴を空にすれば勝ち。',
            '先手で勝ち筋を維持する練習です。勝敗表を参照できない場合は「未確認」と表示します。',
@@ -49,7 +49,7 @@ def check_match(page, tag):
     # Guide is the actual published wording, not a separate mock.
     guide=page.locator('.match-explanation');guide.locator('summary').click()
     expect(guide.locator('li')).to_have_count(5)
-    for i, fragment in enumerate(('同じ確率','連続手を優先','4着手先','最大8着手先','相手の負け手の割合')):
+    for i, fragment in enumerate(('同じ確率','連続手を優先','4手先','最大8手先','相手の負け手の割合')):
         expect(guide.locator('li').nth(i)).to_contain_text(fragment)
     expect(guide).to_contain_text('中級の読みで代行')
     expect(guide).to_contain_text('盤面の一様抽出ではありません')
@@ -76,7 +76,7 @@ def check_match(page, tag):
         assert expected==result['board'] and terminal(expected) is None
         assert result['min']<=sum(expected)<=result['max'] and expected!=previous
         assert ring(page)==expected[:6]+[0]+expected[6:]+[0]
-        expect(page.locator('.history')).to_have_text('まだ着手はありません。')
+        expect(page.locator('.history')).to_have_text('まだ手を選んでいません。')
         expect(page.locator('.match-meta')).to_contain_text(f'盤上 {sum(expected)}石')
         # Record format is unchanged and starts at the selected board, not at the random walk's history.
         with page.expect_download() as download:
@@ -112,7 +112,7 @@ def check_results(page,tag):
     # keep the strategy scope and can continue through every opponent reply.
     for h in (5,6):
         branch(h).click();expect(view).to_have_attribute('data-depth','2')
-        expect(opening.get_by_label('木の範囲')).to_have_value('strategy')
+        expect(opening.get_by_label('探索範囲')).to_have_value('strategy')
         p=list(INITIAL);turn=0;goals=[0,0]
         for n in [3,h]:
             p,same,_,g=sow(p,n-1);p=list(p);goals[turn]+=g[0];goals[1-turn]+=g[1];turn=turn if same else 1-turn
@@ -121,10 +121,10 @@ def check_results(page,tag):
         branch(1).click();expect(view).to_have_attribute('data-depth','3')
         path=f'3{h}1';wins=[int(n) for n in DATA['tree'][path][2]]
         assert opening.locator('.result-branch:enabled').evaluate_all('xs=>xs.map(x=>+x.dataset.hole+1)')==wins
-        expect(opening.get_by_label('木の範囲')).to_have_value('strategy')
+        expect(opening.get_by_label('探索範囲')).to_have_value('strategy')
         opening.get_by_role('button',name='1手戻る',exact=True).click();opening.get_by_role('button',name='1手戻る',exact=True).click()
         expect(view).to_have_attribute('data-depth','1')
-    opening.get_by_label('木の範囲').select_option('all');opening.get_by_role('button',name='範囲を切り替える').click()
+    opening.get_by_label('探索範囲').select_option('all');opening.get_by_role('button',name='範囲を切り替える').click()
     assert opening.locator('.result-branch:enabled').count()==opening.locator('.result-branch').count()
     end=page.locator('#result-endgame');chart=end.locator('.endgame-chart');expect(chart).to_be_visible()
     rows=[r for r in DATA['endgame'] if r[1]]

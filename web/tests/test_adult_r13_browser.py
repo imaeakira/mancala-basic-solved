@@ -138,13 +138,13 @@ def run():
                 for tab in ('play','practice','learn','research'):
                     go(page,tab);entry_geometry(page,tab)
                     if tag!='landscape':
-                        controls={'play':['新規対局開始','途中盤面から開始'],'practice':['新規対局開始','練習用の盤面'],'learn':['答えを見る','もう一度','次のルール'],'research':['初期盤面','小さい表の局面']}[tab]
+                        controls={'play':['新規対局開始','途中盤面から開始'],'practice':['新規対局開始','練習用の盤面'],'learn':['答えを見る','もう一度','次のルール'],'research':['初期盤面','練習用の盤面']}[tab]
                         m[tab]={title:check_rect(page.get_by_role('button',name=title,exact=True),(tag,tab,title)) for title in controls}
                         indicator={'play':'.game-event','practice':'.game-event','learn':'.lesson-panel > .status','research':'.research-position-value'}[tab]
                         m[tab]['evaluation']=check_rect(page.locator(indicator).first,(tag,tab,indicator))
                 m['research_actions']=research_near_board(page,tag)
                 if tag in ('pc','phone'):
-                    page.get_by_role('button',name='小さい表の局面',exact=True).click()
+                    page.get_by_role('button',name='練習用の盤面',exact=True).click()
                     expect(page.locator('.research-position-value')).to_have_text('手番側：勝ち')
                     expect(page.locator('.research-free-actions .action').first).to_be_visible()
                     page.evaluate('scrollTo(0,0)')

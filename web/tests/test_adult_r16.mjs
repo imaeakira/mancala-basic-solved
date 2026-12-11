@@ -29,7 +29,7 @@ test('random intermediate starts: 800 legal witnesses, both local table caps, no
 test('opponent labels and guide agree with actual random / bonus / immediate win / 4-ply selection',async()=>{
  const desc=adultOpponentLevels;
  assert.deepEqual(desc.map(x=>x.label),['入門：ランダム','初級：連続手優先','中級：4手先を読む','上級：最大8手先を読む','達人：最善手＋ミス誘導']);
- assert.match(desc[0].detail,/同じ確率/);assert.match(desc[1].detail,/1手で勝てる手を優先.*連続手を優先.*ランダム/);assert.match(desc[2].detail,/4着手先.*確定ではありません/);
+ assert.match(desc[0].detail,/同じ確率/);assert.match(desc[1].detail,/1手で勝てる手を優先.*連続手を優先.*ランダム/);assert.match(desc[2].detail,/4手先.*確定ではありません/);
  const p=[6,5,4,0,0,0,1,1,1,1,1,1],legal=moves(p);
  for(let i=0;i<legal.length;i++)assert.equal((await adultChooseOpponent(p,0,unreachableTable,()=> (i+.5)/legal.length)).move.hole,legal[i].hole);
  const bonus=moves(INITIAL).filter(m=>m.same);assert.equal(bonus.length,1);
@@ -50,7 +50,7 @@ test('opponent labels and guide agree with actual random / bonus / immediate win
 test('adult level guide: advanced never uses the table; master uses confirmed wins and traps',async()=>{
  const p=INITIAL.slice(),root=moves(p),key=q=>q.join(','),rootKey=key(p),target=root.find(m=>m.hole===5);
  const table={async actions(q){if(key(q)===rootKey)return root.map(m=>({...m,value:0}));const r=moves(q);return r.map((m,i)=>({...m,value:key(q)===key(target.board)&&i>0?0:1}));}};
- assert.match(adultOpponentLevels[3].detail,/勝敗表は使いません.*最大8着手先/);
+ assert.match(adultOpponentLevels[3].detail,/勝敗表は使いません.*最大8手先/);
  assert.match(adultOpponentLevels[4].detail,/相手の負け手の割合が最も高い手/);
  assert.equal((await adultChooseOpponent(p,3,unreachableTable)).exact,false);
  assert.equal((await adultChooseOpponent(p,4,table)).move.hole,5);

@@ -185,7 +185,7 @@ def primary_controls(page, tab):
         'practice': ('新規対局開始',),
         'learn': ('答えを見る', 'もう一度', '次のルール'),
         'puzzles': ('答えを見る', 'もう一度', '次の問題'),
-        'research': ('初期盤面', '小さい表の局面'),
+        'research': ('初期盤面', '練習用の盤面'),
     }
     for title in controls[tab]:
         button = page.get_by_role('button', name=title, exact=True)
@@ -254,7 +254,7 @@ def rule_animation(page, tag):
     page.get_by_role('button', name='演出を飛ばす', exact=True).focus()
     page.get_by_role('button', name='演出を飛ばす', exact=True).press('Enter')
     expect(page.locator('.board.sowing')).to_have_count(0)
-    expect(page.locator('.status')).to_contain_text('もう一度着手')
+    expect(page.locator('.status')).to_contain_text('もう一度同じ人の番')
     assert pending(page) == 0
     page.locator('.lessonsteps button').first.click()
     page.locator('.lesson-more > summary').click()

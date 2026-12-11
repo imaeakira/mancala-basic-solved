@@ -57,10 +57,13 @@ def run():
                             return dict(status=resp.status,headers=h,body=list(resp.read()),url=remote_url)
                     page.expose_function('__http',bridge);html=(site/'adult.html').read_text(encoding='utf-8').replace('<link rel="stylesheet" href="style.css">','').replace('<script type="module" src="app.mjs"></script>','');page.set_content(html);page.evaluate("location.hash='research';window.fetch=async(path,opt={})=>{const r=await window.__http(path,opt.headers||{});const res=new Response(Uint8Array.from(r.body),{status:r.status,headers:r.headers});Object.defineProperty(res,'url',{value:r.url});return res}")
                     code='\n'.join(re.sub(r'^import .*?;\s*$', '',(site/name).read_text(encoding='utf-8'),flags=re.M).replace('export ','') for name in ('model.mjs','data.mjs','ai.mjs','config.mjs','app.mjs'));page.add_script_tag(content=code)
-                boot(p);p.get_by_role('button',name='小さい表の局面').click();expect(p.locator('.research-position-value')).to_have_text('手番側：勝ち');assert any(a=='cdn' and ran for a,_,ran in calls);assert any(a=='resolve' and '/cache/' in path and ran for a,path,ran in calls);print('PASS real HTTP 302 cross-origin / 307 same-origin / Range / OPTIONS')
+                def enter_seed(page):
+                    for i,v in enumerate(SEED):page.locator(f'.board-editor [data-board-index="{i}"]').fill(str(v))
+                    page.get_by_role('button',name='この盤面を調べる').click()
+                boot(p);enter_seed(p);expect(p.locator('.research-position-value')).to_have_text('手番側：勝ち');assert any(a=='cdn' and ran for a,_,ran in calls);assert any(a=='resolve' and '/cache/' in path and ran for a,path,ran in calls);print('PASS real HTTP 302 cross-origin / 307 same-origin / Range / OPTIONS')
                 for i,v in enumerate(absent):p.get_by_role('spinbutton',name=f'{"手番側" if i<6 else "相手"}の穴{i+1 if i<6 else i+2}番',exact=True).fill(str(v))
                 p.get_by_role('button',name='この盤面を調べる').click();expect(p.locator('.research-position-value')).to_have_text('手番側：未収録');expect(p.get_by_text('初期局面から到達できない局面のため、表に載っていません',exact=True)).to_be_visible();print('PASS sparse absent visible, not loss')
-                state['busy']=True;q=browser.new_page();boot(q);expect(q.locator('#coverage')).to_contain_text('表の置き場が混んでいます');q.get_by_role('button',name='小さい表の局面').click();before=len(calls)
+                state['busy']=True;q=browser.new_page();boot(q);expect(q.locator('#coverage')).to_contain_text('表の置き場が混んでいます');enter_seed(q);expect(q.locator('.actions .tag').first).to_be_visible();before=len(calls)
                 for i,v in enumerate((0,1,0,1,0,0,0,1,0,1,0,0)):q.get_by_role('spinbutton',name=f'{"手番側" if i<6 else "相手"}の穴{i+1 if i<6 else i+2}番',exact=True).fill(str(v))
                 q.get_by_role('button',name='この盤面を調べる').click();expect(q.get_by_text('同梱表で確定',exact=False).first).to_be_visible();assert len(calls)==before;print('PASS 429 visible + local-first exact value without remote requests');assert not errors,errors;browser.close()
         finally:
