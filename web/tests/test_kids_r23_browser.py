@@ -128,7 +128,7 @@ def run():
             else:
                 h.boot(q,stored=STORED);config=(ROOT/'site/config.mjs').read_text(encoding='utf-8').replace("const EARLY_BASE='';","const EARLY_BASE='./early/';")
                 q.route('**/config.mjs',lambda route:route.fulfill(status=200,content_type='text/javascript',body=config));q.reload();screen(q,'home')
-            setup(q,h,level=0,n=4,start=True);position(q,'win');q.locator('[data-slot="0"]').click();q.wait_for_function('''()=>JSON.parse(localStorage.getItem('mancala-kids-r3')).notes.some(n=>n.hole===0&&n.board.every(x=>x===4))''',timeout=20000);q.close();print('PASS real early-table initial missed winning move recorded',flush=True)
+            setup(q,h,level=0,n=4,start=True);position(q,'win');q.locator('[data-slot="0"]').click();q.wait_for_function('''()=>(JSON.parse(localStorage.getItem('mancala-kids-r3')||'{}').notes||[]).some(n=>n.hole===0&&n.board.every(x=>x===4))''',timeout=20000);q.close();print('PASS real early-table initial missed winning move recorded',flush=True)
             q=b.new_page(viewport={'width':390,'height':844},reduced_motion='reduce');h.boot(q,stored=STORED,offline=True);setup(q,h,level=0,n=3,start=True);position(q,'wait');q.locator('.kid-pit.playable').first.click();ready(q);position(q,'unknown');expect(q.locator('.position-line')).to_have_text('いまの かちまけは わからないよ');expect(q.locator('.active-game')).to_have_attribute('data-analysis-pending','0',timeout=20000);assert not h.saved(q).get('notes',[]);q.close();print('PASS genuine offline unknown, no false note',flush=True)
             assert not h.errors,h.errors;b.close()
     finally:h.close()

@@ -67,8 +67,10 @@ def check_research(p,tag):
 
 def transfer(p,tag):
     go(p,'play');expect(p.locator('.match-meta')).to_contain_text('47石')
-    panel=p.locator('.adult-transfer');panel.locator('summary').click();expect(panel.locator('#adult-record-transfer')).to_be_visible()
-    original=snapshot(p);save_shot(p,tag+'_transfer',panel.locator('summary'));save_shot(p,tag+'_transfer_input',panel.get_by_label('読み込む記録'))
+    def records():
+        p.locator('.records-entry').click();expect(p.locator('body')).to_have_attribute('data-tab','records');expect(p.locator('#adult-record-transfer')).to_be_visible()
+    records();panel=p.locator('.adult-transfer')
+    original=snapshot(p);save_shot(p,tag+'_transfer',panel.locator('h2'));save_shot(p,tag+'_transfer_input',panel.get_by_label('読み込む記録'))
     with p.expect_download() as download:panel.get_by_role('button',name='ファイルに書き出す',exact=True).click()
     d=download.value;assert d.suggested_filename=='mancala-adult-record.json';raw=d.path().read_text(encoding='utf-8');assert json.loads(raw)==record(KEYS[:2],START)
     panel.get_by_role('button',name='文字をコピーする',exact=True).click();expect(panel.get_by_label('書き出した記録')).to_have_value(raw)
@@ -83,13 +85,13 @@ def transfer(p,tag):
     save_shot(p,tag+'_preview_confirm',preview.get_by_role('button',name='この記録に置き換える'))
     preview.get_by_role('button',name='やめる',exact=True).click();expect(preview).to_be_hidden();assert snapshot(p)==original
     panel.get_by_label('記録ファイルを選ぶ').set_input_files({'name':'other.json','mimeType':'application/json','buffer':alternate.encode('utf-8')});expect(preview).to_be_visible();assert snapshot(p)==original
-    preview.get_by_role('button',name='この記録に置き換える',exact=True).click();expect(panel.locator('.adult-transfer-status')).to_have_text('記録を読み込みました。');expect(p.locator('.match-meta')).to_contain_text('46石')
+    preview.get_by_role('button',name='この記録に置き換える',exact=True).click();expect(panel.locator('.adult-transfer-status')).to_have_text('記録を読み込みました。');go(p,'play');expect(p.locator('.match-meta')).to_contain_text('46石')
     a=snapshot(p);assert json.loads(a[0])==[KEYS[2]] and json.loads(a[1])==OTHER and a[2]==original[2]
-    pasted.fill(raw);check.click();expect(preview).to_be_visible();preview.get_by_role('button',name='この記録に置き換える').click();expect(p.locator('.match-meta')).to_contain_text('47石');assert same_record(snapshot(p),original)
+    records();pasted.fill(raw);check.click();expect(preview).to_be_visible();preview.get_by_role('button',name='この記録に置き換える').click();expect(panel.locator('.adult-transfer-status')).to_have_text('記録を読み込みました。');go(p,'play');expect(p.locator('.match-meta')).to_contain_text('47石');assert same_record(snapshot(p),original)
     go(p,'puzzles');p.get_by_role('button',name='問題一覧',exact=True).click();expect(p.locator('dialog [data-solved="true"]')).to_have_count(2);p.get_by_role('button',name='閉じる',exact=True).click();go(p,'play')
     # An empty imported record clears both the saved continuation and live match.
-    pasted.fill(json.dumps(record([],None)));check.click();expect(preview).to_contain_text('読み込む途中の対局：なし');preview.get_by_role('button',name='この記録に置き換える').click();expect(p.locator('.match-meta')).to_contain_text('48石');assert snapshot(p)==['[]',None,original[2]]
-    panel.locator('summary').click();go(p,'puzzles');p.get_by_role('button',name='問題一覧',exact=True).click();expect(p.locator('dialog [data-solved="true"]')).to_have_count(0);p.get_by_role('button',name='閉じる',exact=True).click()
+    records();pasted.fill(json.dumps(record([],None)));check.click();expect(preview).to_contain_text('読み込む途中の対局：なし');preview.get_by_role('button',name='この記録に置き換える').click();expect(panel.locator('.adult-transfer-status')).to_have_text('記録を読み込みました。');go(p,'play');expect(p.locator('.match-meta')).to_contain_text('48石');assert snapshot(p)==['[]',None,original[2]]
+    go(p,'puzzles');p.get_by_role('button',name='問題一覧',exact=True).click();expect(p.locator('dialog [data-solved="true"]')).to_have_count(0);p.get_by_role('button',name='閉じる',exact=True).click()
     print('PASS',tag,'file/clipboard text, invalid/children rejection, preview/cancel, replacement and empty record',flush=True)
 
 

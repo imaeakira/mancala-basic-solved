@@ -1,0 +1,56 @@
+{
+  "version": 1,
+  "rules": "mancala-basic-48",
+  "root": "0",
+  "nodes": {
+    "0": {
+      "board": [
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "value": 1,
+      "moves": [
+        {
+          "hole": 1,
+          "value": 0,
+          "same": false
+        },
+        {
+          "hole": 2,
+          "value": 0,
+          "same": false
+        },
+        {
+          "hole": 3,
+          "value": 1,
+          "same": true
+        },
+        {
+          "hole": 4,
+          "value": 0,
+          "same": false
+        },
+        {
+          "hole": 5,
+          "value": 0,
+          "same": false
+        },
+        {
+          "hole": 6,
+          "value": 0,
+          "same": false
+        }
+      ]
+    }
+  }
+}
