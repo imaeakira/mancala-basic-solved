@@ -42,7 +42,7 @@ configs:
 - 練習用サイト（子ども向け）：https://imaeakira.github.io/mancala-basic-solved/
 - 勝敗表（Hugging Face）：https://huggingface.co/datasets/imaeakira/mancala-basic-solved
 - コード（GitHub）：https://github.com/imaeakira/mancala-basic-solved
-- 解説記事（note）：準備中
+- 解説記事（note）：https://note.com/imaeakira/n/nf817f04faa73
 
 ## ルール
 
@@ -126,7 +126,7 @@ This dataset gives the game-theoretic result (a win or a loss for the player to 
 - Practice site for children (Japanese): https://imaeakira.github.io/mancala-basic-solved/
 - Win/loss table (Hugging Face): https://huggingface.co/datasets/imaeakira/mancala-basic-solved
 - Code (GitHub): https://github.com/imaeakira/mancala-basic-solved
-- Article (note, Japanese): in preparation
+- Article (note, Japanese): https://note.com/imaeakira/n/nf817f04faa73
 
 ### Rules
 

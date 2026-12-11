@@ -81,7 +81,9 @@ def run():
             if p.get_by_role('button',name='もういっかい！',exact=True).count():break
             ready(p);no_advice(p);p.locator('.kid-pit.playable').first.tap()
         else:raise AssertionError('challenge did not end')
-        expect(p.locator('.round-tip')).to_be_visible();state=saved(p);assert state['challengeGames']==[1,0];assert state['challengeWins']==[int('きみの かち' in p.locator('.game-message').text_content()),0];assert state['wins']==[0,0,0,0] and state['sideWins']==[0,0]
+        # 12/11：記録（notes）は裏の解析（勝敗表の読み）が終わってから残る。終局の直後に読むと、重い時だけ落ちた（試験の一式で1回）。
+        # 第8回・第25回の試験と同じく、解析の待ちが0になってから読む。
+        expect(p.locator('.round-tip')).to_be_visible();expect(p.locator('.active-game')).to_have_attribute('data-analysis-pending','0',timeout=90000);state=saved(p);assert state['challengeGames']==[1,0];assert state['challengeWins']==[int('きみの かち' in p.locator('.game-message').text_content()),0];assert state['wins']==[0,0,0,0] and state['sideWins']==[0,0]
         assert any(n['board']==board and n['hole']==0 for n in state['notes']);visual_expect(p, lambda: p.locator('.end-actions button').evaluate_all('xs=>xs.every(x=>x.scrollWidth<=x.clientWidth)'));shot(p,'challenge_end');p.get_by_role('button',name='ふりかえり',exact=True).click();expect(p.locator('h1')).to_have_text('たいせんの ふりかえり');assert p.locator('.kid-pit.marked').count()>0;print('PASS complete challenge: no hint/undo/chance/praise during play, separate record, exact end review, unbroken end buttons')
         # Reopen the browser and preserve notebook. Force one real fetch failure, then retry successfully.
         if bridge:
