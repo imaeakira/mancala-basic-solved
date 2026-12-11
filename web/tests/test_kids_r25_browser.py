@@ -155,7 +155,7 @@ def extra_checks():
             if not h.bridge:
                 # boot installs a catch-all route; specific route must be last.
                 p.route('**/config.mjs',lambda route:route.fulfill(status=200,content_type='text/javascript',body=change(original)));p.reload()
-            p.locator('#parent').click();help=p.locator('.parent-help');expect(help).to_contain_text('31個以下の全局面');expect(help).to_contain_text('44〜48個で、はじめの盤から実際に現れる局面');expect(help).to_contain_text('45〜48個の序盤の同梱表');shot(p,'412x839','parent_public_config');p.close();b.close();assert not h.errors,h.errors
+            p.locator('#parent').click();help=p.locator('.parent-help');expect(help).to_contain_text('31個以下の全局面');expect(help).to_contain_text('44〜48個で、はじめの盤から実際に現れる局面');expect(help).to_contain_text('45〜48個の序盤の表にある局面');expect(help).not_to_contain_text('同梱');shot(p,'412x839','parent_public_config');p.close();b.close();assert not h.errors,h.errors
             print('PASS actual parent rendering for development and published settings',flush=True)
     finally:h.close()
 

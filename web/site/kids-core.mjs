@@ -253,6 +253,6 @@ export function bundledTableDescription({EARLY_BASE,EARLY_MIN,FALLBACK_MAX,FALLB
  const parts=[];
  if(FALLBACK_MAX>0)parts.push(`盤上の玉が${FALLBACK_MAX}個以下の全局面`);
  if(FALLBACK_SPARSE_MIN<=48)parts.push(`${FALLBACK_SPARSE_MIN}〜48個で、はじめの盤から実際に現れる局面`);
- if(EARLY_BASE&&EARLY_MIN<=48)parts.push(`${EARLY_MIN}〜48個の序盤の同梱表にある局面`);
+ if(EARLY_BASE&&EARLY_MIN<=48)parts.push(`${EARLY_MIN}〜48個の序盤の表にある局面`);
  return parts.length?`サイト内の表は${parts.join('、')}に使います。`:'サイト内の勝敗表は設定されていません。';
 }
