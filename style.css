@@ -713,6 +713,6 @@ body[data-tab=puzzles] .puzzle-stage .board{margin-block:5px 13px}
  body .header-links{gap:2px}
  body .header-links a{font-size:11px;padding-inline:3px}
 }
-.records-kid-link{display:inline-flex;align-items:center;min-height:44px;color:var(--accent);text-underline-offset:3px}
-.public-link-list{display:grid;gap:4px;margin:8px 0 0;padding-inline-start:1.2em}
-.public-link-list a{display:inline-flex;align-items:center;min-height:44px;color:var(--accent);text-underline-offset:3px;overflow-wrap:anywhere}
+.public-link-list{display:grid;gap:12px;margin:8px 0 0;padding-inline-start:1.2em}
+.public-link-list a{display:inline-flex;align-items:center;min-height:44px;min-width:44px;max-width:100%;color:var(--accent);text-underline-offset:3px;overflow-wrap:anywhere}
+.public-link-list p{margin:0;overflow-wrap:anywhere}

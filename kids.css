@@ -566,7 +566,7 @@ html.selection-active:has(.loss-controls .rewind-win:not([hidden])){--selection-
  .dress-preview .board-wrap[data-layout=side] .kid-board{min-width:356px;gap:1px;padding:2px}
 }
 
-/* R24: public materials are available only inside the parent screen. */
-.parent-public-links{margin-top:12px;border-top:1px solid #dfe7de;padding-top:8px}
-.parent-public-links summary{cursor:pointer;min-height:44px;font-weight:700;line-height:1.5;padding-block:9px;color:#285f51}
-.parent-public-link-list a{display:inline-flex;align-items:center;min-height:44px;color:#285f51;text-underline-offset:3px;overflow-wrap:anywhere}
+/* R26: public materials in their own parent box. */
+.parent-public-link-list{gap:12px}
+.parent-public-link-list a{display:inline-flex;align-items:center;min-height:44px;min-width:44px;max-width:100%;color:#285f51;text-underline-offset:3px;overflow-wrap:anywhere}
+.parent-help .parent-public-link-list p{margin:0;overflow-wrap:anywhere}

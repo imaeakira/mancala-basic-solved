@@ -741,18 +741,21 @@ function renderResults(token){
 }
 function adultPublicLinks(){
  const hf=DATA_BASE.match(/^(https:\/\/huggingface\.co\/datasets\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+)\/resolve\/[0-9a-fA-F]{40}\/(?:[^?#]*)$/)?.[1];
- const links=[['紹介記事（note）',ARTICLE_URL],['研究資料（GitHub）',GITHUB_URL],['勝敗表（Hugging Face）',hf]].filter(([,url])=>typeof url==='string'&&/^https?:\/\/[^\s]+$/.test(url.trim()));
+ const links=[
+  ['紹介記事（note）',ARTICLE_URL,'解析を始めたきっかけ、初期盤面は先手必勝という解析結果、練習用サイトを作った経緯を紹介します。勝敗表からコツを引き出す研究についても読めます。'],
+  ['研究資料（GitHub）',GITHUB_URL,'解析器・検査器・練習用サイトのコードと、勝ち筋や最善手を選ぶ目安の研究、検証の記録を公開しています。勝敗表を作り直すこともできます。'],
+  ['勝敗表（Hugging Face）',hf,'初期盤面から現れ得るすべての局面を含む勝敗表です。双方が最善を尽くしたときに、手番の人が勝つか負けるかが分かります。']
+ ].filter(([,url])=>typeof url==='string'&&/^https?:\/\/[^\s]+$/.test(url.trim()));
  if(!links.length)return null;
  const list=el('ul','public-link-list');
- for(const [label,url] of links){const a=el('a','',label);a.href=url.trim();a.target='_blank';a.rel='noopener noreferrer';list.append(append(el('li'),a))}
+ for(const [label,url,description] of links){const a=el('a','',label);a.href=url.trim();a.target='_blank';a.rel='noopener noreferrer';list.append(append(el('li'),a,el('p','public-link-description',description)))}
  const section=panel('記事・公開資料へのリンク',list);section.classList.add('adult-public-links');return section;
 }
 function renderRecords(){
  heading('', '記録と資料');
  const transfer=el('div');transfer.id='adult-record-transfer';adultRecordPanel(transfer);
  const recordPanel=panel('記録を引き継ぐ',transfer);recordPanel.classList.add('adult-transfer');
- const kid=el('a','records-kid-link','こども向けへ');kid.href='./index.html';
- layout([recordPanel],[adultPublicLinks(),panel('こども向け',kid)]);
+ layout([recordPanel],[adultPublicLinks()]);
 }
 if(page&&nav){
  document.addEventListener('pointerdown',()=>{if(['play','practice','puzzles','learn','research','results'].includes(active))armAdultAudio()},{capture:true,passive:true});
