@@ -341,7 +341,7 @@ def run():
                 harness.boot(page, 'practice')
                 record = dict(version=1, rules='mancala-basic-48', start=question['board'],
                               initialTurn=0, human=0, moves=[])
-                page.locator('input[type=file]').set_input_files(
+                page.locator('#page input[type=file]').set_input_files(
                     {'name': 'practice.json', 'mimeType': 'application/json', 'buffer': json.dumps(record).encode()}
                 )
                 expect(page.locator('.status')).to_contain_text('読み込みました')

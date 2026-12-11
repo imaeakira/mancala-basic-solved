@@ -189,7 +189,7 @@ def resume_tests(h,browser):
     # Resume imported start, including human=1 and initialTurn=1, and clear
     # record on terminal commit even if the page reloads before animation ends.
     fixture={'version':1,'rules':'mancala-basic-48','start':[0,0,0,0,0,1,1,0,0,0,0,0],'initialTurn':1,'human':1,'moves':[]}
-    page.locator('input[type=file]').set_input_files({'name':'r17.json','mimeType':'application/json','buffer':json.dumps(fixture).encode()});expect(page.locator('.game-feedback')).to_contain_text('読み込みました')
+    page.locator('#page input[type=file]').set_input_files({'name':'r17.json','mimeType':'application/json','buffer':json.dumps(fixture).encode()});expect(page.locator('.game-feedback')).to_contain_text('読み込みました')
     assert saved(page)['start']==fixture['start'];page=reload(page,reduced=True);assert ring(page)==model_ring(fixture['start'],1,[0,0]);expect(page.get_by_label('自分の手番')).to_have_value('1')
     page.locator('.board [data-slot="5"]').tap();expect(page.locator('.game-stage.finished')).to_be_visible();assert saved(page) is None
     page=reload(page,reduced=True);assert ring(page)==model_ring(INITIAL,0,[0,0]);expect(page.locator('.history span')).to_have_count(0)

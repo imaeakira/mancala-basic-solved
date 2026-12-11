@@ -72,7 +72,7 @@ def run():
     def expected(p,goals,turn):return list(p[:6])+[goals[turn]]+list(p[6:])+[goals[1-turn]]
     def import_board(p,start,human=0,turn=0,moves=()):
         record=dict(version=1,rules='mancala-basic-48',start=list(start),initialTurn=turn,human=human,moves=list(moves))
-        p.locator('input[type=file]').set_input_files({'name':'fixture.json','mimeType':'application/json','buffer':json.dumps(record).encode()})
+        p.locator('#page input[type=file]').set_input_files({'name':'fixture.json','mimeType':'application/json','buffer':json.dumps(record).encode()})
         expect(p.locator('.status')).to_contain_text('読み込みました')
     def ready(p):expect(p.locator('.board .pit:enabled').first).to_be_enabled(timeout=20000)
     def finished_move(p):expect(p.locator('.board.sowing')).to_have_count(0,timeout=20000)

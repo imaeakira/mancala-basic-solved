@@ -50,7 +50,7 @@ def run():
         expect(p.locator(f'nav [data-tab={tab}]')).to_have_attribute('aria-current','page');p.evaluate(PROBE)
     def import_board(p,human=0,turn=0,moves=()):
         record=dict(version=1,rules='mancala-basic-48',start=START,initialTurn=turn,human=human,moves=list(moves))
-        p.locator('input[type=file]').set_input_files({'name':'r7.json','mimeType':'application/json','buffer':json.dumps(record).encode()});expect(p.locator('.status')).to_contain_text('読み込みました')
+        p.locator('#page input[type=file]').set_input_files({'name':'r7.json','mimeType':'application/json','buffer':json.dumps(record).encode()});expect(p.locator('.status')).to_contain_text('読み込みました')
     def starts(p):return p.evaluate('window.__victoryProbe.starts')
     def notes(p):return p.evaluate('window.__victoryProbe.notes.filter(f=>[523.25,659.25,783.99].includes(f))')
     def finish_move(p):

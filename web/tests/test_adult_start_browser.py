@@ -132,9 +132,9 @@ def run():
         go('practice');assert_side_board(p.locator('.board'),'practice',w)
         go('puzzles');expect(p.locator('.board .pit:enabled').first).to_be_enabled();assert_side_board(p.locator('.board'),'puzzles',w)
         go('research');expect(p.locator('.board-editor input')).to_have_count(12);assert_side_board(p.locator('.board'),'research_edit',w)
-        p.get_by_role('button',name='手順探索').click();expect(p.get_by_label('探索の開始盤面')).to_be_visible();assert_side_board(p.locator('.board'),'research_tree',w)
+        expect(p.locator('.research-modes,.tree-view')).to_have_count(0)
         go('results');expect(p.locator('#result-opening .board')).to_have_count(1);assert_side_board(p.locator('#result-opening .board'),'results_tree',w);assert_side_board(p.locator('#result-mistakes .board'),'results_example',w)
-        print(f'PASS {w}px: seven study boards, side goals and >=44px nonoverlapping pits',flush=True)
+        print(f'PASS {w}px: six study boards, side goals and >=44px nonoverlapping pits',flush=True)
 
     try:
         with sync_playwright() as pw:

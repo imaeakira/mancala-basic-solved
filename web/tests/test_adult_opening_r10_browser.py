@@ -118,38 +118,33 @@ def run():
             print(f'PASS 48-stone initial board can be manually explored through {depth} plies to terminal without a tree-depth cap', flush=True)
 
             go(page, 'research')
-            page.get_by_role('button', name='手順探索', exact=True).click()
-            page.get_by_label('探索の開始盤面').select_option('sample-tree')
-            page.get_by_role('button', name='選んだ盤面から探索', exact=True).click()
-            tree = page.locator('.tree-view')
-            expect(tree).to_have_attribute('data-depth', '0')
+            expect(page.locator('.research-modes,.tree-view')).to_have_count(0)
             current = [0, 0, 1, 0, 1, 2, 0, 0, 0, 2, 0, 2]
+            for i,v in enumerate(current):
+                page.locator(f'.board-editor [data-board-index="{i}"]').fill(str(v))
+            page.get_by_role('button', name='この盤面を調べる', exact=True).click()
+            board = page.locator('.research-free-board .board')
             turn, goals, depth = 0, [0, 0], 0
             while terminal(current) is None:
-                expect(tree).to_have_attribute('aria-busy', 'false')
-                expect(tree).to_have_attribute('data-depth', str(depth))
-                assert ring(tree.locator('.board')) == current[:6] + [goals[turn]] + current[6:] + [goals[1-turn]]
-                choices = tree.locator('.actions button')
+                expected=current[:6]+[goals[turn]]+current[6:]+[goals[1-turn]]
+                # Physical layout is fixed; data-slot is mover-relative.
+                page.wait_for_function('''xs=>{const b=document.querySelector('.research-free-board .board');return b&&JSON.stringify([...b.querySelectorAll('[data-slot]')].sort((a,b)=>+a.dataset.slot-+b.dataset.slot).map(x=>+x.dataset.count))===JSON.stringify(xs)}''',arg=expected)
+                expect(page.locator('.research-position-value')).not_to_contain_text('確認中')
+                choices = page.locator('.research-free-actions .actions button')
                 tags = choices.locator('.tag').all_text_contents()
-                assert tags and all(x in ('勝ち', '負け') for x in tags), tags
-                chosen_index = tags.index('勝ち') if '勝ち' in tags else 0
-                hole = int(choices.nth(chosen_index).get_attribute('data-hole'))
+                assert tags and all(x in ('勝ち','負け') for x in tags),tags
+                chosen_index=tags.index('勝ち') if '勝ち' in tags else 0
+                hole=int(choices.nth(chosen_index).get_attribute('data-hole'))
                 choices.nth(chosen_index).click()
-                child, same, _, added = sow(current, hole)
-                goals[turn] += added[0]
-                goals[1-turn] += added[1]
-                current, turn = list(child), turn if same else 1-turn
-                depth += 1
-                assert depth < 100
-            expect(tree).to_have_attribute('data-depth', str(depth))
-            expect(tree.locator('.research-tree-panel .status')).to_contain_text('終局')
-            assert ring(tree.locator('.board')) == current[:6] + [goals[turn]] + current[6:] + [goals[1-turn]]
-            assert depth > 4, depth
-            assert (turn if terminal(current) == 1 else 1-turn) == 0
-            tree.get_by_role('button', name='1手戻る', exact=True).click()
-            expect(tree).to_have_attribute('data-depth', str(depth-1))
-            expect(tree.locator('.actions button').first).to_be_enabled()
-            print(f'PASS sample tree continues beyond depth 4 to terminal in {depth} plies, with exact local values and undo', flush=True)
+                child,same,_,added=sow(current,hole);goals[turn]+=added[0];goals[1-turn]+=added[1]
+                current,turn=list(child),turn if same else 1-turn;depth+=1
+                assert depth<100
+            expect(page.locator('.research-position-value')).to_contain_text('終局')
+            assert ring(board)==current[:6]+[goals[turn]]+current[6:]+[goals[1-turn]]
+            assert depth>4 and (turn if terminal(current)==1 else 1-turn)==0
+            page.get_by_role('button',name='1手戻す',exact=True).click()
+            expect(page.locator('.research-free-actions .actions button').first).to_be_enabled()
+            print(f'PASS sample explored on free board to terminal in {depth} plies, exact local values and undo',flush=True)
             harness.assert_local()
             browser.close()
             print('OPENING R10 BROWSER PASS: 4 groups; no page errors or external/child requests')

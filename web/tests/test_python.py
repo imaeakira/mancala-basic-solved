@@ -80,7 +80,7 @@ class TestData(unittest.TestCase):
             a=self.r.actions(tuple(p['board']));self.assertEqual(a,p['actions']);self.assertEqual(p['winning'],[x['hole'] for x in a if x['value']==1]);self.assertEqual(self.r.value(tuple(p['board'])),1)
     def test_trees(self):
         for name in ('opening','sample-tree'):
-            t=json.loads((ROOT/f'site/content/{name}.json').read_text(encoding='utf-8'));self.assertEqual(t,tree(self.r,tuple(t['nodes'][t['root']]['board']),t['depth'],t['budget']))
+            path=ROOT/'tests/fixtures/adult_r23/sample-tree.json' if name=='sample-tree' else ROOT/f'site/content/{name}.json';t=json.loads(path.read_text(encoding='utf-8'));self.assertEqual(t,tree(self.r,tuple(t['nodes'][t['root']]['board']),t['depth'],t['budget']))
             for n in t['nodes'].values():
                 p=tuple(n['board']);self.assertEqual(n['value'],self.r.value(p));a=self.r.actions(p)
                 if n['expanded']:

@@ -98,7 +98,7 @@ def run():
                 p=b.new_page(**opts);h.boot(p);expect(p).to_have_title('マンカラ研究室');expect(p.locator('nav [data-tab]')).to_have_text(LABELS);expect(p.locator('#coverage')).to_be_hidden();check_text(p,'play');shot(p,tag+'_tabs');geometry(p,tag);check_text(p,'results')
                 practice_clicks(p,'practice',tag,20 if tag=='pc' else 2);check_text(p,'practice')
                 practice_clicks(p,'research',tag,20 if tag=='pc' else 2);check_text(p,'research')
-                p.get_by_role('button',name='手順探索',exact=True).click();expect(p.locator('.tree-view .board')).to_be_visible();check_text(p,'research')
+                expect(p.locator('.research-modes,.tree-view')).to_have_count(0);check_text(p,'research')
                 go(p,'puzzles');expect(p.locator('.puzzle-stage .board')).to_be_visible();check_text(p,'puzzles');shot(p,tag+'_quiz')
                 go(p,'learn');expect(p.locator('.lesson-stage .board')).to_be_visible();check_text(p,'learn');p.close()
                 q=b.new_page(**opts);k.boot(q);q.locator('#parent').click();expect(q.locator('#kids')).to_have_attribute('data-screen','parent');intro=q.locator('.parent-help').get_by_text('、'.join(LABELS)+'、棋譜の入出力を利用できます。',exact=True);expect(intro).to_be_visible();shot(q,tag+'_parent',intro);q.close()

@@ -116,7 +116,7 @@ def run():
             p=b.new_page(viewport={'width':1366,'height':900},reduced_motion='reduce',accept_downloads=True);boot(p)
             # Import and end-result are not reset by selectors.
             record_data=dict(version=1,rules='mancala-basic-48',start=[0,0,0,0,0,1,1,0,0,0,0,0],initialTurn=0,human=0,moves=[6])
-            p.locator('input[type=file]').set_input_files({'name':'fixture.json','mimeType':'application/json','buffer':json.dumps(record_data).encode()})
+            p.locator('#page input[type=file]').set_input_files({'name':'fixture.json','mimeType':'application/json','buffer':json.dumps(record_data).encode()})
             expect(p.locator('.game-stage')).to_have_class(re.compile('victory'));before=snap(p);choices(p,1,3)
             assert snap(p)==before and record(p)['moves']==[6]
             expect(p.locator('.event-text')).to_have_text('あなたの勝ち')
@@ -140,13 +140,7 @@ def run():
             button(p,'次の問題').click();expect(p.locator('.puzzle-stage')).to_have_attribute('data-problem-id',group[1]['id'])
             expect(p.locator('.puzzle-history')).to_contain_text('まだ手を選んでいません')
             print('PASS puzzle difficulty applies immediately; retry same, next advances',flush=True)
-            go(p,'research');button(p,'手順探索').click()
-            expect(p.locator('.actions button').first).to_be_enabled()
-            p.locator('.actions button').first.click();expect(p.get_by_text('深さ 1手',exact=False)).to_be_visible()
-            old=ring(p.locator('.board'))
-            p.get_by_label('探索の開始盤面').select_option('sample-tree')
-            assert ring(p.locator('.board'))==old;expect(p.get_by_text('深さ 1手',exact=False)).to_be_visible()
-            button(p,'選んだ盤面から探索').click();expect(p.get_by_text('深さ 0手（4手まで事前に用意）',exact=False)).to_be_visible()
+            go(p,'research');expect(p.locator('.research-modes,.tree-view')).to_have_count(0);expect(p.locator('.board-editor input')).to_have_count(12)
             go(p,'results');first=p.locator('#result-first');opening=p.locator('#result-opening')
             first.get_by_role('button',name='3 → 5 先手 勝ち').click()
             opening.get_by_label('探索範囲').select_option('all');opening.get_by_role('button',name='範囲を切り替える').click()

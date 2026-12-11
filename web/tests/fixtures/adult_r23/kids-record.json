@@ -1,0 +1,153 @@
+{
+  "format": "mancala-kids-record",
+  "version": 3,
+  "progress": {
+    "owned": [],
+    "paid": {},
+    "food": {
+      "berryFood": 0,
+      "cookieFood": 0,
+      "cakeFood": 0,
+      "jellyFood": 0,
+      "appleFood": 0,
+      "melonFood": 0,
+      "peachFood": 0,
+      "puddingFood": 0,
+      "starFood": 0,
+      "crownFood": 0
+    },
+    "memories": {
+      "petal": {
+        "games": 0,
+        "wins": 0,
+        "practice": 0,
+        "fed": 0
+      },
+      "shell": {
+        "games": 0,
+        "wins": 0,
+        "practice": 0,
+        "fed": 0
+      },
+      "gem": {
+        "games": 0,
+        "wins": 0,
+        "practice": 0,
+        "fed": 0
+      },
+      "berry": {
+        "games": 0,
+        "wins": 0,
+        "practice": 0,
+        "fed": 0
+      },
+      "amber": {
+        "games": 0,
+        "wins": 0,
+        "practice": 0,
+        "fed": 0
+      },
+      "indigo": {
+        "games": 0,
+        "wins": 0,
+        "practice": 0,
+        "fed": 0
+      },
+      "lagoon": {
+        "games": 0,
+        "wins": 0,
+        "practice": 0,
+        "fed": 0
+      },
+      "coral": {
+        "games": 0,
+        "wins": 0,
+        "practice": 0,
+        "fed": 0
+      },
+      "fern": {
+        "games": 0,
+        "wins": 0,
+        "practice": 0,
+        "fed": 0
+      },
+      "acorn": {
+        "games": 0,
+        "wins": 0,
+        "practice": 0,
+        "fed": 0
+      },
+      "dusk": {
+        "games": 0,
+        "wins": 0,
+        "practice": 0,
+        "fed": 0
+      },
+      "cocoa": {
+        "games": 0,
+        "wins": 0,
+        "practice": 0,
+        "fed": 0
+      }
+    },
+    "appearance": {},
+    "teacherMet": false,
+    "teacherWin": false,
+    "background": "none",
+    "foodSpent": 0,
+    "growth": {
+      "petal": 0,
+      "shell": 0,
+      "gem": 0,
+      "berry": 0,
+      "amber": 0,
+      "indigo": 0,
+      "lagoon": 0,
+      "coral": 0,
+      "fern": 0,
+      "acorn": 0,
+      "dusk": 0,
+      "cocoa": 0
+    },
+    "bonusStars": 0,
+    "teacherLongWin": false,
+    "clothes": "none",
+    "accessory": "none",
+    "wins": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "sideWins": [
+      0,
+      0
+    ],
+    "badges": [],
+    "sound": true,
+    "speedVersion": 2,
+    "speed": "normal",
+    "layout": "side",
+    "avatar": "petal",
+    "boardTheme": "wood",
+    "stoneTheme": "candy",
+    "challengeWins": [
+      0,
+      0
+    ],
+    "challengeGames": [
+      0,
+      0
+    ],
+    "notes": [],
+    "notesArchive": [],
+    "practiceDone": [],
+    "tipProgress": {
+      "start4": [],
+      "reply4": [],
+      "trap": [],
+      "guard": [],
+      "goals": []
+    }
+  }
+}

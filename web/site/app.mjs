@@ -62,7 +62,7 @@ function layout(left,right){page.append(append(el('div','columns'),append(el('di
 const DEFAULT_TAB='play';
 let active=DEFAULT_TAB,epoch=0,mountedMotion=null,mountedVictory=null,gameView=null;
 const alive=(token,tab)=>epoch===token&&active===tab;
-function refresh(){gameView=null;const token=++epoch;const oldFocus=document.activeElement;const keepBoardFocus=oldFocus?.matches('.board button:focus-visible,.skip-motion:focus-visible');if(mountedMotion){mountedMotion.cancel();mountedMotion=null}mountedVictory?.cancel();page.replaceChildren();document.body.dataset.tab=active;for(const b of nav.querySelectorAll('button')){if(b.dataset.tab===active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')}({learn:renderLearn,play:()=>renderGame(games.play,token),practice:()=>renderGame(games.practice,token),puzzles:()=>renderPuzzles(token),research:()=>renderResearch(token),results:()=>renderResults(token)})[active]();if(keepBoardFocus&&(active==='play'||active==='practice')){const target=page.querySelector('.skip-motion:not(:disabled),.board .pit:enabled');target?.focus({preventScroll:true})}}
+function refresh(){gameView=null;const token=++epoch;const oldFocus=document.activeElement;const keepBoardFocus=oldFocus?.matches('.board button:focus-visible,.skip-motion:focus-visible');if(mountedMotion){mountedMotion.cancel();mountedMotion=null}mountedVictory?.cancel();if(active!=='puzzles'||document.body.dataset.tab!=='puzzles')page.replaceChildren();document.body.dataset.tab=active;for(const b of nav.querySelectorAll('button')){if(b.dataset.tab===active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')}({learn:renderLearn,play:()=>renderGame(games.play,token),practice:()=>renderGame(games.practice,token),puzzles:()=>renderPuzzles(token),research:()=>renderResearch(token),results:()=>renderResults(token)})[active]();if(keepBoardFocus&&(active==='play'||active==='practice')){const target=page.querySelector('.skip-motion:not(:disabled),.board .pit:enabled');target?.focus({preventScroll:true})}}
 function openTab(t){if(!['learn','play','practice','puzzles','research','results'].includes(t))t=DEFAULT_TAB;if(active!==t){document.querySelector('.puzzle-list-dialog[open]')?.close();if(active==='play'||active==='practice')games[active].celebrate=false;if(active==='puzzles'&&puzzle.session)puzzle.session.celebrate=false}if(active==='puzzles'&&t!=='puzzles'&&puzzle.session){puzzle.session.auto=false;puzzle.session.paused=true}active=t;refresh();window.scrollTo(0,0)}
 if(nav)nav.onclick=e=>{const t=e.target.closest('button')?.dataset.tab;if(t){if(location.hash!==`#${t}`)location.hash=t;else openTab(t)}};
 globalThis.window?.addEventListener('hashchange',()=>openTab(location.hash.slice(1)));
@@ -431,6 +431,60 @@ const puzzleKey=p=>`${p.id}:${p.board.join(',')}`;
 const solvedPuzzles=new Set();
 try{const saved=JSON.parse(globalThis.localStorage?.getItem(puzzleStorageKey)||'[]');if(Array.isArray(saved))for(const key of saved)if(typeof key==='string')solvedPuzzles.add(key)}catch{/* Storage is optional. */}
 function markPuzzleSolved(p){solvedPuzzles.add(puzzleKey(p));try{localStorage.setItem(puzzleStorageKey,JSON.stringify([...solvedPuzzles]))}catch{/* Play remains available. */}}
+// Portable adult-only envelope. Existing live storage formats are unchanged.
+export const ADULT_SOLVED_STORAGE_KEY=puzzleStorageKey;
+const ADULT_RECORD_KIND='mancala-adult-record',ADULT_RECORD_LIMIT=1000000;
+export function parseAdultRecord(text){
+ if(typeof text!=='string'||text.length>ADULT_RECORD_LIMIT)throw Error('記録の形式または大きさが不正です。');
+ const j=JSON.parse(text);
+ if(!j||j.kind!==ADULT_RECORD_KIND||j.version!==1||j.rules!=='mancala-basic-48'||!Array.isArray(j.solved)||!Object.hasOwn(j,'match'))throw Error('大人向けの記録ではありません。');
+ const seen=new Set();
+ for(const key of j.solved){
+  if(typeof key!=='string'||!/^L[123]-[0-9]+:(?:[0-9]+,){11}[0-9]+$/.test(key)||seen.has(key))throw Error('クイズの記録が不正です。');
+  const board=validate(key.split(':')[1].split(',').map(Number));
+  if(terminal(board)!==null||key.split(':')[1]!==board.join(','))throw Error('クイズの盤面が不正です。');seen.add(key);
+ }
+ let match=null;if(j.match!==null){const restored=adultRestoreMatch(j.match);match=adultMatchRecord(restored)}
+ return {kind:ADULT_RECORD_KIND,version:1,rules:'mancala-basic-48',solved:[...seen],match};
+}
+export function exportAdultRecord(solved,match){return JSON.stringify(parseAdultRecord(JSON.stringify({kind:ADULT_RECORD_KIND,version:1,rules:'mancala-basic-48',solved:[...solved],match})),null,2)}
+// Validate before touching either key. If a storage write fails, restore the old
+// values; no in-memory state is changed before both writes succeed.
+export function replaceAdultRecord(storage,text){
+ const candidate=parseAdultRecord(text),keys=[puzzleStorageKey,ADULT_MATCH_STORAGE_KEY],old=keys.map(k=>storage.getItem(k));
+ try{storage.setItem(keys[0],JSON.stringify(candidate.solved));if(candidate.match===null)storage.removeItem(keys[1]);else storage.setItem(keys[1],JSON.stringify(candidate.match))}
+ catch(e){let restored=true;for(let i=0;i<keys.length;i++)try{if(old[i]===null)storage.removeItem(keys[i]);else storage.setItem(keys[i],old[i])}catch{restored=false}throw Error(restored?'保存できませんでした。元の記録を維持しました。':'保存に失敗しました。記録の復元もできなかったため、書き出した記録を保管してください。')}
+ return candidate;
+}
+function adultRecordPanel(){
+ const section=document.querySelector('#adult-record-transfer');if(!section)return;
+ const message=el('p','adult-transfer-status');message.setAttribute('role','status');
+ const exported=el('textarea');exported.readOnly=true;exported.rows=4;exported.spellcheck=false;exported.setAttribute('aria-label','書き出した記録');exported.hidden=true;
+ const pasted=el('textarea');pasted.rows=4;pasted.spellcheck=false;pasted.placeholder='コピーした記録を貼り付ける';pasted.setAttribute('aria-label','読み込む記録');
+ const file=el('input');file.type='file';file.accept='.json,application/json,text/plain';file.setAttribute('aria-label','記録ファイルを選ぶ');
+ const preview=el('div','adult-transfer-preview');preview.hidden=true;preview.setAttribute('role','region');preview.setAttribute('aria-label','置き換える前の確認');let candidate=null,request=0;
+ const snapshot=()=>{const raw=localStorage.getItem(ADULT_MATCH_STORAGE_KEY);return exportAdultRecord(solvedPuzzles,raw===null?null:JSON.parse(raw))};
+ const download=()=>{try{const url=URL.createObjectURL(new Blob([snapshot()],{type:'application/json'})),a=el('a');a.href=url;a.download='mancala-adult-record.json';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);message.textContent='記録を書き出しました。'}catch(e){message.textContent='書き出し失敗：'+e.message}};
+ const copy=async()=>{try{const text=snapshot();exported.value=text;exported.hidden=false;try{await navigator.clipboard.writeText(text);message.textContent='記録をコピーしました。'}catch{exported.focus();exported.select();message.textContent='記録の文字を選択しました。コピーして保管してください。'}}catch(e){message.textContent='書き出し失敗：'+e.message}};
+ const clear=()=>{candidate=null;preview.hidden=true;preview.replaceChildren()};
+ function inspect(text){clear();try{const next=parseAdultRecord(text);candidate=next;const match=next.match?adultRestoreMatch(next.match):null;
+  const currentSaved=localStorage.getItem(ADULT_MATCH_STORAGE_KEY);
+  const currentMatch=currentSaved?adultRestoreMatch(JSON.parse(currentSaved)):null;
+  const describe=m=>m?`${labels[m.level]}・${m.human===0?'先手':'後手'}・${m.history.length}手・盤上${sum(m.board)}石・${m.turn===m.human?'あなた':'相手'}の手番`:'なし';
+  preview.hidden=false;append(preview,el('h3','','置き換える前の確認'),el('p','',`今の正解記録：${solvedPuzzles.size}問 ／ 読み込む正解記録：${next.solved.length}問`),el('p','',`今の途中の対局：${describe(currentMatch)}`),el('p','',`読み込む途中の対局：${describe(match)}`),match?boardView(match.board,{turn:match.turn,bottom:match.human,relative:false,goals:match.goals}):null,el('p','note','正解記録と途中の対局を置き換えます。合算はしません。'),append(el('div','controls'),btn('やめる',()=>{clear();message.textContent='読み込みをやめました。'}),btn('この記録に置き換える',()=>{
+   if(candidate!==next)return;
+   try{const imported=replaceAdultRecord(localStorage,JSON.stringify(next));
+    const old=games.play;old.rev++;old.pending=null;old.motion=null;const fresh=makeGame();if(imported.match)Object.assign(fresh,adultRestoreMatch(imported.match));games.play=fresh;
+    solvedPuzzles.clear();for(const key of imported.solved)solvedPuzzles.add(key);
+    clear();message.textContent='記録を読み込みました。';
+    if(active==='play'||active==='puzzles')refresh();
+   }catch(e){message.textContent='読み込み失敗：'+e.message}
+  },'primary')));message.textContent='まだ置き換えていません。内容を確認してください。';
+ }catch(e){clear();message.textContent='読み込み失敗：'+e.message}}
+ file.onchange=async()=>{const id=++request,selected=file.files?.[0];clear();if(!selected)return;pasted.value='';exported.hidden=true;try{if(selected.size>ADULT_RECORD_LIMIT)throw Error('記録が大きすぎます。');const text=await selected.text();if(id===request)inspect(text)}catch(e){if(id===request)message.textContent='読み込み失敗：'+e.message}finally{file.value=''}};
+ pasted.oninput=()=>{request++;clear();message.textContent=''};
+ append(section,el('p','','最善手クイズの正解記録と途中の対局を、別の端末やブラウザーへ移せます。演出の設定や子ども向けの記録は含みません。処理は端末内だけで行い、どこにも送りません。'),append(el('div','controls'),btn('ファイルに書き出す',download),btn('文字をコピーする',copy)),exported,el('h3','','記録を読み込む'),el('p','','今の記録は読み込んだ記録に置き換わります。先に書き出しておくと安心です。'),append(el('label','','記録ファイルを選ぶ'),file),pasted,btn('貼り付けた記録を確認する',()=>{request++;inspect(pasted.value)}),message,preview);
+}
 function openPuzzleList(all){
  const dialog=el('dialog','puzzle-list-dialog');dialog.setAttribute('aria-label','問題一覧');
  const filter=el('input');filter.type='checkbox';const body=el('div','puzzle-list-body');
@@ -475,13 +529,13 @@ function puzzleMove(s,h,source,animate=true){
  refresh();
 }
 function renderPuzzles(token){
- heading('04 / PUZZLES','最善手クイズ');
- const host=el('div','stack puzzle-host');page.append(host);host.append(panel(null,el('p','small','問題を読み込み中…')));
+ let host=page.querySelector('.puzzle-host');
+ if(!host){heading('04 / PUZZLES','最善手クイズ');host=el('div','stack puzzle-host');page.append(host);host.append(panel(null,el('p','small','問題を読み込み中…')));}
  (puzzle.study?Promise.resolve({puzzles:[]}):content('puzzles')).then(data=>{
   if(!alive(token,'puzzles'))return;
   const ps=data.puzzles.filter(x=>x.level===puzzle.level),p=puzzle.study||ps[puzzle.index%Math.max(1,ps.length)];
   const controls=p.study?append(el('div','controls puzzle-selection'),btn('研究結果へ戻る',()=>{puzzle.study=null;puzzle.session=null;location.hash='results'}),btn('通常の問題へ',()=>{puzzle.study=null;puzzle.session=null;refresh()})):append(el('div','controls puzzle-selection'),select('問題の難度',puzzleLevels,puzzle.level,v=>{puzzle.level=puzzle.nextLevel=+v;puzzle.index=0;puzzle.session=null;refresh()}));
-  host.replaceChildren();if(!p){host.append(panel(null,controls,status('この難度の問題はまだありません。別の難度を選んでください。'),btn('次の問題',()=>nextPuzzle(ps),'primary')));return}
+  if(!p){host.replaceChildren(panel(null,controls,status('この難度の問題はまだありません。別の難度を選んでください。'),btn('次の問題',()=>nextPuzzle(ps),'primary')));return}
   const s=puzzle.session?.id===p.id?puzzle.session:(puzzle.session=newPuzzle(p));
   const pos=puzzleCurrent(s),motion=s.motion,over=terminal(pos.board)!==null,acts=pos.acts,best=adultPuzzleBest(acts),root=s.cursor===0;
   const current=()=>alive(token,'puzzles')&&puzzle.session===s&&puzzleCurrent(s)===pos;
@@ -500,12 +554,18 @@ function renderPuzzles(token){
   stage.dataset.problemId=p.id;
   const v=adultPuzzleValue(acts),evaluation=over?`実際の終局：${winner===0?'あなた':'相手'}の勝ち（ルールで確定）`:v===null?(acts?'現在の局面：勝敗は未確認。':'現在の局面：表を読み込み中…'):`現在の局面：${(pos.turn===0?v:1-v)===1?'あなたが勝てる':'相手が勝てる'}（最善手を続けた場合・表で確定）`;
   const prior=pos.entry;const last=prior?`${prior.turn===0?'あなた':'相手'}の${adultOfficialHoleNumber(prior.hole,prior.turn,0)}番 → ${{end:'終局',again:'もう一度自分の番になる手',pass:'手番交代'}[prior.kind]}。手を選んだ側から見て${valueText(prior.value)}${prior.value===null?'（勝敗表を参照できない場合を含みます）':'（表の値）'}。`:'';
-  const pausedAuto=()=>{s.auto=false;s.paused=true;if(motion){autoButton.disabled=true;return}refresh()};
+  const pausedAuto=()=>{if(puzzle.session!==s||!s.auto)return;s.auto=false;s.paused=true;if(s.motion){autoButton.disabled=true;return}refresh()};
   const step=()=>{if(!current())return;s.auto=false;s.paused=true;if(s.cursor+1<s.states.length){puzzleJump(s,s.cursor+1);return}if(best)puzzleMove(s,best.hole,'step',true)};
   const canStep=!motion&&(s.cursor+1<s.states.length||(!over&&!!best&&(!root||s.hints||(p.study&&!p.quiz))));
-  const autoButton=s.auto?btn('自動を止める',pausedAuto,'primary'):btn('最後まで自動で進める',()=>{s.auto=true;s.paused=false;refresh()},'primary',!!motion||over||(root&&(!p.study||p.quiz))||!best);
-  const navigation=append(el('div','controls puzzle-navigation'),btn('1手戻る',()=>puzzleJump(s,s.cursor-1),'',s.cursor===0),btn('1手進む',step,'',!canStep||s.auto),autoButton,
-   !s.auto&&s.paused&&!motion&&!over&&pos.turn===1&&best?btn('相手の応手を再開',()=>{s.paused=false;refresh()}):null);
+  const autoButton=(host._session===s&&host.querySelector('.puzzle-auto'))||btn('',null,'primary puzzle-auto');
+  autoButton.textContent=s.auto?'自動を止める':'最後まで自動で進める';autoButton.onclick=s.auto?pausedAuto:()=>{if(!current()||s.motion)return;s.auto=true;s.paused=false;refresh()};autoButton.disabled=!s.auto&&(!!motion||over||(root&&(!p.study||p.quiz))||!best);
+  const navBefore=[btn('1手戻る',()=>puzzleJump(s,s.cursor-1),'',s.cursor===0),btn('1手進む',step,'',!canStep||s.auto)];
+  const navAfter=[
+   !s.auto&&s.paused&&!motion&&!over&&pos.turn===1&&best?btn('相手の応手を再開',()=>{s.paused=false;refresh()}):null].filter(Boolean);
+  const navigation=autoButton.parentElement||append(el('div','controls puzzle-navigation'),autoButton);
+  // Keep the auto control connected, including all its ancestors, throughout a session.
+  for(const child of [...navigation.children])if(child!==autoButton)child.remove();
+  autoButton.before(...navBefore);autoButton.after(...navAfter);
   const speed=select('演出の速さ',[['slow','ゆっくり'],['normal','標準'],['fast','速い'],['instant','演出なし']],visualSettings.speed,setAdultSpeed);
   const sound=btn(visualSettings.sound?'音：オン':'音：オフ',()=>toggleAdultSound(sound));sound.setAttribute('aria-pressed',String(visualSettings.sound));
   const reasons=acts?[...new Set(acts.filter(a=>a.value===null).map(a=>a.reason||'表は未確認'))]:[];
@@ -513,13 +573,17 @@ function renderPuzzles(token){
   const hintPanel=panel('各手の勝敗',s.hints?(acts?actionList(acts,canManual?choose:null,true,{turn:pos.turn,bottom:0}):el('p','small',over?'終局です。':'表を読み込み中…')):el('p','small','ヒントを表示すると、現在の手番から見た各手の勝敗が分かります。'),...reasons.map(r=>el('p','note',r)),el('p','note','勝敗表は勝ち・負けの2値です。ここでの最善手は勝ちを保つ手です。最善手があればその手、全手が負けならそのうち1手を選びます。同じ評価の手のうち、最短で勝つ手や最も長く粘る手は保証しません。'));
   hintPanel.classList.add('puzzle-hints');
   const history=el('div','history puzzle-history');if(!s.cursor)history.textContent='まだ手を選んでいません。';else s.states.slice(1,s.cursor+1).forEach((x,i)=>history.append(el('span','',`${i+1}. ${x.entry.turn===0?'あなた':'相手'} ${adultOfficialHoleNumber(x.entry.hole,x.entry.turn,0)}番（${valueText(x.entry.value)}）`)));
-  const primary=panel(null,controls,stage,status(verdict,first?.value===0),
-   el('p','puzzle-evaluation',motion?'配り終えてから現在の局面を確認します。':evaluation),navigation,
-   append(el('div','controls puzzle-commands'),btn(s.hints?'ヒントを隠す':root?'答えを見る':'ヒントを表示',()=>{s.hints=!s.hints;refresh()},'',!!motion||over),acts?.some(a=>a.value===null)?btn('表を再取得',()=>{pos.acts=null;pos.request=null;coverage();refresh()},'',!!motion):null,btn('もう一度',()=>{puzzle.session=null;refresh()}),p.study?null:btn('前の問題',()=>previousPuzzle(ps)),p.study?null:btn('次の問題',()=>nextPuzzle(ps),'primary'),p.study?null:btn('問題一覧',()=>openPuzzleList(data.puzzles))),
+  const beforeNav=[controls,stage,status(verdict,first?.value===0),el('p','puzzle-evaluation',motion?'配り終えてから現在の局面を確認します。':evaluation)];
+  const afterNav=[append(el('div','controls puzzle-commands'),btn(s.hints?'ヒントを隠す':root?'答えを見る':'ヒントを表示',()=>{s.hints=!s.hints;refresh()},'',!!motion||over),acts?.some(a=>a.value===null)?btn('表を再取得',()=>{pos.acts=null;pos.request=null;coverage();refresh()},'',!!motion):null,btn('もう一度',()=>{puzzle.session=null;refresh()}),p.study?null:btn('前の問題',()=>previousPuzzle(ps)),p.study?null:btn('次の問題',()=>nextPuzzle(ps),'primary'),p.study?null:btn('問題一覧',()=>openPuzzleList(data.puzzles))),
    !motion&&last?el('p','note',last):null,unknown,
-   append(append(el('details','puzzle-tools'),el('summary','','演出の設定')),append(el('div','controls experience-controls'),speed,sound)));
-  primary.classList.add('puzzle-primary');
-  host.append(primary,hintPanel,panel('手の記録',history),panel('研究へ',btn('この局面を編集する',()=>{setResearchPosition(pos.board,[pos.goals[pos.turn],pos.goals[1-pos.turn]],'',pos.turn);location.hash='research'})));
+   append(append(el('details','puzzle-tools'),el('summary','','演出の設定')),append(el('div','controls experience-controls'),speed,sound))].filter(Boolean);
+  const primary=navigation.parentElement||append(panel(null),navigation);primary.classList.add('puzzle-primary');
+  const toolsOpen=primary.querySelector('.puzzle-tools')?.open;
+  for(const child of [...primary.children])if(child!==navigation)child.remove();
+  navigation.before(...beforeNav);navigation.after(...afterNav);if(toolsOpen)primary.querySelector('.puzzle-tools').open=true;
+  for(const child of [...host.children])if(child!==primary)child.remove();
+  if(!primary.isConnected)host.append(primary);host._session=s;
+  host.append(hintPanel,panel('手の記録',history),panel('研究へ',btn('この局面を編集する',()=>{setResearchPosition(pos.board,[pos.goals[pos.turn],pos.goals[1-pos.turn]],'',pos.turn);location.hash='research'})));
   if(motion){const view=animateAdultMove(board,hand,detail,motion,()=>{if(s.motion!==motion)return;s.motion=null;refresh()});mountedMotion={finish:view.finish,cancel:()=>{view.cancel();if(s.motion===motion)s.motion=null}};return}
   if(over){s.auto=false;showVictory(stage,s);return}
   if(!acts){
@@ -536,39 +600,19 @@ export function adultFreeAdvance(position,move){
  const goals=position.goals.map((n,i)=>n+move.goals[i]);
  return {board:move.board,goals:move.same?goals:goals.reverse(),turn:move.same?(position.turn??0):1-(position.turn??0)};
 }
-const research={mode:'edit',position:{board:[...INITIAL],goals:[0,0],turn:0},history:[],treeName:'opening',nextTreeName:'opening',path:[],note:''};
+const research={position:{board:[...INITIAL],goals:[0,0],turn:0},history:[],note:''};
 function setResearchPosition(board,goals=[0,0],note='',turn=0){
- research.position={board:board.slice(),goals:goals.slice(),turn};research.history=[];research.note=note;research.mode='edit';
+ research.position={board:board.slice(),goals:goals.slice(),turn};research.history=[];research.note=note;
 }
-function renderResearch(token){heading('05 / EXPLORE','自由研究');const modes=append(el('div','tabs'),btn('自由盤面',()=>{research.mode='edit';refresh()},research.mode==='edit'?'primary':''),btn('手順探索',()=>{research.mode='tree';refresh()},research.mode==='tree'?'primary':''));modes.classList.add('research-modes');page.append(modes);if(research.mode==='tree'){renderTree(token);return}
+function renderResearch(token){heading('05 / EXPLORE','自由研究');
  const position=research.position,{board:p,goals,turn}=position,fixedGoals=turn?[goals[1],goals[0]]:goals,orientation={turn,bottom:0,relative:false,goals:fixedGoals,playerLabels:['下段','上段']},inputs=[],positionValue=el('strong','research-position-value',terminal(p)===null?'勝敗表を確認中…':`手番側：${valueText(terminal(p))}（終局）`);positionValue.setAttribute('role','status');
  // The visual order mirrors boardView: top 6→1, bottom 1→6.
  // Store inputs by model index, not DOM order, so validate() always receives a then b.
  const inputRow=(side,indices,title)=>{const wrap=el('div','edit-row '+side);wrap.append(el('div','edit-row-title',title));const row=el('div','edit '+side);indices.forEach(i=>{const physical=turn?(i+6)%12:i,number=physical<6?physical+1:physical+2,input=el('input');input.type='number';input.min='0';input.max='48';input.step='1';input.value=p[i];input.dataset.boardIndex=i;input.dataset.boardNumber=String(number);input.setAttribute('aria-label',`${i<6?'手番側':'相手'}の穴${number}番`);inputs[i]=input;row.append(append(el('label','',`${number}番`),input))});wrap.append(row);return wrap};
- const experience=researchExperience();const edit=append(el('div','board-editor'),el('h3','','盤の並びに合わせて入力'),append(el('div','edit-grid'),append(el('div','edit-goal edit-goal-14'),el('strong','','14'),el('span','','ゴール')),inputRow('edit-top',turn?[5,4,3,2,1,0]:[11,10,9,8,7,6],turn?'手番側の陣（上段）':'相手の陣（上段）'),inputRow('edit-bottom',turn?[6,7,8,9,10,11]:[0,1,2,3,4,5],turn?'相手の陣（下段）':'手番側の陣（下段）'),append(el('div','edit-goal edit-goal-7'),el('strong','','7'),el('span','','ゴール'))));const current=()=>alive(token,'research')&&research.mode==='edit'&&research.position===position;const move=h=>{if(!current()||terminal(p)!==null||!p[h])return;const m=sow(p,h);research.history.push(position);research.position=adultFreeAdvance(position,m);research.note={end:'自陣が空になったため終局しました。',again:'同じ手番が続きます。',pass:'手番が移りました。'}[moveKind(m)];positionValue.textContent='石を配っています…';researchSow(page,holder.querySelector('.board'),experience,p,fixedGoals,turn,m,refresh)};const holder=el('div');holder.append(boardView(p,{...orientation,onHole:terminal(p)===null?move:null}));const answers=append(el('div'),el('p','small','表を読み込み中…'));
+ const experience=researchExperience();const edit=append(el('div','board-editor'),el('h3','','盤の並びに合わせて入力'),append(el('div','edit-grid'),append(el('div','edit-goal edit-goal-14'),el('strong','','14'),el('span','','ゴール')),inputRow('edit-top',turn?[5,4,3,2,1,0]:[11,10,9,8,7,6],turn?'手番側の陣（上段）':'相手の陣（上段）'),inputRow('edit-bottom',turn?[6,7,8,9,10,11]:[0,1,2,3,4,5],turn?'相手の陣（下段）':'手番側の陣（下段）'),append(el('div','edit-goal edit-goal-7'),el('strong','','7'),el('span','','ゴール'))));const current=()=>alive(token,'research')&&research.position===position;const move=h=>{if(!current()||terminal(p)!==null||!p[h])return;const m=sow(p,h);research.history.push(position);research.position=adultFreeAdvance(position,m);research.note={end:'自陣が空になったため終局しました。',again:'同じ手番が続きます。',pass:'手番が移りました。'}[moveKind(m)];positionValue.textContent='石を配っています…';researchSow(page,holder.querySelector('.board'),experience,p,fixedGoals,turn,m,refresh)};const holder=el('div');holder.append(boardView(p,{...orientation,onHole:terminal(p)===null?move:null}));const answers=append(el('div'),el('p','small','表を読み込み中…'));
  const update=()=>{try{const q=validate(inputs.map(x=>x.value.trim()===''?NaN:Number(x.value)));setResearchPosition(q,[0,0],'編集した局面です。',turn);refresh()}catch(e){error.textContent=adultDisplayMessage(e.message)}};const error=el('p','losstext');error.setAttribute('role','status');layout([panel(null,append(el('div','meta'),el('span','',`盤上 ${sum(p)}石`),positionValue),holder,experience.strip,research.note?el('p','note',research.note):null,append(el('div','controls'),btn('1手戻す',()=>{research.position=research.history.pop();research.note='';refresh()},'',!research.history.length),btn('初期盤面',()=>{setResearchPosition(INITIAL);refresh()}),btn('練習用の盤面',()=>{const selected=adultPracticeStart(research.lastPracticeStart);research.lastPracticeStart=selected.board;setResearchPosition(selected.board);refresh()})),experience.controls),panel('盤面の編集',edit,error,append(el('div','controls'),btn('この盤面を調べる',update,'primary'),btn('手番を交換',()=>{setResearchPosition(flip(p),[goals[1],goals[0]],'手番を交換しました。',1-turn);refresh()})))],[panel('各手の勝敗',answers,btn('再取得',()=>{coverage();refresh()})),panel('自由盤面について',el('p','','48個以下で並びを作れます。初期盤面から到達できない局面も入力できます。公開された勝敗表にない局面は、勝敗を断定せず「未収録」と表示します。自由研究の評価には勝敗表を使います。対局相手として勝敗表を使うのは達人だけです。'))]);
  const columns=page.querySelector('.columns');columns.classList.add('research-free-columns');const [left,right]=columns.children;const [boardPanel,editorPanel]=left.children,[actionPanel,explanationPanel]=right.children;boardPanel.classList.add('research-free-board');editorPanel.classList.add('research-free-editor');actionPanel.classList.add('research-free-actions');explanationPanel.classList.add('research-free-explanation');columns.replaceChildren(boardPanel,actionPanel,editorPanel,explanationPanel);
  Promise.all([table.lookup(p,{coverage:true}),table.actions(p)]).then(([v,acts])=>{if(!current())return;positionValue.textContent=`手番側：${terminal(p)!==null?valueText(terminal(p))+'（終局）':v.absent?'未収録':valueText(v.value)}`;positionValue.className='research-position-value '+valueClass(terminal(p)??v.value);answers.replaceChildren(el('p','research-action-summary',actionSummary(acts)),actionList(acts,move,true,{turn,bottom:0}),el('p','note',v.reason));holder.replaceChildren(boardView(p,{...orientation,onHole:terminal(p)===null?move:null,values:acts}));for(const reason of new Set(acts.map(a=>a.reason).filter(r=>r===ABSENT||r?.includes('表の置き場が混んでいます')||r?.includes('同梱表で確定'))))if(reason!==v.reason)answers.append(el('p','note',reason));if(acts.some(a=>a.value===null&&!a.absent))answers.append(el('p','note','通信または未取得の手は未確認です。'))})}
-function renderTree(token){
- const host=el('div','stack tree-view');page.append(host);host.append(panel(null,el('p','small','手順を読み込み中…')));
- content(research.treeName).then(tree=>{
-  if(!alive(token,'research'))return;
-  const path=research.path.slice(),key=path.join(''),pos=adultTreePosition(tree.nodes[tree.root].board,path),p=pos.board,node=adultGeneratedNode(tree,path);
-  const prepared=node?.moves?.length?node.moves.map(a=>({hole:a.hole-1,value:a.value})):null;
-  const analysis=treeAnalysis.get(p,prepared),acts=analysis.acts,over=terminal(p)!==null,value=terminal(p)??node?.value??analysis.value;
-  const current=()=>alive(token,'research')&&research.mode==='tree'&&research.path.join('')===key;
-  const experience=researchExperience(),goals=pos.goals;
-  const choose=h=>{if(!current()||!acts||over||!p[h])return;const m=sow(p,h);research.path.push(h+1);main.querySelector('.status').textContent='石を配っています…';researchSow(page,board,experience,p,goals,pos.turn,m,refresh)};
-  const summary=over?`終局：${value===1?'手番側':'相手'}の勝ち（ルールで確定）`:analysis.pending?'勝敗表を確認中… 読み込み後に穴を選べます。':`手番側：${valueText(value)}`;
-  const board=boardView(p,{turn:pos.turn,bottom:0,relative:false,goals,onHole:acts&&!over?choose:null,values:acts});
-  const main=panel(null,el('p','small tree-depth',`深さ ${path.length}手（${tree.depth}手まで事前に用意）　経路：${adultOfficialPathText(tree.nodes[tree.root].board,path,0)}`),board,experience.strip,status(summary),append(el('div','controls'),btn('1手戻る',()=>{research.path.pop();refresh()},'',!path.length),btn('初期盤面に戻る',()=>{research.path=[];refresh()},'',!path.length),btn('自由盤面で調べる',()=>{setResearchPosition(p,[goals[pos.turn],goals[1-pos.turn]],'',pos.turn);refresh()})),experience.controls);
-  main.classList.add('research-tree-panel');
-  const settings=append(el('div','controls'),select(`次の探索の開始盤面（今：${research.treeName==='opening'?'初期盤面':'同梱表の例'}）`,[['opening','初期盤面'],['sample-tree','同梱表の例']],research.nextTreeName,v=>{research.nextTreeName=v}),btn('選んだ盤面から探索',()=>{if(research.treeName!==research.nextTreeName){research.treeName=research.nextTreeName;research.path=[];refresh()}}));
-  const side=panel('次の手を選ぶ',analysis.pending?status('勝敗表を確認中…'):acts?.length?actionList(acts,choose,true,{turn:pos.turn,bottom:0}):el('p','','終局です。'),acts?.some(a=>a.value===null)?append(el('div'),el('p','note','未確認は負けではありません。勝敗表を再取得するか、穴を自分で選んで先へ進めます。'),btn('表を再取得',()=>{treeAnalysis.retry(p);refresh()})):null,el('p','note','初期盤面や例題から、双方のすべての合法手を比較できます。勝ち筋練習は相手と対局する練習、研究結果の2は初期盤面の勝ち筋が中心です。事前に用意した手順の先も、勝敗表を読みながら終局まで辿れます。勝敗表を読み込めない場合は勝敗を断定しません。'),settings);
-  host.setAttribute('aria-busy',String(!!analysis.pending));host.dataset.depth=String(path.length);host.replaceChildren(append(el('div','columns'),append(el('div','stack'),main),append(el('div','stack'),side)));
-  analysis.pending?.then(()=>{if(current())refresh()});
- }).catch(e=>{if(alive(token,'research'))host.replaceChildren(panel(null,status(`手順を読み込めません：${e.message}`,true),btn('再取得',()=>{coverage();refresh()})))})
-}
 // Replay with the shared rule model. These functions have no tree-depth limit.
 export function adultTreePosition(start,path){
  let p=validate(start.slice()),turn=0;const goals=[0,0];
@@ -576,9 +620,6 @@ export function adultTreePosition(start,path){
  return {board:p,turn,goals};
 }
 export function researchPosition(initial,path){return adultTreePosition(Array(12).fill(initial),path)}
-export function adultGeneratedNode(tree,path){
- let node=tree.nodes[tree.root];for(const h of path){const id=node?.moves.find(a=>a.hole===Number(h))?.child;if(id===null||id===undefined)return null;node=tree.nodes[id]}return node||null;
-}
 // A view reads one entry per normalized board. Returning to an earlier board
 // reuses it; a late response updates only its own entry, never the current path.
 export function adultTreeAnalysis(reader){
@@ -704,5 +745,5 @@ if(page&&nav){
  document.addEventListener('keydown',()=>{if(['play','practice','puzzles','learn','research','results'].includes(active))armAdultAudio()},{capture:true});
  document.addEventListener('visibilitychange',()=>{if(document.hidden){mountedVictory?.cancel();mountedMotion?.finish()}});
  motionQuery?.addEventListener('change',()=>{if(motionQuery.matches){mountedVictory?.cancel();mountedMotion?.finish()}});
- restoreMatch(games.play);openTab(location.hash.slice(1));coverage();
+ restoreMatch(games.play);adultRecordPanel();openTab(location.hash.slice(1));coverage();
 }

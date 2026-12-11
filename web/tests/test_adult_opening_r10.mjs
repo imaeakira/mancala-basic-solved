@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {readFile} from 'node:fs/promises';
-import {adultTreePosition,adultGeneratedNode,adultTreeAnalysis,adultOpeningChoices,adultPuzzleBest,researchPosition} from '../site/app.mjs';
+import {adultTreePosition,adultTreeAnalysis,adultOpeningChoices,adultPuzzleBest,researchPosition} from '../site/app.mjs';
 import {moves,terminal,sum} from '../site/model.mjs';
 import {Table} from '../site/data.mjs';
 const research=JSON.parse(await readFile(new URL('../site/content/research.json',import.meta.url),'utf8'));
-const sample=JSON.parse(await readFile(new URL('../site/content/sample-tree.json',import.meta.url),'utf8'));
+const sample=JSON.parse(await readFile(new URL('./fixtures/adult_r23/sample-tree.json',import.meta.url),'utf8'));
+function adultGeneratedNode(tree,path){let node=tree.nodes[tree.root];for(const h of path){const id=node?.moves.find(a=>a.hole===Number(h))?.child;if(id===null||id===undefined)return null;node=tree.nodes[id]}return node||null;}
 function localTable(){return new Table('local',{fetcher:async(url,{headers})=>{
  const path=url.split('/v2/')[1];let bytes;try{bytes=await readFile(new URL('../site/data/v2/'+path,import.meta.url))}catch{return new Response('',{status:404})}
  if(!headers.Range)return new Response(bytes);

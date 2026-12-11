@@ -34,7 +34,7 @@ def measure(b,site,repeats):
         expect(p.locator('#coverage')).to_be_hidden();expect(p.locator('#coverage')).to_have_text('');p.evaluate('Math.random=()=>0');p.get_by_label('演出の速さ').select_option('normal');p.get_by_role('button',name='音：オン').click()
         def import_board(start):
             record=dict(version=1,rules='mancala-basic-48',start=list(start),initialTurn=0,human=0,moves=[])
-            p.locator('input[type=file]').set_input_files({'name':'fixture.json','mimeType':'application/json','buffer':json.dumps(record).encode()})
+            p.locator('#page input[type=file]').set_input_files({'name':'fixture.json','mimeType':'application/json','buffer':json.dumps(record).encode()})
             expect(p.locator('.status')).to_contain_text('読み込みました');expect(p.locator('.board .pit:enabled').first).to_be_enabled()
         def click_and_measure(h,board,turn,goals):
             assert turn==0

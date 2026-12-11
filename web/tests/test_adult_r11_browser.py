@@ -129,29 +129,21 @@ def rule_check(page,tag):
 
 
 def research_mode(page,mode):
-    go(page,'research' if mode!='results' else 'results')
+    go(page,'research' if mode=='edit' else 'results')
     if mode=='edit':
-        page.get_by_role('button',name='自由盤面',exact=True).click()
+        expect(page.locator('.research-modes,.tree-view')).to_have_count(0)
         page.get_by_role('button',name='初期盤面',exact=True).click()
         expect(page.locator('.research-position-value')).to_have_count(1)
-        # A single current-position value (not repeated in the actions panel).
         expect(page.locator('#page')).to_contain_text('手番側：')
         assert page.locator('#page').text_content().count('手番側：')==1
         return page.locator('#page'),page.locator('.board')
-    if mode=='tree':
-        page.get_by_role('button',name='手順探索',exact=True).click()
-        host=page.locator('.tree-view');expect(host).to_have_attribute('data-depth','0')
-        return host,host.locator('.board')
     host=page.locator('.result-opening-view');expect(host).to_have_attribute('data-depth','0')
     return host,host.locator('.board')
 
 
 def reset_mode(page,mode,host):
-    if mode=='edit':page.get_by_role('button',name='初期盤面',exact=True).click()
-    elif mode=='tree':host.get_by_role('button',name='初期盤面に戻る',exact=True).click()
-    else:host.get_by_role('button',name='初期盤面',exact=True).click()
+    host.get_by_role('button',name='初期盤面',exact=True).click()
     expect(host.locator('.board .pit:enabled').first).to_be_enabled()
-
 
 def compare_motion(page,mode,tag,reduced=False):
     host,board=research_mode(page,mode)
@@ -169,7 +161,7 @@ def compare_motion(page,mode,tag,reduced=False):
         assert sum(ring(board))+3==sum(before)
         # Geometry screenshot includes the active board and moving stone.
         shot(page,tag+'_'+mode+'_sowing',board)
-        if mode=='tree':
+        if mode=='edit':
             advance(page,3000)  # natural completion through the shared clock
         else:
             host.get_by_role('button',name='演出を飛ばす',exact=True).click()
@@ -185,7 +177,7 @@ def compare_motion(page,mode,tag,reduced=False):
 
 def gated_lookup(page):
     # Resolve a request for the old free board while the new move is animating.
-    go(page,'research');page.get_by_role('button',name='自由盤面',exact=True).click()
+    go(page,'research')
     page.evaluate('''async bridge=>{
       const T=bridge?Table:(await import('./data.mjs')).Table;
       const native=T.prototype.actions;
@@ -227,15 +219,15 @@ def run():
                 shot(p,tag+'_numbered_sections',p.locator('#result-first'))
                 shot(p,tag+'_glossary',p.locator('.result-glossary'))
                 rule_check(p,tag)
-                for mode in ('edit','tree','results'):compare_motion(p,mode,tag)
+                for mode in ('edit','results'):compare_motion(p,mode,tag)
                 if tag=='pc':gated_lookup(p)
                 p.close()
                 p=browser.new_page(viewport={'width':width,'height':height},reduced_motion='reduce')
                 boot(h,p,'research')
-                for mode in ('edit','tree','results'):compare_motion(p,mode,tag,reduced=True)
+                for mode in ('edit','results'):compare_motion(p,mode,tag,reduced=True)
                 p.close()
             h.assert_local();browser.close()
-            print('BROWSER PASS R11: navigation/progress, all text, numbers/glossary, delayed verdict, 3 motion views, reduced/instant/skip, stale response',flush=True)
+            print('BROWSER PASS R11: navigation/progress, all text, numbers/glossary, delayed verdict, 2 motion views, reduced/instant/skip, stale response',flush=True)
     finally:h.close()
 
 
