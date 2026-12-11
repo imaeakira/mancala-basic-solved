@@ -9,4 +9,4 @@ export const FALLBACK_BASE="./data/";
 export const FALLBACK_MAX=31;
 export const FALLBACK_SPARSE_MIN=44;
 export const GITHUB_URL="https://github.com/imaeakira/mancala-basic-solved";
-export const ARTICLE_URL="";
+export const ARTICLE_URL="https://note.com/imaeakira/n/nf817f04faa73";
