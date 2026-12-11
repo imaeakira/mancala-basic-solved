@@ -657,3 +657,22 @@ body[data-tab=puzzles] .puzzle-stage .board{margin-block:5px 13px}
 
 /* R18: no permanent coverage badge; only active table notices occupy space. */
 #coverage[hidden]{display:none}
+
+/* R19: the reachable-choice census, with readable exact counts on phones. */
+.reach-choice-summary,.reach-choice-part{margin:18px 0;min-width:0}
+.reach-choice-summary .result-lead{font-size:clamp(19px,3vw,28px);font-weight:750;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;margin:6px 0}
+#result-heuristics .result-rate-label strong:first-child{min-width:0;overflow-wrap:anywhere}
+#result-heuristics .result-rate-row .small{overflow-wrap:anywhere}
+#result-heuristics .result-number-picker{margin:8px 0 12px}
+#result-heuristics .result-number-picker button:last-child{width:auto;font-size:14px;padding:4px 10px}
+.reach-choice-fact{margin:6px 0}
+.reach-choice-layers .result-table-scroll,.reach-choice-distribution .result-table-scroll{max-height:none}
+.reach-choice-layers .result-trend,.reach-choice-hist{table-layout:fixed;width:100%;min-width:0}
+.reach-choice-layers .result-trend th,.reach-choice-layers .result-trend td,.reach-choice-hist th,.reach-choice-hist td{white-space:normal;overflow-wrap:anywhere;line-height:1.45}
+@media(max-width:520px){
+ .reach-choice-layers .result-trend th:first-child{width:12%}
+ .reach-choice-layers .result-trend th:nth-child(2){width:26%}
+ .reach-choice-layers .result-trend th:last-child{width:20%}
+ .reach-choice-layers .result-trend th,.reach-choice-layers .result-trend td,.reach-choice-hist th,.reach-choice-hist td{font-size:11px;padding:5px 2px}
+ .reach-choice-hist th:nth-child(3){width:40%}
+}

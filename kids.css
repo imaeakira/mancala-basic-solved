@@ -534,3 +534,34 @@ html.selection-active:has(.loss-controls .rewind-win:not([hidden])){--selection-
  .shell[data-screen=home] .home-extras{grid-template-columns:repeat(2,minmax(0,1fr))}
  .shell[data-screen=home] .home-extras .home-card:last-child{grid-column:auto}
 }
+
+/* R27: keep content away from the phone edge. Home and live matches retain
+   their established full-width layout; fixed action bands are viewport-based. */
+@media(max-width:400px){
+ .shell:not([data-screen=home]):not([data-screen=game]){padding-inline:10px}
+ .shell:not([data-screen=game]) .board-wrap[data-layout=side] .kid-board{min-width:0;width:100%}
+ .shell:not([data-screen=game]) .board-wrap[data-layout=side] .kid-pit{min-width:0}
+ .shell:not([data-screen=game]) .count-answer-board[data-layout=side] .kid-board{grid-template-columns:44px repeat(6,minmax(0,1fr)) 44px}
+ .shell:not([data-screen=game]) .count-answer-board[data-layout=side] .kid-pit.goal{min-width:44px}
+ .dress-grid[aria-label=じぶん]{gap:4px}
+ .dress-choice strong{overflow-wrap:anywhere;word-break:normal}
+}
+/* At 360–400px, keep the six playing pits at least 44px where possible.
+   Only the two non-interactive goals absorb the shortage. */
+@media(min-width:360px) and (max-width:400px){
+ .shell:not([data-screen=game]) .board-wrap[data-layout=side] .kid-board{grid-template-columns:minmax(0,1fr) repeat(6,minmax(44px,1fr)) minmax(0,1fr)}
+ .shell:not([data-screen=game]) .count-answer-board[data-layout=side] .kid-board{grid-template-columns:44px repeat(6,minmax(0,1fr)) 44px}
+}
+/* R27–R28: keep opening practice margins through the entire 620px range. */
+@media(min-width:401px) and (max-width:620px){.shell[data-screen=opening-practice]{padding-inline:10px}}
+/* A 375px preview needs 356px for eight 44px targets plus border/padding.
+   Use the lower end of the requested 8–10px margin, not a wider board. */
+@media(min-width:360px) and (max-width:378px){
+ .shell:not([data-screen=home])[data-screen=dress]{padding-inline:8px}
+}
+
+/* R28: fit the eight 44px targets in the dress preview at the narrow
+   tablet/phone boundary, without changing the R27 <=400px layout. */
+@media(min-width:401px) and (max-width:420px){
+ .dress-preview .board-wrap[data-layout=side] .kid-board{min-width:356px;gap:1px;padding:2px}
+}

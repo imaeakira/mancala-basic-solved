@@ -52,7 +52,7 @@ function home(){
  root.append(hero,add(el('section','home-options'),homeCard(opponents[0],'すぐ あそぶ！','まめと 1こずつ・じぶんから',quickPlay,true),homeCard(opponents[2],'じぶんで えらぶ','ともだち・たまの かず・ばん',()=>setup()),homeCard(KID_GUIDE,'れんしゅう','あそびかた・クイズ',practiceMenu),homeCard(metTeacher()?opponents[3]:homeIllustration('daily'),'ヒントなしで ちょうせん','じぶんの ちからで！',()=>setup(false,true))),add(el('section','home-extras'),homeCard(homeIllustration('book'),'シールちょう','こつを あつめよう',stickerBook),homeCard(me(),'きせかえ','じぶん・ばん・たま',dressUp),homeCard(collectionArt(),'なかま・ずかん','そだてる・あつめる',collection),homeCard(homeIllustration('shop'),'ショップ','ほしで かおう',shop)));
 }
 function quickPlay(returnTo=home){selected=0;size=1;sideChoice='first';startGame(0,1,{turn:0,source:'first',quick:true,returnTo,selectOpponent:()=>setup(false,false,returnTo)})}
-const TEACHER_COPY='せんせいは ぜんぶの こたえを しっているよ。 かてる てを のがさないよ。 かてる てが ない ときは、さきを かんがえて うつよ。';
+const TEACHER_COPY='せんせいは ぜんぶの こたえを しっているよ。 かてる てを のがさないよ。 まけそうな ときも、ねばるよ。';
 const TEACHER_OFFLINE='いまは こたえを よめないよ。 せんせいは さきを かんがえて うつので、まちがえる ことも あるよ。';
 async function teacherReady(board){try{return positionOutcome(board,await table.actions(board))!==null}catch{return false}}
 let friendAvatars=null;
@@ -183,7 +183,7 @@ function startGame(level,n,options){
   const analysis=o.level===4?getAnalysis():null;
   await wait(reduceMotion.matches||progress.speed==='instant'?30:300);if(!active(token))return;
   let chosen;const thinking=setTimeout(()=>{if(active(token)){ui.top.node.classList.add('opponent-thinking');ui.top.set(true,'かんがえているよ…')}},WAIT_NOTICE_MS);
-  try{chosen=await kidChoose(g.board,o.level,table,Math.random,analysis)}catch{chosen={move:shallow(g.board),exact:false}}
+  try{chosen=await kidChoose(g.board,o.level,table,Math.random)}catch{chosen={move:shallow(g.board),exact:false}}
   finally{clearTimeout(thinking);ui.top.node.classList.remove('opponent-thinking');ui.top.set(true,`いまの ばん・あと ${stonesLeft(g.board,g.turn,1)}こ`)}
   if(!active(token))return;if(!chosen.move)return;
   if(o.level===4){ui.section.dispatchEvent(new Event(chosen.exact?'kid-exact':'kid-approximate'));if(!chosen.exact&&!challenge)hintNote.textContent=TEACHER_OFFLINE;}
@@ -645,7 +645,7 @@ function parent(){
    ['まめ','初心者向け。相手が勝ちやすそうな手を選ぶことがあります。勝利を保証するものではありません。'],
    ['ぽこ','もう一度指せる手が好き。少し先の手も考えます。'],
    ['こはく','ぽこより先を読んで指します。'],
-   [secretName(),'こはくに勝つと出会えます。全ての答えがある勝敗の表を使い、勝つ手を逃しません。負けと確定した盤では、相手の間違いを誘うための評価はせず、5着手先までの読みで指します。データを読めない時は先読みで指し、その間は間違えることもあります。']]),
+   [secretName(),'こはくに勝つと出会えます。大人向けの達人と同じく勝敗表を使い、勝つ手を逃しません。全手が負けなら、手番を渡した直後の相手の負け手の割合が最大の手を優先します。勝ち手が確認できず未確認の手がある時は4着手先までの読みで代行するため、間違えることもあります。']]),
    para('隠れた相手が表を読んで指す時は、次の組み合わせでは勝てません。勝利の星を隠して知らせます。データを読めない時は説明を切り替え、その対局で勝った場合も通常どおり星がもらえます。'),
    list(['各穴1・2・4個：相手から（後手）','各穴3個：自分から（先手）']),
    para('反対の手番には勝つ道があります。くじを選ぶ時にも知らせます。')),

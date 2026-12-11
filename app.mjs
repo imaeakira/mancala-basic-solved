@@ -628,7 +628,6 @@ export function adultOpeningChoices(acts,turn,mode){
 }
 function researchActions(p,winning){return moves(p).map(m=>({...m,value:winning.includes(m.hole+1)?1:0,reason:'全48石の分析結果（生成時の表）'}))}
 const sourceLabels={reach_uniform:'到達可能な序盤局面を均等に抽出',walk_random:'ランダムに指す模擬対局',walk_mixed:'安全を重視する模擬対局',endgame_all:'8石以下の全配置'};
-const sourceNotes={reach_uniform:'初期盤面から到達可能な43〜48石の局面を、同じ確率で選びます。出現しやすさに左右されず、序盤のいろいろな形で目安を比べるためです。',walk_random:'両者とも、指せる穴を毎回同じ確率で選んだ対局です。実際に進行したゲームで目安がどう当たるかを比べます。各対局で、その石数になった盤を1つ選びます。',walk_mixed:'両者とも、80%で「安全複合」、20%でランダムに穴を選んだ対局です。指し方が変わると、出会う盤と目安の当たり方がどう変わるかを比べます。人間の対局記録ではありません。',endgame_all:'8石以下で、まだ両陣に石がある盤をすべて数えます。初期盤面から到達可能かどうかを問わず、すべての局面を対象としています。少ない石の形を漏れなく調べるための比較で、実戦の出現頻度を表しません。'};
 const ruleLabels={rightmost:'右端',leftmost:'左端',extra_right:'連続優先',fewest_own:'自陣残石最少',most_goals:'両ゴール最多',avoid_reply_extra:'相手の連続穴を減らす',finish_extra_own:'勝利・連続着手・自陣最少',finish_safe_extra_own:'安全複合'};
 const ruleNotes=['一番右の空でない穴を選ぶ。','一番左の空でない穴を選ぶ。','もう一度指せる手を優先し、その中で右端を選ぶ。','配った後、自分の陣に残る石が最も少ない手を選ぶ。','今回、両方のゴールへ入る石の合計が最も多い手を選ぶ。','相手が続けて指せる穴の数を最も少なくする。自分が続ける手と即勝ちは0として比べる。','今の手番で勝つ → 連続着手 → 自陣の石を減らす、の順で選ぶ。','今の手番で勝つ → 相手が次の手番で勝つ手を避ける → 連続着手 → 自陣の石を減らす → 相手の連続穴を減らす、の順で選ぶ。'];
 const pct=v=>v==null?'—':`${(v*100).toFixed(1)}%`, num=v=>v==null?'—':fmt(v), ci=(lo,hi)=>lo==null||hi==null?'—':`${pct(lo)}–${pct(hi)}`;
@@ -639,7 +638,7 @@ function resultTable(headers,rows,cls=''){
  const holder=append(el('div','result-table-scroll'),tab);holder.tabIndex=0;holder.setAttribute('role','region');holder.setAttribute('aria-label',headers.join('、'));return holder;
 }
 function rateBar(v,kind=''){const bar=el('div','result-bar '+kind),fill=el('span');fill.style.width=v==null?'0%':`${v*100}%`;bar.setAttribute('aria-hidden','true');bar.append(fill);return bar}
-const resultsState={path:'',mode:'strategy',nextMode:'strategy',source:'reach_uniform',n:48,rule:'finish_safe_extra_own',pattern:null,patternB:null,example:0,revealed:new Set(),pop:48};
+const resultsState={path:'',mode:'strategy',nextMode:'strategy',n:48,rule:'finish_safe_extra_own',pattern:null,patternB:null,example:0,revealed:new Set(),pop:48};
 function resultSection(id,k,title,...children){const s=panel(null,el('div','eyebrow',k),el('h2','',`${Number(k.slice(0,2))}. ${title}`),...children);s.id='result-'+id;s.classList.add('result-section');return s}
 function openingResults(d){
  const state=resultsState,first=el('div','result-first-grid'),treeHost=el('div','result-opening-view');let drawId=0,localMotion=null;
@@ -671,35 +670,42 @@ function openingResults(d){
  }
  draw();return [firstSection,treeSection];
 }
-function choiceResults(choice){
- const rows=choice.rows,eligible=rows.filter(r=>r.choice_n>0);
- const lower=eligible.length>0&&eligible.every(r=>r.rates.every(rate=>rate<r.random_expected));
- const finding=lower?`${eligible.map(r=>r.n).every((n,i)=>n===eligible[0].n+i)?`${eligible[0].n}〜${eligible.at(-1).n}石`:`${eligible.map(r=>r.n).join('・')}石`}では、3つの目安はいずれもランダムに選ぶ期待値を下回っています。`:'石数ごとの正答率とランダムに選ぶ期待値を比べられます。';
- const cell=(top,bottom)=>append(el('div','result-choice-pair'),el('span','',top),el('small','',bottom));
- const table=resultTable(['石数','選び分け／勝ち手あり',...choice.rules.map(id=>ruleLabels[id]),'ランダム（期待値）'],rows.map(r=>[
-  `${r.n}石`,cell(num(r.choice_n),`／${num(r.winning_n)}`),...r.correct_n.map((hits,i)=>cell(num(hits),pct(r.rates[i]))),pct(r.random_expected)
- ]),'result-choice-table');
- const view=append(el('div','result-choice'),el('h3','','選び分けが要る盤だけの割合'),el('p','','「8石以下の全配置」のうち、勝ち手と負け手が混ざる盤だけを対象にします。到達可能な序盤局面や模擬対局では未集計です。'),el('p','note','左から、対象の盤数／勝ち手がある盤数、各目安の正答数と正答率、ランダムに選ぶ期待値。0〜2石では対象がなく、割合は — です。'),table,el('p','result-choice-finding',finding));
- view.id='result-endgame-choice';return view;
-}
 function accuracyResults(d){
- const state=resultsState,host=el('div','result-accuracy-view');let trendOpen=false;
- const glossaryItems=append(el('ul','result-glossary-items'),...d.heuristic_rules.map((id,i)=>append(el('li'),el('strong','',`${ruleLabels[id]}：`),el('span','',ruleNotes[i]))));
+ const state=resultsState,host=el('div','result-accuracy-view'),data=d.reach_choice;
+ const unpack=row=>Object.fromEntries(data.columns.map((k,i)=>[k,row[i]]));
+ const rows=data.rows.map(unpack),total=unpack(data.total),ratio=(a,b)=>b?a/b:null;
+ const rate=v=>v==null?'—':`${(v*100).toFixed(2)}%`;
+ const random=r=>ratio(r.random_choice_units60,60*r.choice_n);
+ const rules=d.heuristic_rules,glossaryItems=append(el('ul','result-glossary-items'),...rules.map((id,i)=>append(el('li'),el('strong','',`${ruleLabels[id]}：`),el('span','',ruleNotes[i]))));
  const glossary=append(el('details','result-details result-glossary'),el('summary','','8つの目安の定義'),glossaryItems,el('p','note','同点なら右端を選びます（「左端」を除く）。最後の2つは、今の手番中に自陣を空にできるかを先に確かめます。'),el('p','note','ここでいう連続着手は、最後の石がどちらかのゴールに入る手を数えています。その手で勝って終局し、実際にはもう一度指さない場合も含みます。'));glossary.open=true;
- function draw(focus){
-  const rows=d.accuracy[state.source],r=rows.find(x=>x[0]===state.n)||rows.reduce((a,b)=>Math.abs(a[0]-state.n)<=Math.abs(b[0]-state.n)?a:b);state.n=r[0];const [n,mode,sample,winning,...scores]=r,index=d.heuristic_rules.indexOf(state.rule),position=rows.indexOf(r);
-  const setNumber=(value,target='number')=>{if(Number.isFinite(value)){state.n=value;draw(target)}};
-  const minus=btn('−',()=>setNumber(rows[position-1][0],'minus'),'',position===0),plus=btn('＋',()=>setNumber(rows[position+1][0],'plus'),'',position===rows.length-1);minus.setAttribute('aria-label','石数を1つ減らす');plus.setAttribute('aria-label','石数を1つ増やす');minus.dataset.stoneControl='minus';plus.dataset.stoneControl='plus';
-  const input=el('input');input.type='number';input.min=rows[0][0];input.max=rows.at(-1)[0];input.step='1';input.value=n;input.setAttribute('aria-label','盤上の石数');input.dataset.stoneControl='number';input.onchange=()=>setNumber(input.valueAsNumber);input.onkeydown=e=>{const delta={ArrowLeft:-1,ArrowDown:-1,ArrowRight:1,ArrowUp:1}[e.key];if(delta){e.preventDefault();setNumber(rows[Math.max(0,Math.min(rows.length-1,position+delta))][0])}};
-  const picker=append(el('div','result-number-picker'),el('span','','盤上の石数'),minus,input,el('span','','石'),plus);
-  const options=Object.entries(sourceLabels).filter(([k])=>d.accuracy[k]?.length),controls=append(el('div','controls'),select('比べる盤の集め方',options,state.source,v=>{state.source=v;draw()}),picker);
-  const chart=el('div','result-rate-chart');for(const [i,id] of [...d.heuristic_rules,'random'].entries()){const a=scores[i],v=id==='random'?a[0]:a[1],lo=id==='random'?a[1]:a[2],hi=id==='random'?a[2]:a[3];chart.append(append(el('div','result-rate-row'),append(el('div','result-rate-label'),el('strong','',id==='random'?'ランダムに選ぶ（期待値）':ruleLabels[id]),el('strong','',pct(v))),rateBar(v,id==='random'?'baseline':''),el('div','small',`${id==='random'?'同じ盤で勝ち手を選ぶ確率の平均':`${num(a[0])} / ${num(winning)} 件で勝ち手`}　95%区間 ${ci(lo,hi)}`)))}
-  const trend=resultTable(['石数','勝ち手のある盤','選んだ目安','ランダムに選ぶ','95%区間（目安）'],rows.map(x=>{const a=x[4+index],b=x.at(-1);return [`${x[0]}石`,num(x[3]),pct(a[1]),pct(b[0]),ci(a[2],a[3])]}),'result-trend');
-  const more=append(el('details','result-details'),el('summary','','石数ごとの一覧を見る'),select('比較する目安',d.heuristic_rules.map(id=>[id,ruleLabels[id]]),state.rule,v=>{state.rule=v;draw()}),trend);more.open=trendOpen;more.ontoggle=()=>{trendOpen=more.open};
-  host.replaceChildren(controls,el('p','note result-source-note',sourceNotes[state.source]),el('p','result-sample',`調べた盤 ${fmt(sample)}件 ／ うち勝ち手がある盤 ${fmt(winning)}件${mode==='census'?'（この範囲のすべて）':''}`),chart,more);
-  if(focus)host.querySelector(`[data-stone-control="${focus}"]`)?.focus({preventScroll:true});
+ const sample=el('p','result-sample'),chart=el('div','result-rate-chart'),layerLabel=el('h3','','全層の正答率（2〜48石）');
+ const summary=append(el('div','reach-choice-summary'),el('h3','','調べた局面'),el('p','result-lead',`${fmt(total.choice_n)} 局面（${rate(ratio(total.choice_n,total.positions))}）`),el('p','note',`初期盤面から到達可能な非終局 ${fmt(total.positions)} 局面のうち、勝ち手と負け手が両方ある盤。全手が勝ちの ${fmt(total.all_win_n)} 局面と、全手が負けの ${fmt(total.all_lose_n)} 局面は正答率の集計から除外しました。`));
+ let all=true;state.n=Math.max(0,Math.min(48,state.n));
+ const minus=btn('−',()=>setLayer(state.n-1)),plus=btn('＋',()=>setLayer(state.n+1));minus.setAttribute('aria-label','石数を1つ減らす');plus.setAttribute('aria-label','石数を1つ増やす');
+ const input=el('input');input.type='number';input.min='0';input.max='48';input.step='1';input.value=state.n;input.setAttribute('aria-label','盤上の石数');
+ const allButton=btn('全層を表示',()=>{all=true;draw()});
+ const picker=append(el('div','result-number-picker'),el('span','','盤上の石数（1層を選ぶ）'),minus,input,el('span','','石'),plus,allButton);
+ function setLayer(n){if(!Number.isFinite(n))return;state.n=Math.max(0,Math.min(48,Math.round(n)));all=false;draw()}
+ input.onchange=()=>setLayer(input.valueAsNumber);input.onkeydown=e=>{const delta={ArrowLeft:-1,ArrowDown:-1,ArrowRight:1,ArrowUp:1}[e.key];if(delta){e.preventDefault();setLayer(state.n+delta)}};
+ function draw(){
+  const r=all?total:rows[state.n];input.value=state.n;minus.disabled=state.n===0;plus.disabled=state.n===48;allButton.setAttribute('aria-pressed',String(all));
+  host.dataset.layer=all?'all':String(r.n);layerLabel.textContent=all?'全層の正答率（2〜48石）':`${r.n}石の正答率`;
+  sample.textContent=`選び分けが要る盤 ${fmt(r.choice_n)}件 ／ 非終局 ${fmt(r.positions)}件（${rate(ratio(r.choice_n,r.positions))}）${r.choice_n?'':'・対象なし'}`;
+  chart.replaceChildren(...[...rules,'random'].map(id=>{
+   const hits=id==='random'?null:r[id+'_choice_correct_n'],v=id==='random'?random(r):ratio(hits,r.choice_n),row=append(el('div','result-rate-row'),append(el('div','result-rate-label'),el('strong','',id==='random'?'ランダムに選ぶ（期待値）':ruleLabels[id]),el('strong','',rate(v))),rateBar(v,id==='random'?'baseline':''),el('div','small',id==='random'?'合法手を等確率で選ぶ場合':`${fmt(hits)} / ${fmt(r.choice_n)} 件で勝ち手`));row.dataset.rule=id;return row;
+  }));
  }
- draw();return resultSection('heuristics','03 / HEURISTICS','指し方の目安はどこまで当たるか',el('p','','勝ち手がある盤で、その目安が勝ち手を選べた割合です。1着手ごとの値で、対局の勝率ではありません。まず目安の意味を確かめ、比べる盤の集め方と石数を選んでください。'),glossary,host,choiceResults(d.endgame_choice),append(el('details','result-details'),el('summary','','割合と調べ方の補足'),el('p','','割合の分母（勝ち手がある盤）には、指せる穴が1つしかない盤や、どの穴を選んでも勝てる盤も含まれます。勝ち手と負け手を選び分ける必要がある盤だけの割合ではありません。選び分けが必要な盤に限った割合は、直前の「選び分けが要る盤だけの割合」で確認できます（8石以下の全配置のみ）。'),el('p','','「ランダムに選ぶ」は、各盤での勝ち手の数÷指せる穴の数を平均した期待値です。各目安と同じ盤で比べています。'),el('p','','95%区間は、抽出した盤による数値の幅の目安です。目安の正答率はWilson、無作為の期待値はHoeffdingで求めています。すべて数えた範囲では両端が一致します。勝ち手がある盤が0件なら、割合は — と表示します。'),el('p','','序盤の盤は、盤ごとに同じ重みで、重複を許して抽出しています（小さい集合は全数）。模擬対局は、その石数に達した対局ごとに盤を1つ選びます。4つの集め方は混ぜずに比べています。')),el('p','note','人間の対局記録ではなく、常に通用する攻略法を示す値でもありません。'));
+ const trendHost=el('div','reach-choice-trend');
+ function drawTrend(){const id=state.rule;trendHost.replaceChildren(resultTable(['石数','選び分けが要る盤','非終局に占める割合','目安の正答率','ランダム期待値'],rows.map(r=>[`${r.n}石`,fmt(r.choice_n),rate(ratio(r.choice_n,r.positions)),rate(ratio(r[id+'_choice_correct_n'],r.choice_n)),rate(random(r))]),'result-trend'));trendHost.dataset.rule=id}
+ const more=append(el('details','result-details reach-choice-layers'),el('summary','','石数ごとの一覧を見る'),select('比較する目安',rules.map(id=>[id,ruleLabels[id]]),state.rule,v=>{state.rule=v;drawTrend()}),trendHost);
+ drawTrend();append(host,layerLabel,picker,sample,chart,more);draw();
+ const holeChart=append(el('div','result-rate-chart reach-choice-holes'),...Array.from({length:6},(_,j)=>{const i=j+1,w=total[`hole${i}_win_n`],l=total[`hole${i}_legal_n`],v=ratio(w,l);return append(el('div','result-rate-row'),append(el('div','result-rate-label'),el('strong','',`${i}番`),el('strong','',rate(v))),rateBar(v),el('div','small',`${fmt(w)} / ${fmt(l)} 件`))}));
+ const holes=append(el('div','reach-choice-part'),el('h3','','穴の位置ごとの勝ち手率（全層）'),el('p','note','選び分けが要る盤のうち、その穴に石があり指せる場合だけが分母です。番号は手番側を手前にした1〜6番です。'),holeChart);
+ const facts=[['連続着手型の手がある盤',total.extra_any_n,total.choice_n],['連続着手型がすべて負けの盤',total.extra_all_lose_n,total.extra_any_n],['8つの目安がすべて外す盤',total.no_rule_correct_n,total.choice_n],['8つの目安がすべて当たる盤',total.all_rules_correct_n,total.choice_n]];
+ const caveats=append(el('div','reach-choice-part'),el('h3','','目安が通用しない場合もある（全層）'),el('p','note','2行目だけは連続着手型の手がある盤が分母です。他の行は選び分けが要る盤すべてが分母です。'),...facts.map(([name,h,n])=>append(el('div','result-rate-row reach-choice-fact'),append(el('div','result-rate-label'),el('strong','',name),el('strong','',rate(ratio(h,n)))),rateBar(ratio(h,n)),el('div','small',`${fmt(h)} / ${fmt(n)} 件`))));
+ const hist=[];for(let l=2;l<=6;l++)for(let w=1;w<l;w++)hist.push([l,w,fmt(total[`l${l}_w${w}`]),rate(ratio(total[`l${l}_w${w}`],total.choice_n))]);
+ const distribution=append(el('details','result-details reach-choice-distribution'),el('summary','','合法手と勝ち手の数の組み合わせ（全層）'),el('p','note','勝ち手が1つ以上、合法手より少ない組だけを表示します。割合の分母は選び分けが要る盤です。'),resultTable(['合法手','勝ち手','局面数','割合'],hist,'reach-choice-hist'));
+ return resultSection('heuristics','03 / HEURISTICS','指し方の目安はどこまで当たるか',el('p','','初期盤面から到達可能で、勝ち手と負け手が混在する「選び分けが要る盤」の全数を集計しました。目安の正答率は、その盤で勝ち手を選べた割合です。'),glossary,summary,host,holes,caveats,distribution,append(el('details','result-details'),el('summary','','割合と調べ方の補足'),el('p','','1着手ごとの局面の種類数であり、対局での出やすさや人間の勝率ではありません。勝ち手しかない盤、負け手しかない盤、合法手が1つだけの盤は正答率の分母に含めません。'),el('p','','ランダムに選ぶ場合は、指せる穴を毎回同じ確率で選びます。各盤での勝ち手数÷合法手数の平均が期待値です。全層の割合は分子と分母をそれぞれ合計してから割ります。分母が0の時は対象なし（—）と表示します。'),el('p','','全数の集計であり、抽出による信頼区間はありません。各目安は常に通用する攻略法ではありません。')));
 }
 function endgameResults(d){
  const portion=(part,total)=>append(el('div','result-count-rate'),el('span','',num(part)),el('small','',`全体の${pct(part/total)}`));

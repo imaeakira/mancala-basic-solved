@@ -63,23 +63,15 @@ export function ruleRecap(entry){
  if(moveKind(m)==='again')return `${holeNumber(entry.hole,entry.turn)}ばんから ${entry.board[entry.hole]}こ。 ゴールに ぴったりで もういっかい！`;
  return `${holeNumber(entry.hole,entry.turn)}ばんの たまは ${entry.board[entry.hole]}こ。 ${holeNumber(6,entry.turn)}ばんの ゴールまでは ${6-entry.hole}つ。 つぎは かぞえてみよう！`;
 }
-export async function kidChoose(p,level,table,rng=Math.random,analysis=null){
+export async function kidChoose(p,level,table,rng=Math.random){
  if(level===0)return {move:gentleMove(p,rng),exact:false};
  if(level===1){ // A friend who likes extra turns, but does not make that the only rule.
   if(rng()<.10)return chooseMove(p,1,table,rng);
   return {move:shallow(p,2),exact:false};
  }
  if(level===2)return {move:shallow(p,3),exact:false};
- if(level===4){
-  // Only an exact legal win or a complete set of losing moves is certified.
-  const a=await (analysis??kidActions(p,table)),outcome=positionOutcome(p,a);
-  if(outcome===1)return {move:a.find(m=>m.value===1&&moveKind(m)==='end')||a.find(m=>m.value===1),exact:true};
-  // A certified loss tells us that no legal move wins against perfect play.
-  // Teach ordinary play instead of consulting the opponent's winning-move counts.
-  // exact describes the table evidence, not whether the heuristic is optimal.
-  if(outcome===0)return {move:shallow(p,5),exact:true};
-  return {move:shallow(p,5),exact:false};
- }
+ // The teacher and the adult master share the identical table policy.
+ if(level===4)return chooseMove(p,3,table,rng);
  return chooseMove(p,level,table,rng);
 }
 // Losing position only: compare ALL immediately handed-over positions with complete reply values.
