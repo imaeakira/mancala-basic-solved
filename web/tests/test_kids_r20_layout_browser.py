@@ -1,4 +1,5 @@
 """R20: every home size, all sorted shop tabs, zero growth, collection and parent copy."""
+from kids_visual_support import visual_check
 import json
 import os
 import shutil
@@ -19,17 +20,20 @@ def run():
             for w, height in SIZES:
                 p.set_viewport_size({'width':w,'height':height})
                 h.home(p)
-                d = p.evaluate('''()=>{const r=e=>{const x=e.getBoundingClientRect();return {x:x.x,y:x.y,right:x.right,bottom:x.bottom,w:x.width,h:x.height}};return {w:innerWidth,h:innerHeight,sw:document.documentElement.scrollWidth,scroll:scrollY,hero:r(document.querySelector('.home-hero')),main:[...document.querySelectorAll('.home-options .home-card')].map(r),extra:[...document.querySelectorAll('.home-extras .home-card')].map(r),grid:r(document.querySelector('.home-extras'))}}''')
-                assert d['sw']<=w and d['scroll']==0,d
-                assert len(d['main'])==4 and len(d['extra'])==4,d
-                assert d['hero']['bottom']<=height,d
-                for card in d['main'][:2 if height<=390 else 4]:
-                    assert card['bottom']<=height+1 and card['x']>=0 and card['right']<=w+1,d
-                shop = d['extra'][-1]
-                assert abs(shop['right']-d['grid']['right'])<1,d
-                assert shop['bottom']>=max(x['bottom'] for x in d['extra'])-1,d
-                if (w>=621 and height>520) or (w,height)==(390,844):
-                    assert max(x['bottom'] for x in d['extra'])<=height+1,d
+                def visual_read():
+                    d = p.evaluate('''()=>{const r=e=>{const x=e.getBoundingClientRect();return {x:x.x,y:x.y,right:x.right,bottom:x.bottom,w:x.width,h:x.height}};return {w:innerWidth,h:innerHeight,sw:document.documentElement.scrollWidth,scroll:scrollY,hero:r(document.querySelector('.home-hero')),main:[...document.querySelectorAll('.home-options .home-card')].map(r),extra:[...document.querySelectorAll('.home-extras .home-card')].map(r),grid:r(document.querySelector('.home-extras'))}}''')
+                    assert d['sw']<=w and d['scroll']==0,d
+                    assert len(d['main'])==4 and len(d['extra'])==4,d
+                    assert d['hero']['bottom']<=height,d
+                    for card in d['main'][:2 if height<=390 else 4]:
+                        assert card['bottom']<=height+1 and card['x']>=0 and card['right']<=w+1,d
+                    shop = d['extra'][-1]
+                    assert abs(shop['right']-d['grid']['right'])<1,d
+                    assert shop['bottom']>=max(x['bottom'] for x in d['extra'])-1,d
+                    if (w>=621 and height>520) or (w,height)==(390,844):
+                        assert max(x['bottom'] for x in d['extra'])<=height+1,d
+                    return d, shop
+                d, shop = visual_check(p, visual_read)
                 assert 'きょうの もんだい' not in p.locator('#kids').inner_text()
                 h.child_text(p)
                 h.balances(p)
@@ -43,8 +47,11 @@ def run():
                 p.locator('button.home-self').click()
                 expect(p.locator('#kids')).to_have_attribute('data-screen','friendship')
                 expect(p.get_by_role('progressbar')).to_have_attribute('aria-valuenow','0')
-                meter=p.locator('.growth-meter').evaluate('(e)=>({background:getComputedStyle(e).backgroundColor,border:getComputedStyle(e).borderTopColor,fill:e.firstChild.getBoundingClientRect().width})')
-                assert meter['background']=='rgb(233, 243, 228)' and meter['fill']==0,meter
+                def read_meter():
+                    meter=p.locator('.growth-meter').evaluate('(e)=>({background:getComputedStyle(e).backgroundColor,border:getComputedStyle(e).borderTopColor,fill:e.firstChild.getBoundingClientRect().width})')
+                    assert meter['background']=='rgb(233, 243, 228)' and meter['fill']==0,meter
+                    return meter
+                meter = visual_check(p, read_meter)
                 assert 'あたらしい ずかん' not in p.locator('#kids').inner_text()
                 h.child_text(p);h.balances(p);h.screenshot(p,f'{label}_friendship_zero',True)
                 p.get_by_role('button',name='‹ もどる',exact=True).click()

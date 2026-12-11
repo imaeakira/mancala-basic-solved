@@ -1,6 +1,7 @@
 """R14 real UI: paired cosmetics, legacy ownership, home art and contrast.
 Native mode uses the browser's own storage and modules; --bridge is for restricted hosts.
 """
+from kids_visual_support import visual_check
 import json
 import os
 import re
@@ -85,12 +86,15 @@ def run():
         p.screenshot(path=str(out/f'{name}.png'),full_page=full,animations='disabled')
     def check_board(p,board,stone):
         # Real preview geometry, contrast of labels and stone outlines, same palette as swatch.
-        d=p.locator('.dress-preview .kid-board').evaluate('''b=>{const root=b.closest('.shell'),cs=e=>getComputedStyle(e),rgb=s=>s.match(/[\\d.]+/g).map(Number),L=c=>c.slice(0,3).map(x=>{x/=255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4}).reduce((a,x,i)=>a+x*[.2126,.7152,.0722][i],0),ratio=(a,b)=>{const x=L(rgb(a)),y=L(rgb(b));return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};const cells=[...b.querySelectorAll('.kid-pit')];const read=c=>{const r=c.getBoundingClientRect(),bg=cs(c).backgroundColor,labels=[...c.querySelectorAll('.count,.pit-number,.goal-label')],stones=[...c.querySelectorAll('.marble')];return {w:r.width,h:r.height,text:Math.min(...labels.map(e=>ratio(cs(e).color,bg))),edge:stones.length?Math.min(...stones.map(e=>ratio(cs(e).borderTopColor,bg))):99,visible:labels.every(e=>{const t=e.getBoundingClientRect();return t.width>0&&t.height>0&&t.left>=r.left-.6&&t.right<=r.right+.6&&t.top>=r.top-.6&&t.bottom<=r.bottom+.6})}};return {board:root.dataset.boardTheme,stone:root.dataset.stoneTheme,background:cs(b).backgroundImage,preview:cs(root.querySelector(`.board-swatch[data-preview-board="${root.dataset.boardTheme}"]`)).backgroundImage,cells:cells.map(read)}}''')
-        assert d['board']==board and d['stone']==stone and d['background']==d['preview'],d
-        assert len(d['cells'])==14
-        assert all(c['w']>=43.5 and c['h']>=43.5 and c['visible'] for c in d['cells']),d
-        assert min(c['text'] for c in d['cells'])>=4.5,d
-        assert min(c['edge'] for c in d['cells'])>=3,d
+        def visual_read():
+            d=p.locator('.dress-preview .kid-board').evaluate('''b=>{const root=b.closest('.shell'),cs=e=>getComputedStyle(e),rgb=s=>s.match(/[\\d.]+/g).map(Number),L=c=>c.slice(0,3).map(x=>{x/=255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4}).reduce((a,x,i)=>a+x*[.2126,.7152,.0722][i],0),ratio=(a,b)=>{const x=L(rgb(a)),y=L(rgb(b));return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};const cells=[...b.querySelectorAll('.kid-pit')];const read=c=>{const r=c.getBoundingClientRect(),bg=cs(c).backgroundColor,labels=[...c.querySelectorAll('.count,.pit-number,.goal-label')],stones=[...c.querySelectorAll('.marble')];return {w:r.width,h:r.height,text:Math.min(...labels.map(e=>ratio(cs(e).color,bg))),edge:stones.length?Math.min(...stones.map(e=>ratio(cs(e).borderTopColor,bg))):99,visible:labels.every(e=>{const t=e.getBoundingClientRect();return t.width>0&&t.height>0&&t.left>=r.left-.6&&t.right<=r.right+.6&&t.top>=r.top-.6&&t.bottom<=r.bottom+.6})}};return {board:root.dataset.boardTheme,stone:root.dataset.stoneTheme,background:cs(b).backgroundImage,preview:cs(root.querySelector(`.board-swatch[data-preview-board="${root.dataset.boardTheme}"]`)).backgroundImage,cells:cells.map(read)}}''')
+            assert d['board']==board and d['stone']==stone and d['background']==d['preview'],d
+            assert len(d['cells'])==14
+            assert all(c['w']>=43.5 and c['h']>=43.5 and c['visible'] for c in d['cells']),d
+            assert min(c['text'] for c in d['cells'])>=4.5,d
+            assert min(c['edge'] for c in d['cells'])>=3,d
+            return d
+        d = visual_check(p, visual_read)
         records.append({'board':board,'stone':stone,'viewport':p.viewport_size,'textContrast':round(min(c['text'] for c in d['cells']),2),'edgeContrast':round(min(c['edge'] for c in d['cells']),2)})
     try:
         with sync_playwright() as pw:
@@ -99,9 +103,12 @@ def run():
                 p=b.new_page(viewport={'width':w,'height':h},has_touch=w<500,reduced_motion='reduce',device_scale_factor=1)
                 boot(p,legacy)
                 expect(p.locator('#kids')).to_have_attribute('data-screen','home');expect(p.locator('#stars')).to_have_text('★ 56')
-                art=p.locator('.home-options .home-card .mascot').evaluate_all('xs=>xs.map(x=>({kind:x.querySelector("svg").dataset.character,width:x.getBoundingClientRect().width,height:x.getBoundingClientRect().height}))')
-                assert [x['kind'] for x in art]==['sprout','star','drop','book'],art
-                assert max(x['width'] for x in art)-min(x['width'] for x in art)<1 and max(x['height'] for x in art)-min(x['height'] for x in art)<1,art
+                def read_art():
+                    art=p.locator('.home-options .home-card .mascot').evaluate_all('xs=>xs.map(x=>({kind:x.querySelector("svg").dataset.character,width:x.getBoundingClientRect().width,height:x.getBoundingClientRect().height}))')
+                    assert [x['kind'] for x in art]==['sprout','star','drop','book'],art
+                    assert max(x['width'] for x in art)-min(x['width'] for x in art)<1 and max(x['height'] for x in art)-min(x['height'] for x in art)<1,art
+                    return art
+                art = visual_check(p, read_art)
                 assert p.locator('.home-extras .card-icon').count()==0
                 assert p.locator('.home-extras .home-illustration').evaluate_all('xs=>xs.map(x=>x.dataset.homeArt)')==['book','shop']
                 assert p.locator('.home-extras .home-illustration svg[data-sticker=daily]').count()==0

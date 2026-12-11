@@ -1,6 +1,7 @@
 """R6 layout / quick start / mid-sow speed / automatic recap.
 Use native Chromium normally; --bridge is the same restricted-host adapter as R5.
 """
+from kids_visual_support import eventually_visual, visual_check
 import os, re, shutil, sys, threading, urllib.request, urllib.error, urllib.parse
 from functools import partial
 from pathlib import Path
@@ -34,6 +35,7 @@ def run():
     def custom(p,n=2,side='first',level=0):
         p.locator('#home-link').click();p.get_by_role('button',name='じぶんで えらぶ',exact=False).click();p.locator(f'[data-size="{n}"]').click();p.locator(f'[data-opponent="{level}"]').click();p.locator(f'[data-start-side="{side}"]').click();p.get_by_role('button',name='はじめる！').click()
     def shot(p,name):p.screenshot(path=str(ROOT/'evidence'/f'r6_{name}.png'),animations='disabled')
+    @eventually_visual
     def in_view(p):
         assert p.evaluate('scrollY===0'),p.evaluate('scrollY')
         rect=p.locator('.kid-board').bounding_box();assert rect['y']>=0 and rect['y']+rect['height']<=p.viewport_size['height']+1,rect
@@ -44,7 +46,10 @@ def run():
         b=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM') or shutil.which('chromium'),args=['--no-sandbox'])
         for w,h,name in [(390,844,'phone'),(320,640,'small_phone'),(844,390,'landscape'),(820,1180,'tablet'),(1280,900,'desktop')]:
             p=b.new_page(viewport={'width':w,'height':h},has_touch=True,reduced_motion='reduce');boot(p)
-            q=p.get_by_role('button',name='すぐ あそぶ！',exact=False);r=q.bounding_box();assert r['y']+r['height']<=h or name=='landscape',r
+            q=p.get_by_role('button',name='すぐ あそぶ！',exact=False)
+            def home_target():
+                r=q.bounding_box();assert r and (r['y']+r['height']<=h or name=='landscape'),r
+            visual_check(p,home_target)
             if name=='phone':shot(p,'phone_home')
             quick(p);assert ring(p)==[1]*6+[0]+[1]*6+[0];in_view(p)
             if name in ('phone','landscape','tablet','desktop'):shot(p,name+'_quick_game')

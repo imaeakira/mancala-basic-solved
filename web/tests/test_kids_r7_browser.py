@@ -1,6 +1,7 @@
 """R7 real Chromium operations, exact local table, screenshot evidence.
 Use --bridge only when native navigation is blocked; requests reach the same local Range server.
 """
+from kids_visual_support import visual_check, visual_expect
 import json, os, re, shutil, sys, threading, urllib.error, urllib.parse, urllib.request
 from functools import partial
 from pathlib import Path
@@ -63,10 +64,13 @@ def run():
         # Same actual board, fixed left/right orientation. The physical left/right order must match rules.md.
         for w,h,label in [(1280,900,'desktop'),(844,390,'landscape'),(390,844,'narrow')]:
             q=b.new_page(viewport={'width':w,'height':h},has_touch=True,reduced_motion='reduce');boot(q);start(q);old=ring(q);assert q.locator('.board-wrap').get_attribute('data-layout')=='side';assert q.locator('[data-layout-choice]').count()==0;assert ring(q)==old
-            def rect(s):return q.locator(f'[data-slot="{s}"]').bounding_box()
-            left,right=rect(13),rect(6)
-            assert left['x']<rect(0)['x']<rect(5)['x']<right['x'];assert left['x']<rect(12)['x']<rect(7)['x']<right['x'];assert rect(0)['y']>rect(12)['y'];assert right['y']==left['y'];assert all(rect(i)['width']>=44 for i in range(14));shot(q,'side_'+label,full=label!='landscape')
-            assert q.evaluate('document.documentElement.scrollWidth<=innerWidth');assert ring(q)==old;q.close()
+            def visual_read():
+                def rect(s):return q.locator(f'[data-slot="{s}"]').bounding_box()
+                left,right=rect(13),rect(6)
+                assert left['x']<rect(0)['x']<rect(5)['x']<right['x'];assert left['x']<rect(12)['x']<rect(7)['x']<right['x'];assert rect(0)['y']>rect(12)['y'];assert right['y']==left['y'];assert all(rect(i)['width']>=44 for i in range(14))
+            visual_check(q, visual_read)
+            shot(q,'side_'+label,full=label!='landscape')
+            visual_expect(q, lambda: q.evaluate('document.documentElement.scrollWidth<=innerWidth'));assert ring(q)==old;q.close()
         print('PASS real-board order and >=44px holes in desktop/landscape/portrait, fixed side preserves ring')
         # Challenge: no strategic UI on any turn, actual missed win from small complete table.
         start(p,1,True);no_advice(p);shot(p,'challenge_phone')
@@ -78,7 +82,7 @@ def run():
             ready(p);no_advice(p);p.locator('.kid-pit.playable').first.tap()
         else:raise AssertionError('challenge did not end')
         expect(p.locator('.round-tip')).to_be_visible();state=saved(p);assert state['challengeGames']==[1,0];assert state['challengeWins']==[int('きみの かち' in p.locator('.game-message').text_content()),0];assert state['wins']==[0,0,0,0] and state['sideWins']==[0,0]
-        assert any(n['board']==board and n['hole']==0 for n in state['notes']);assert p.locator('.end-actions button').evaluate_all('xs=>xs.every(x=>x.scrollWidth<=x.clientWidth)');shot(p,'challenge_end');p.get_by_role('button',name='ふりかえり',exact=True).click();expect(p.locator('h1')).to_have_text('たいせんの ふりかえり');assert p.locator('.kid-pit.marked').count()>0;print('PASS complete challenge: no hint/undo/chance/praise during play, separate record, exact end review, unbroken end buttons')
+        assert any(n['board']==board and n['hole']==0 for n in state['notes']);visual_expect(p, lambda: p.locator('.end-actions button').evaluate_all('xs=>xs.every(x=>x.scrollWidth<=x.clientWidth)'));shot(p,'challenge_end');p.get_by_role('button',name='ふりかえり',exact=True).click();expect(p.locator('h1')).to_have_text('たいせんの ふりかえり');assert p.locator('.kid-pit.marked').count()>0;print('PASS complete challenge: no hint/undo/chance/praise during play, separate record, exact end review, unbroken end buttons')
         # Reopen the browser and preserve notebook. Force one real fetch failure, then retry successfully.
         if bridge:
             shared=p.evaluate('Object.fromEntries(window.__store)');q=b.new_page(viewport={'width':390,'height':844},has_touch=True,reduced_motion='reduce');boot(q,shared)

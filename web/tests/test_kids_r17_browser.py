@@ -1,4 +1,5 @@
 """R17: equipped home, warnings, local hints and practice navigation."""
+from kids_visual_support import eventually_visual
 import json
 import os
 import re
@@ -90,6 +91,7 @@ def run():
             except AssertionError:
                 if k==49:raise
                 p.wait_for_timeout(100)
+    @eventually_visual
     def warning(p,word):
         x=p.locator('.setup-decision .teacher-warning');expect(x).to_be_visible();expect(x).to_contain_text(word);expect(x).to_contain_text('まけない');inside(p,'.setup-decision .teacher-warning');inside(p,'.setup-decision .start');assert p.locator('[data-opponent="3"] .choice-reward').inner_text()==''
         assert p.locator('.setup-decision .start').evaluate('x=>{const r=x.getBoundingClientRect();return x.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))}')

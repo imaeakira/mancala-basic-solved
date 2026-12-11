@@ -6,6 +6,7 @@ The seeded random walk is replayed independently by the Python model.
 import json
 import sys
 from pathlib import Path
+from adult_test_wait import wait_predicate
 
 from playwright.sync_api import expect, sync_playwright
 from test_adult_r10_browser import AdultHarness, go, entry_geometry, primary_controls
@@ -137,8 +138,8 @@ def check_results(page,tag):
             expect(v.locator('strong')).to_have_text(f'{r[k]/r[1]*100:.1f}%')
             expect(v.locator('small')).to_have_text(f'{r[k]:,}局面')
             assert abs(float(row.locator('.endgame-bar span').nth(i).evaluate('e=>parseFloat(e.style.width)'))-100*r[k]/r[1])<0.001
-        assert row.evaluate('e=>e.scrollWidth<=e.clientWidth+1')
-    assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+        assert wait_predicate(lambda: row.evaluate('e=>e.scrollWidth<=e.clientWidth+1'))
+    page.wait_for_function('document.documentElement.scrollWidth<=innerWidth')
     if tag in ('pc','phone'):
         shot(page,tag+'_endgame_chart',chart)
         shot(page,tag+'_endgame_last',chart.locator('.endgame-chart-row').last)

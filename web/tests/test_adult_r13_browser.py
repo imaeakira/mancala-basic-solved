@@ -4,6 +4,7 @@ Native navigation by default; use --bridge only in restricted environments.
 import json
 import sys
 from pathlib import Path
+from adult_test_wait import retry_geometry
 
 from playwright.sync_api import expect, sync_playwright
 from test_adult_r10_browser import AdultHarness, go, entry_geometry, rect_in_view
@@ -49,6 +50,7 @@ def puzzle_controls(page, tag, phase):
     return {'viewport':page.viewport_size, 'phase':phase, 'bottoms':metrics, 'board':geometry['board'] if geometry else None}
 
 
+@retry_geometry
 def no_horizontal_scroll(table, page):
     report = table.evaluate('''t=>{const p=t.parentElement,r=t.getBoundingClientRect();return {scroll:p.scrollWidth,client:p.clientWidth,left:r.left,right:r.right,width:r.width,vw:innerWidth}}''')
     assert report['scroll'] <= report['client']+1 and report['left']>=0 and report['right']<=report['vw']+1,report

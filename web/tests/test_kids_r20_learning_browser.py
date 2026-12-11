@@ -1,4 +1,5 @@
 """R20 learning journeys, native Chrome or --bridge; all answers use bundled fixtures."""
+from kids_visual_support import visual_check
 import json
 import os
 import shutil
@@ -125,9 +126,12 @@ def run():
                 p.locator('[data-tip-question="trap:0"]').click();ready(p)
                 q=tips['trap'][0];wrong=next(i for i,n in enumerate(q['board'][:6]) if n and i not in q['wins'])
                 p.locator(f'[data-slot="{wrong}"]').click();expect(p.locator('.tip-continue')).to_be_visible()
-                rectangles=p.locator('.tip-retry,.tip-continue').evaluate_all('(xs)=>xs.map(x=>({x:x.getBoundingClientRect().x,c:getComputedStyle(x).backgroundColor}))')
-                assert rectangles[0]['x']<=rectangles[1]['x']
-                assert rectangles[1]['c'] in ['rgb(255, 255, 255)','rgb(255, 253, 253)'],rectangles
+                def visual_read():
+                    rectangles=p.locator('.tip-retry,.tip-continue').evaluate_all('(xs)=>xs.map(x=>({x:x.getBoundingClientRect().x,c:getComputedStyle(x).backgroundColor}))')
+                    assert rectangles[0]['x']<=rectangles[1]['x']
+                    assert rectangles[1]['c'] in ['rgb(255, 255, 255)','rgb(255, 253, 253)'],rectangles
+                    return rectangles
+                rectangles = visual_check(p, visual_read)
                 env.screenshot(p,label+'_tip_retry')
                 click(p,'やりなおす')
                 for i,q in enumerate(tips['trap']):

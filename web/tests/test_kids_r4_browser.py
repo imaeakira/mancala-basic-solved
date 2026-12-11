@@ -1,6 +1,7 @@
 """R4 behavior in Chromium. --bridge uses real local HTTP via the test adapter.
 Run without --bridge on a normal host to check native module loading and storage.
 """
+from kids_visual_support import eventually_visual, visual_expect
 import json, os, re, shutil, sys, threading, urllib.request, urllib.error, urllib.parse, subprocess
 from functools import partial
 from pathlib import Path
@@ -40,6 +41,7 @@ def run():
     def speed(p):p.locator('[data-speed="instant"]').click()
     def open_book(p):home(p);p.get_by_role('button',name='シールちょう こつを あつめよう').click()
     def open_tips(p):home(p);p.get_by_role('button',name='れんしゅう あそびかた・クイズ').click();p.get_by_role('button',name='こつ カード',exact=False).click()
+    @eventually_visual
     def check_layout(p):assert p.evaluate('document.documentElement.scrollWidth <= innerWidth');assert p.locator('.kid-pit:not(.goal)').evaluate_all('xs=>xs.every(x=>x.getBoundingClientRect().width>=44 && x.getBoundingClientRect().height>=44)');assert p.locator('.goal-label').evaluate_all('xs=>xs.every(x=>getComputedStyle(x).writingMode===(innerWidth<=359?"vertical-rl":"horizontal-tb"))')
     try:
       with sync_playwright() as pw:
@@ -102,7 +104,7 @@ def run():
         else:p.reload();q=p
         expect(q.locator('#stars')).to_have_text(f'★ {saved_stars}');open_book(q);assert q.locator('.tip-card.earned').count()==5;shot(q,'tablet_book');print('PASS sticker readback')
         for width,height,name in [(320,640,'narrow'),(390,844,'phone'),(820,1180,'tablet'),(1280,900,'desktop')]:
-            x=b.new_page(viewport={'width':width,'height':height},device_scale_factor=1,reduced_motion='reduce');boot(x);assert x.evaluate('document.documentElement.scrollWidth <= innerWidth');shot(x,f'{name}_home');start(x,2,0);expect(x.locator('.kid-board')).to_be_visible();check_layout(x);shot(x,f'{name}_game');x.close()
+            x=b.new_page(viewport={'width':width,'height':height},device_scale_factor=1,reduced_motion='reduce');boot(x);visual_expect(x, lambda: x.evaluate('document.documentElement.scrollWidth <= innerWidth'));shot(x,f'{name}_home');start(x,2,0);expect(x.locator('.kid-board')).to_be_visible();check_layout(x);shot(x,f'{name}_game');x.close()
         # Actual production SVGs, separate evidence sheet (not a published page).
         script="""import {seedSVG,KID_GUIDE,KID_CAST,KID_ME} from './site/kids-art.mjs';const moods=['happy','think','joy','oops','cheer'],names=['いつも','かんがえ中','よろこぶ','おしい','おうえん'];const tile=(c,m,label)=>`<div class='tile'>${seedSVG(c,m)}<strong>${label}</strong></div>`;console.log(`<meta charset=utf-8><style>body{font:20px system-ui;color:#35465b;background:linear-gradient(140deg,#e4f7fc,#f8eafa);padding:28px}h1{font-size:32px}h2{font-size:23px}.row{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}.tile{border:1px solid #d8d6e6;background:#fffdfb;border-radius:20px;text-align:center;padding:12px}.tile svg{width:100%;max-width:150px;display:block;margin:auto}</style><h1>マンカラの もり・キャラクター</h1><h2>しずくの 表情</h2><div class=row>${moods.map((m,i)=>tile(KID_GUIDE,m,names[i])).join('')}</div><h2>もりの なかまたち</h2><div class=row>${[...KID_CAST,KID_ME].map(c=>tile(c,'happy',c.name)).join('')}</div>`);"""
         html=subprocess.check_output(['node','--input-type=module','-e',script],cwd=ROOT).decode('utf-8');(ROOT/'evidence/r6_regression_character_sheet.html').write_text(html,encoding='utf-8');x=b.new_page(viewport={'width':1280,'height':780});x.set_content(html);shot(x,'character_sheet');x.close();assert not errors,errors;print('PASS 320/390/820/1280 layouts and original expression sheet; no page errors');b.close()

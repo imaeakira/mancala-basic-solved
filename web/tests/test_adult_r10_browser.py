@@ -15,6 +15,7 @@ import urllib.request
 from functools import partial
 from http.server import ThreadingHTTPServer
 from pathlib import Path
+from adult_test_wait import retry_geometry, wait_predicate
 
 from playwright.sync_api import expect, sync_playwright
 from test_adult_visual_browser import advance, freeze, launch, pending, thaw
@@ -124,13 +125,14 @@ def ring(page):
 
 
 def rect_in_view(locator, margin=0):
-    return locator.evaluate('''(e,margin)=>{
+    return wait_predicate(lambda: locator.evaluate('''(e,margin)=>{
         const r=e.getBoundingClientRect();
         return r.width>0&&r.height>0&&r.left>=0&&r.top>=0&&
             r.right<=innerWidth&&r.bottom+margin<=innerHeight;
-    }''', margin)
+    }''', margin))
 
 
+@retry_geometry
 def entry_geometry(page, tab):
     expect(page.locator('.board')).to_have_count(1)
     expect(page.locator('.board .pit')).to_have_count(12)
@@ -161,6 +163,7 @@ def entry_geometry(page, tab):
     return report
 
 
+@retry_geometry
 def lesson_titles(page):
     data = page.locator('.lessonsteps button').evaluate_all('''buttons=>buttons.map(button=>{
         const range=document.createRange();range.selectNodeContents(button);

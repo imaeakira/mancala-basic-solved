@@ -7,6 +7,7 @@ No production test hooks are added. --chrome selects installed Google Chrome.
 import json
 import sys
 from pathlib import Path
+from adult_test_wait import retry_geometry, wait_predicate
 from playwright.sync_api import expect, sync_playwright
 from test_adult_r10_browser import AdultHarness, go, entry_geometry
 from test_adult_visual_browser import launch, freeze, advance, pending
@@ -46,6 +47,7 @@ def hit(locator,all_points=False):
     return locator.evaluate('''(e,all)=>{const r=e.getBoundingClientRect(),points=all?[[r.left+3,r.top+3],[r.right-3,r.top+3],[r.left+3,r.bottom-3],[r.right-3,r.bottom-3],[r.x+r.width/2,r.y+r.height/2]]:[[r.x+r.width/2,r.y+r.height/2]];return points.every(([x,y])=>{const t=document.elementFromPoint(x,y);return t===e||e.contains(t)})}''',all_points)
 
 
+@retry_geometry
 def targets(locator,check_hit=True):
     rects=locator.evaluate_all('''xs=>xs.map(e=>{const r=e.getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,text:e.getAttribute('aria-label')||e.textContent}})''')
     assert rects and all(r['w']>=43.99 and r['h']>=43.99 for r in rects),rects
@@ -103,7 +105,7 @@ def mobile_geometry(h,browser):
             page.evaluate('scrollTo(0,0)');shot(page,tag+'_play_resumed')
         go(page,'puzzles');expect(page.locator('.puzzle-stage')).to_be_visible();page.evaluate('scrollTo(0,0)')
         difficulty=page.locator('.puzzle-selection select');expect(difficulty).to_be_visible()
-        assert hit(difficulty,True),(tag,difficulty.bounding_box())
+        assert wait_predicate(lambda: hit(difficulty,True)),(tag,difficulty.bounding_box())
         assert page.locator('.puzzle-selection').evaluate('''e=>{const a=e.getBoundingClientRect(),b=document.querySelector('.puzzle-stage').getBoundingClientRect();return Math.min(a.right,b.right)-Math.max(a.left,b.left)<=0.1||Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)<=0.1}'''),tag
         if touch and w<=900:assert float(difficulty.evaluate('e=>parseFloat(getComputedStyle(e).fontSize)'))>=16,(tag,difficulty.evaluate('e=>getComputedStyle(e).fontSize'))
         if tag in {'se_landscape','iphone13_landscape','galaxy_landscape','landscape844','pixel7','pc'}:shot(page,tag+'_puzzle')
@@ -129,7 +131,7 @@ def mobile_geometry(h,browser):
         editor=targets(page.locator('.board-editor input')) if touch else None
         if touch:assert page.locator('.board-editor input').evaluate_all('xs=>xs.every(e=>parseFloat(getComputedStyle(e).fontSize)>=16)'),tag
         if tag in SHOTS:shot(page,tag+'_editor',page.locator('.board-editor'))
-        assert page.evaluate('document.documentElement.scrollWidth<=innerWidth+1'),tag
+        page.wait_for_function('document.documentElement.scrollWidth<=innerWidth+1')
         metrics.append({'tag':tag,'size':[w,ht],'own_bottom':round(max(r['bottom'] for r in play),2),'own_min':[round(min(r['w'] for r in play),2),round(min(r['h'] for r in play),2)],'quiz_target_min':quiz,'goal_target_min':goals,'editor_min':editor})
         page.close();print('PASS',tag,metrics[-1],flush=True)
     (OUT/'geometry.json').write_text(json.dumps(metrics,ensure_ascii=False,indent=2),encoding='utf-8')

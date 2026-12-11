@@ -109,9 +109,8 @@ def assert_public_text(page):
     assert page.locator('.result-index button').all_text_contents()==page.locator('.result-section > h2').all_text_contents()
     assert page.locator('#page').evaluate("e=>{const w=document.createTreeWalker(e,NodeFilter.SHOW_TEXT);while(w.nextNode())if(w.currentNode.nodeValue.trim()==='null')return false;return true}")
     definitions=page.locator('.result-glossary-items li');expect(definitions).to_have_count(8)
-    boxes=definitions.evaluate_all('xs=>xs.map(e=>{const r=e.getBoundingClientRect();return [r.left,r.top,r.bottom]})')
-    assert max(x[0] for x in boxes)-min(x[0] for x in boxes)<1 and all(a[2]<=b[1]+1 for a,b in zip(boxes,boxes[1:])),boxes
-    page.locator('#result-heuristics').get_by_label('比べる盤の集め方').select_option('walk_random')
+    page.wait_for_function("""()=>{const xs=[...document.querySelectorAll('.result-glossary-items li')],b=xs.map(e=>e.getBoundingClientRect());return b.length===8&&Math.max(...b.map(r=>r.left))-Math.min(...b.map(r=>r.left))<1&&b.slice(0,-1).every((r,i)=>r.bottom<=b[i+1].top+1)}""")
+    expect(page.locator('#result-heuristics').get_by_label('比べる盤の集め方')).to_have_count(0)
     expect(page.locator('#result-heuristics')).to_contain_text('指せる穴を毎回同じ確率で選')
 
 

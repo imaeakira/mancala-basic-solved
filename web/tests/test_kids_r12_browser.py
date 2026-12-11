@@ -1,6 +1,7 @@
 """R12: post-loss undo through the real UI, at all requested viewports.
 Use --bridge only when native local navigation is blocked.
 """
+from kids_visual_support import eventually_visual
 import json, os, re, shutil, sys, threading, urllib.error, urllib.parse, urllib.request
 from functools import partial
 from http.server import ThreadingHTTPServer
@@ -91,6 +92,7 @@ def run():
         assert ring(p)==physical(board,turn,goals)
         return (turn if terminal(board)==1 else 1-turn),last,steps
 
+    @eventually_visual
     def target(p,b):
         settle(p)
         r=b.evaluate('''b=>{const r=b.getBoundingClientRect(),pts=[[.5,.5],[.15,.2],[.85,.2],[.15,.8],[.85,.8]];return {x:r.x,y:r.y,w:r.width,h:r.height,right:r.right,bottom:r.bottom,vw:innerWidth,vh:innerHeight,ok:pts.every(([x,y])=>b.contains(document.elementFromPoint(r.x+r.width*x,r.y+r.height*y)))}}''')

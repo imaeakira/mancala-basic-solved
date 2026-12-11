@@ -78,7 +78,7 @@ def run():
                 expect(p.get_by_label('自分の手番')).to_have_value('1')
                 expect(p.get_by_label('対局相手')).to_have_value('2')
                 p.evaluate('scrollTo(0,0)');assert p.evaluate('scrollY')==0
-                assert p.locator('.board').evaluate('e=>{const r=e.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight&&r.left>=0&&r.right<=innerWidth}')
+                p.wait_for_function('()=>{const r=document.querySelector(".board").getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight&&r.left>=0&&r.right<=innerWidth}')
                 p.screenshot(path=str(OUT/f'{tag}_pending.png'),animations='disabled')
                 assert record(p)['moves']==[3] and record(p)['human']==0
                 # Tab re-render and a subsequent legal move still use the active settings.

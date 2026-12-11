@@ -1,6 +1,7 @@
 """R8 orientation, speed, replay and outfit tests, exact local table.
 Use --bridge only when native navigation is blocked; requests reach the same local Range server.
 """
+from kids_visual_support import eventually_visual, visual_check, visual_expect
 import json, os, re, shutil, sys, threading, urllib.error, urllib.parse, urllib.request
 from functools import partial
 from pathlib import Path
@@ -44,6 +45,7 @@ def run():
     def shot(p,name,full=True):p.screenshot(path=str(ROOT/'evidence'/f'r8_{name}.png'),full_page=full,animations='disabled')
     def saved(p):return p.evaluate('JSON.parse(localStorage.getItem("mancala-kids-r3")||"{}")')
     def rect(p,slot):return p.locator(f'.kid-pit[data-slot="{slot}"]').bounding_box()
+    @eventually_visual
     def assert_side(p):
         p.wait_for_function('''()=>{const w=document.querySelector('.board-wrap');if(!w||w.dataset.layout!=='side')return false;const a=[...w.querySelectorAll('.kid-pit')].map(x=>x.getBoundingClientRect());return a[13].x<a[0].x&&a[5].x<a[6].x&&Math.abs(a[13].y-a[6].y)<1&&w.scrollWidth<=w.clientWidth+1&&document.documentElement.scrollWidth<=innerWidth}''')
         p.evaluate('()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))')
@@ -84,7 +86,7 @@ def run():
         print('PASS R8 four visible speeds, normal default, explicit slow persisted')
         # Dress-up uses real preview and saves independent preferences, then confirms to home before starting a real game.
         home(q);q.get_by_role('button',name='きせかえ',exact=False).click();expect(q.locator('[data-avatar]')).to_have_count(6);expect(q.locator('[data-board-theme].dress-choice')).to_have_count(3);expect(q.locator('[data-stone-theme].dress-choice')).to_have_count(3)
-        q.locator('[data-avatar=berry]').click();q.locator('[data-board-theme=sky].dress-choice').click();q.locator('[data-stone-theme=jewel].dress-choice').click();assert saved(q)['avatar']=='petal' and saved(q)['boardTheme']=='wood' and saved(q)['stoneTheme']=='candy';sample=ring(q);avatar=q.locator('.dress-me svg').evaluate('x=>x.outerHTML');assert '#ac4280' in avatar;assert q.locator('.stone-swatch').evaluate_all('xs=>new Set(xs.map(x=>getComputedStyle(x.querySelector(".marble")).backgroundImage)).size===3');assert q.locator('.stone-swatch[data-preview-stone=jewel] .marble').first.evaluate('x=>getComputedStyle(x).backgroundImage')==q.locator('.dress-preview .marble').first.evaluate('x=>getComputedStyle(x).backgroundImage');shot(q,'dress_phone')
+        q.locator('[data-avatar=berry]').click();q.locator('[data-board-theme=sky].dress-choice').click();q.locator('[data-stone-theme=jewel].dress-choice').click();assert saved(q)['avatar']=='petal' and saved(q)['boardTheme']=='wood' and saved(q)['stoneTheme']=='candy';sample=ring(q);avatar=q.locator('.dress-me svg').evaluate('x=>x.outerHTML');assert '#ac4280' in avatar;visual_expect(q, lambda: q.locator('.stone-swatch').evaluate_all('xs=>new Set(xs.map(x=>getComputedStyle(x.querySelector(".marble")).backgroundImage)).size===3'));visual_expect(q, lambda: q.locator('.stone-swatch[data-preview-stone=jewel] .marble').first.evaluate('x=>getComputedStyle(x).backgroundImage')==q.locator('.dress-preview .marble').first.evaluate('x=>getComputedStyle(x).backgroundImage'));shot(q,'dress_phone')
         q.set_viewport_size({'width':1366,'height':900});shot(q,'dress_pc',full=False);q.get_by_role('button',name='けってい',exact=True).click();assert q.locator('#kids').get_attribute('data-screen')=='home';assert saved(q)['avatar']=='berry' and saved(q)['boardTheme']=='sky' and saved(q)['stoneTheme']=='jewel';q.get_by_role('button',name='すぐ あそぶ！',exact=False).click();assert ring(q)==[1]*6+[0]+[1]*6+[0];assert '#ac4280' in q.locator('.player').last.locator('svg').evaluate('x=>x.outerHTML');assert q.locator('#kids').get_attribute('data-board-theme')=='sky' and q.locator('#kids').get_attribute('data-stone-theme')=='jewel';shot(q,'dress_game',full=False)
         if bridge:
             shared=q.evaluate('Object.fromEntries(window.__store)');z=b.new_page(viewport={'width':390,'height':844},has_touch=True,reduced_motion='reduce');boot(z,shared)
@@ -98,7 +100,9 @@ def run():
         p.set_viewport_size({'width':1366,'height':657});start(p,2);finish(p);expect(p.locator('.game-message')).to_contain_text('きみの かち');expect(p.locator('.round-tip')).to_contain_text('あいての まちがい');p.get_by_role('button',name='ふりかえり',exact=True).click();expect(p.locator('.review-result')).to_contain_text('きみの かち');expect(p.locator('.review-copy')).to_contain_text('あいてが かてる てを つづけると');assert mark(p)==[5] and mark(p,'last')==[0];assert ring(p)==[2]*6+[0]+[2]*6+[0]
         # Essential explanation and controls visible without scrolling on the reported PC size.
         for sel in ['.kid-board','.review-copy','.review-nav','.review-links']:
-            r=p.locator(sel).bounding_box();assert r['y']>=0 and r['y']+r['height']<=657,(sel,r)
+            def review_box():
+                r=p.locator(sel).bounding_box();assert r and r['y']>=0 and r['y']+r['height']<=657,(sel,r)
+            visual_check(p,review_box)
         shot(p,'review_pc',full=False);p.set_viewport_size({'width':390,'height':844});shot(p,'review_phone');startpos=ring(p);p.get_by_role('button',name='つぎの て ›',exact=True).click();nextp,same,_,goals=sow((2,)*12,0);physical=nextp if same else nextp[6:]+nextp[:6];assert ring(p)==list(physical[:6])+[goals[0]]+list(physical[6:])+[goals[1]];p.get_by_role('button',name='‹ まえの て',exact=True).click();assert ring(p)==startpos
         p.get_by_role('button',name='かてる ての さきを みる').click();expect(p.locator('.game-message')).to_contain_text('6ばんは かてる て');p.get_by_role('button',name='つぎの てを みる ›').click();expect(p.locator('.game-message')).to_contain_text('いまは よめない');assert not p.get_by_role('button',name='つぎの てを みる ›').count();shot(p,'review_unknown');p.get_by_role('button',name='じっさいの てに もどる').click();assert ring(p)==startpos;print('PASS R8 real 24-stone win acknowledges opponent error, compact replay, forward/back, verified opening then stops on missing table')
         # Actual 12-stone challenge, known reachable missed-win position inside the 10-stone table.

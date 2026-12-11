@@ -8,6 +8,7 @@ import urllib.parse
 import sys
 import threading
 from pathlib import Path
+from adult_test_wait import wait_predicate
 from functools import partial
 from playwright.sync_api import expect, sync_playwright
 from test_adult_r10_browser import AdultHarness, Quiet, go
@@ -64,7 +65,7 @@ def check_notice(h, browser, tag, w, height, touch):
         expect(badge).to_have_text('')
         assert not any(x in page.locator('header').inner_text() for x in ('全局面','到達局面','局面収録','225,792,840'))
         own = page.locator('.board .pit[data-player="0"]')
-        assert own.evaluate_all('xs=>xs.length===6&&xs.every(e=>{const r=e.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight})')
+        assert wait_predicate(lambda: own.evaluate_all('xs=>xs.length===6&&xs.every(e=>{const r=e.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight})'))
         page.screenshot(path=str(OUT / (tag + '_settled.png')))
         # Advanced opponent starts as first player: no table Range request.
         before = state['ranges']

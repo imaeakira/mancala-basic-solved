@@ -142,6 +142,7 @@ class AdultChoice(unittest.TestCase):
     def test_published_payload_is_additive_and_matches_supplied_counts(self):
         path = ROOT / 'site/content/research.json'
         data = json.loads(path.read_text(encoding='utf-8'))
+        data.pop('reach_choice')  # R19 adds a separate census; R15 payload remains unchanged.
         choice = data.pop('endgame_choice')
         # Hash of the exact R14 payload (same canonical JSON as make_research).
         prior = (json.dumps(data, ensure_ascii=False, separators=(',', ':'), allow_nan=False) + '\n').encode('utf-8')

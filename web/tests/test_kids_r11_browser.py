@@ -1,6 +1,7 @@
 """R11 decision/start bar at four requested sizes, including actual hit testing.
 Use --bridge only when native navigation is blocked (same adapter as R10).
 """
+from kids_visual_support import eventually_visual, visual_check
 import json, os, re, shutil, sys, threading, urllib.error, urllib.parse, urllib.request
 from functools import partial
 from http.server import ThreadingHTTPServer
@@ -46,12 +47,14 @@ def run():
     def screen(p, name): expect(p.locator('#kids')).to_have_attribute('data-screen', name)
     def shot(p, name): p.screenshot(path=str(out / f'{name}.png'), animations='disabled')
 
+    @eventually_visual
     def visible_target(b, minimum=44):
         # No auto-scroll: ensure the actual hit target, not just its rectangle, is visible.
         r = b.evaluate('''b=>{const r=b.getBoundingClientRect(),pts=[[.5,.5],[.15,.2],[.85,.2],[.15,.8],[.85,.8]];return {x:r.x,y:r.y,w:r.width,h:r.height,right:r.right,bottom:r.bottom,vw:innerWidth,vh:innerHeight,ok:pts.every(([x,y])=>b.contains(document.elementFromPoint(r.x+r.width*x,r.y+r.height*y)))}}''')
         assert r['x'] >= -.5 and r['y'] >= -.5 and r['right'] <= r['vw'] + .5 and r['bottom'] <= r['vh'] + .5 and r['w'] >= minimum and r['h'] >= minimum and r['ok'], r
         return r
 
+    @eventually_visual
     def band(p, label, initial=False):
         settle(p); a = p.get_by_role('button', name=label, exact=True); expect(a).to_have_count(1)
         r = visible_target(a)
@@ -67,10 +70,13 @@ def run():
         r = visible_target(b); p.touchscreen.tap(r['x'] + r['w'] / 2, r['y'] + r['h'] / 2)
         expect(b).to_have_attribute('aria-pressed', 'true'); band(p, label)
     def bottom(p, label):
-        p.evaluate('document.body.scrollTop=document.body.scrollHeight'); r, g = band(p, label)
-        assert abs(g['scrollTop'] - max(0, g['scrollHeight'] - g['clientHeight'])) <= 1, g
-        assert p.locator('footer').evaluate('x=>x.getBoundingClientRect().bottom') <= g['barY'] + 1
-        return r, g
+        p.evaluate('document.body.scrollTop=document.body.scrollHeight')
+        def check_bottom():
+            r,g=band(p,label)
+            assert abs(g['scrollTop'] - max(0, g['scrollHeight'] - g['clientHeight'])) <= 1, g
+            assert p.locator('footer').evaluate('x=>x.getBoundingClientRect().bottom') <= g['barY'] + 1
+            return r,g
+        return visual_check(p, check_bottom)
     def leave(p, target):
         screen(p, target); assert p.locator('.selection-action').count() == 0
         assert not p.evaluate("document.documentElement.classList.contains('selection-active')")

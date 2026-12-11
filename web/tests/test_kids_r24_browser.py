@@ -1,6 +1,7 @@
 """R24 real UI, same post-answer contract for three learning activities.
 Use --bridge where native localhost navigation is blocked.
 """
+from kids_visual_support import visual_check, visual_expect
 import json
 import os
 import shutil
@@ -79,8 +80,11 @@ def run():
                 label=f'{w}x{height}';p=b.new_page(viewport={'width':w,'height':height},reduced_motion='reduce');h.boot(p,stored=BASE)
                 setup(p,h,2,1);finish(p,True)
                 notice=p.locator('.teacher-unlocked');expect(notice).to_contain_text('あたらしい ともだちに あえた！');expect(notice).to_contain_text('もりの せんせい')
-                art=notice.locator('svg[data-character="book"]');expect(art).to_be_visible();r=art.bounding_box();assert r['width']>=56 and r['height']>=56,r
-                assert r['x']<notice.locator('strong').bounding_box()['x'];shot(p,label,'teacher_unlock','.teacher-unlocked')
+                art=notice.locator('svg[data-character="book"]');expect(art).to_be_visible()
+                def read_art():
+                    r=art.bounding_box();assert r and r['width']>=56 and r['height']>=56,r
+                    assert r['x']<notice.locator('strong').bounding_box()['x']
+                visual_check(p,read_art);shot(p,label,'teacher_unlock','.teacher-unlocked')
                 # Apply exactly the same primary-button and duplicate-label contract to all three.
                 for kind in ['quiz','count','tip']:
                     if kind=='quiz':
@@ -97,7 +101,7 @@ def run():
                         expect(p.locator('[data-count-question]')).to_have_count(0);shot(p,label,'count_before')
                     good,bad=getslots(first);answer(p,bad,False);assert_primary(p,'やりなおす');click(p,'やりなおす');expect(p.locator('.kid-board')).to_be_visible();good,_=getslots(first);answer(p,good,True);assert_primary(p,'つぎの もんだい');shot(p,label,kind+'_correct','.actions-row .primary-action')
                     if kind=='quiz':
-                        continuation=p.get_by_role('button',name='この ての さきを みる',exact=True);expect(continuation).to_be_enabled();assert not continuation.evaluate("e=>e.classList.contains('primary-action')");assert continuation.bounding_box()['height']<p.locator('.actions-row .primary-action').bounding_box()['height'];click(p,'この ての さきを みる');screen(p,'quiz-continuation');expect(p.locator('.kid-board')).to_be_visible();click(p,'もんだいへ もどる');expect(p.locator('.kid-board')).to_be_visible();answer(p,good,True);assert_primary(p,'つぎの もんだい')
+                        continuation=p.get_by_role('button',name='この ての さきを みる',exact=True);expect(continuation).to_be_enabled();assert not continuation.evaluate("e=>e.classList.contains('primary-action')");visual_expect(p, lambda: continuation.bounding_box()['height']<p.locator('.actions-row .primary-action').bounding_box()['height']);click(p,'この ての さきを みる');screen(p,'quiz-continuation');expect(p.locator('.kid-board')).to_be_visible();click(p,'もんだいへ もどる');expect(p.locator('.kid-board')).to_be_visible();answer(p,good,True);assert_primary(p,'つぎの もんだい')
                     if kind=='count':
                         expect(p.locator('.player').last.locator('.mascot')).to_have_attribute('data-mood','joy');expect(p.locator('.celebration .confetti')).to_have_count(18)
                     click(p,'つぎの もんだい');expect(p.locator('.kid-board')).to_be_visible()

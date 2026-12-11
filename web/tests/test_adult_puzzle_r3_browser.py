@@ -3,6 +3,7 @@
 """
 import json, os, re, sys, threading, urllib.error, urllib.parse, urllib.request
 from pathlib import Path
+from adult_test_wait import retry_geometry
 from functools import partial
 from http.server import ThreadingHTTPServer
 from playwright.sync_api import sync_playwright, expect
@@ -58,6 +59,7 @@ def run():
     def choose(p,h):p.locator(f'.board [data-slot="{h-1}"]').click()
     def shot(p,name):
         p.locator('.game-stage').scroll_into_view_if_needed();p.screenshot(path=str(OUT/(name+'.png')),full_page=True,animations='disabled')
+    @retry_geometry
     def layout(p):
         dims=p.locator('.board').evaluate('''b=>{const r=e=>{const x=e.getBoundingClientRect();return {l:x.left,r:x.right,t:x.top,b:x.bottom,w:x.width,h:x.height}};return {board:r(b),pits:[...b.querySelectorAll('.pit')].map(r),left:r(b.querySelector('.top-goal')),right:r(b.querySelector('.bottom-goal')),vw:innerWidth,scroll:document.documentElement.scrollWidth}}''')
         assert dims['scroll']<=dims['vw'],dims

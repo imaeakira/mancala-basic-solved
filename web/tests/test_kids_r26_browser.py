@@ -1,6 +1,7 @@
 """R26: actual navigation, scoped styling, home geometry and offline hint.
 Normal localhost mode is authoritative; --bridge is the existing restricted-host adapter.
 """
+from kids_visual_support import visual_check, visual_expect
 import json
 import os
 import shutil
@@ -92,7 +93,7 @@ def run():
                 print('PASS navigation',label,flush=True)
                 # Count answer board gets a thick blue source ring; the landing
                 # remains the existing brown outline and no target geometry changes.
-                practice(p,h,'さいごは どこ？');p.locator('[data-count-question="0"]').click();screen(p,'count-practice');source=p.locator('.kid-pit.source');expect(source).to_have_count(1);expect(source).to_have_css('outline-style','solid');expect(source).to_have_css('outline-width','4px');target=landing(p);src=int(source.get_attribute('data-slot'));assert src!=target;shot(p,label,'count_before','.kid-pit.source');p.locator(f'[data-slot="{target}"]').click();expect(p.locator('.game-message')).to_contain_text('せいかい');expect(source).to_have_css('outline-style','solid');expect(source).to_have_css('outline-width','4px');expect(p.locator('.kid-pit.last')).to_have_css('outline-style','solid');expect(p.locator('.kid-pit.last')).to_have_css('outline-width','3px');assert outline(p,'.kid-pit.last')[2]!=outline(p,'.kid-pit.source')[2];shot(p,label,'count_right');shot(p,label,'count_right_board','.kid-board');click(p,'もんだいの いちらん');p.locator('[data-count-question="0"]').click();p.locator(f'[data-slot="{(target+1)%14}"]').click();expect(p.locator('.game-message')).to_contain_text('おしい');expect(source).to_have_css('outline-style','solid');expect(source).to_have_css('outline-width','4px');shot(p,label,'count_wrong');shot(p,label,'count_wrong_board','.kid-board')
+                practice(p,h,'さいごは どこ？');p.locator('[data-count-question="0"]').click();screen(p,'count-practice');source=p.locator('.kid-pit.source');expect(source).to_have_count(1);expect(source).to_have_css('outline-style','solid');expect(source).to_have_css('outline-width','4px');target=landing(p);src=int(source.get_attribute('data-slot'));assert src!=target;shot(p,label,'count_before','.kid-pit.source');p.locator(f'[data-slot="{target}"]').click();expect(p.locator('.game-message')).to_contain_text('せいかい');expect(source).to_have_css('outline-style','solid');expect(source).to_have_css('outline-width','4px');expect(p.locator('.kid-pit.last')).to_have_css('outline-style','solid');expect(p.locator('.kid-pit.last')).to_have_css('outline-width','3px');visual_expect(p, lambda: outline(p,'.kid-pit.last')[2]!=outline(p,'.kid-pit.source')[2]);shot(p,label,'count_right');shot(p,label,'count_right_board','.kid-board');click(p,'もんだいの いちらん');p.locator('[data-count-question="0"]').click();p.locator(f'[data-slot="{(target+1)%14}"]').click();expect(p.locator('.game-message')).to_contain_text('おしい');expect(source).to_have_css('outline-style','solid');expect(source).to_have_css('outline-width','4px');shot(p,label,'count_wrong');shot(p,label,'count_wrong_board','.kid-board')
                 # In a normal match, the source remains a 2px dashed ring.
                 # 12/11：押した直後の1回の読み取りは、見た目が変わりきる前を読むことがある（こちらの Windows の Chrome で幅1366だけ落ちた）→ to_have_css で待って比べる。
                 setup(p,h,0,1);ready(p);p.locator('[data-slot="5"]').click();ready(p);expect(p.locator('.kid-pit.source')).to_have_count(1);game_source=p.locator('.kid-pit.source');[expect(game_source).to_have_css(k,v) for k,v in (('outline-style','dashed'),('outline-width','2px'),('outline-color','rgb(78, 129, 176)'),('outline-offset','1px'))];shot(p,label,'game_source','.kid-board')
@@ -105,15 +106,20 @@ def run():
             if '--extra-only' in sys.argv:
                 extra_routes(b,h);b.close();assert not h.errors,h.errors;return
             for w,height in [(320,568),(390,844),(600,900),(601,900),(680,900),(760,900),(900,900),(1099,900),(1100,900),(1366,657),(750,342)]:
-                p.set_viewport_size({'width':w,'height':height});h.home(p);g=geometry(p);rows.append({'size':[w,height],**g});assert len(g['main'])==len(g['extra'])==4
-                if 601<=w<=1099:
-                    for card in g['main']+g['extra']:assert abs(card['left']-card['right'])<=3,(w,card)
-                    a=g['extra'];assert len({round(x['card']['x']) for x in a})==2 and len({round(x['card']['y']) for x in a})==2,(w,a)
-                elif w<=600 and height>520:
-                    for card in g['main']+g['extra']:assert card['direction']=='column' and abs(card['left']-card['right'])<=3,(w,card)
-                elif w>=1100:
-                    assert all(x['direction']=='row' for x in g['main']);assert all(x['direction']=='column' for x in g['extra'])
-                assert all(x['card']['bottom']<=height+1 for x in g['main']),(w,height,g['main'])
+                p.set_viewport_size({'width':w,'height':height});h.home(p)
+                def visual_read():
+                    g=geometry(p);assert len(g['main'])==len(g['extra'])==4
+                    if 601<=w<=1099:
+                        for card in g['main']+g['extra']:assert abs(card['left']-card['right'])<=3,(w,card)
+                        a=g['extra'];assert len({round(x['card']['x']) for x in a})==2 and len({round(x['card']['y']) for x in a})==2,(w,a)
+                    elif w<=600 and height>520:
+                        for card in g['main']+g['extra']:assert card['direction']=='column' and abs(card['left']-card['right'])<=3,(w,card)
+                    elif w>=1100:
+                        assert all(x['direction']=='row' for x in g['main']);assert all(x['direction']=='column' for x in g['extra'])
+                    assert all(x['card']['bottom']<=height+1 for x in g['main']),(w,height,g['main'])
+                    return g
+                g = visual_check(p, visual_read)
+                rows.append({'size':[w,height],**g})
                 if w in [390,760,900,1366]:
                     shot(p,f'{w}x{height}','home');shot(p,f'{w}x{height}','home_extras','.home-extras')
                 print('PASS home',w,height,'max group imbalance',max(abs(x['left']-x['right']) for x in g['main']+g['extra']),flush=True)

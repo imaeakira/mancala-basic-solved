@@ -1,6 +1,7 @@
 """R16: actual mistake continuations, both balances, and player expressions.
 Run without --bridge on normal Chrome; --bridge uses the same UI with local HTTP forwarding.
 """
+from kids_visual_support import visual_expect
 import json
 import os
 import re
@@ -134,7 +135,7 @@ def run():
                 begin_game(p);scenario=replays[0]
                 for step in scenario['steps']:
                     ready(p);assert ring(p)==step['ring'];choose(p,step['hole'])
-                expect(p.locator('.game-message')).to_contain_text('きみの かち！');faces(p,'oops','joy');assert ring(p)==scenario['final'];assert check_gear(p)==gear;assert p.locator('.player .mascot[data-mood=joy]').evaluate('x=>getComputedStyle(x).animationName')=='none';shot(p,label+'_win')
+                expect(p.locator('.game-message')).to_contain_text('きみの かち！');faces(p,'oops','joy');assert ring(p)==scenario['final'];assert check_gear(p)==gear;visual_expect(p, lambda: p.locator('.player .mascot[data-mood=joy]').evaluate('x=>getComputedStyle(x).animationName')=='none');shot(p,label+'_win')
                 # Slow speed makes the computer's real thinking state observable.
                 home(p);p.emulate_media(reduced_motion='no-preference');p.get_by_role('button',name='じぶんで えらぶ',exact=False).click();p.locator('[data-size="4"]').click();p.locator('[data-start-side=second]').click();p.evaluate("""()=>{window.__thinkSeen=false;new MutationObserver(()=>{const x=document.querySelectorAll('.player .mascot');if(x.length===2&&x[0].dataset.mood==='think'&&x[1].dataset.mood==='happy')window.__thinkSeen=true}).observe(document.querySelector('#kids'),{subtree:true,childList:true,attributes:true,attributeFilter:['data-mood']})}""");button(p,'はじめる！').click();p.wait_for_function('window.__thinkSeen');shot(p,label+'_thinking_opponent');p.emulate_media(reduced_motion='reduce');home(p)
                 print('PASS',label,'wrong extra-turn experience, independent table replies, retry/no reward, both balances, all reward labels, actual game moods/gear',flush=True);p.close()

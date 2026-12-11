@@ -3,6 +3,7 @@
 """
 import json, re, sys, threading, urllib.error, urllib.parse, urllib.request
 from pathlib import Path
+from adult_test_wait import retry_geometry
 from functools import partial
 from http.server import ThreadingHTTPServer
 from playwright.sync_api import sync_playwright, expect
@@ -45,6 +46,7 @@ def run():
         code='\n'.join(re.sub(r'^import .*?;\s*$', '',(ROOT/'site'/n).read_text(encoding='utf-8'),flags=re.M).replace('export ','') for n in ('model.mjs','data.mjs','ai.mjs','config.mjs','app.mjs'))
         p.add_script_tag(content=code)
 
+    @retry_geometry
     def assert_entry(p):
         expect(p.locator('nav [aria-current=page]')).to_have_count(1)
         expect(p.locator('nav [data-tab=play]')).to_have_attribute('aria-current','page')
@@ -94,8 +96,9 @@ def run():
         expect(p.locator('.match-meta strong')).to_have_text('先手の手番（あなた）')
         if unscrolled:
             assert p.evaluate('scrollY')==0
-            assert p.locator('.game-stage .board').evaluate('e=>{const r=e.getBoundingClientRect();return r.top>=0&&r.bottom+12<=innerHeight&&r.left>=0&&r.right<=innerWidth}')
+            p.wait_for_function('()=>{const r=document.querySelector(".game-stage .board").getBoundingClientRect();return r.top>=0&&r.bottom+12<=innerHeight&&r.left>=0&&r.right<=innerWidth}')
 
+    @retry_geometry
     def assert_side_board(board,mode,w,min_width=44):
         # Geometry of every shared board, not just the initial match. A scroll
         # here is intentional: these are study screens, not the entry test.

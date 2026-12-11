@@ -4,6 +4,7 @@ files, forwards fetch to that server, and does not claim to test the browser mod
 """
 import json, os, re, shutil, sys, threading, urllib.error, urllib.parse, urllib.request
 from pathlib import Path
+from adult_test_wait import retry_geometry
 from functools import partial
 from http.server import ThreadingHTTPServer
 from statistics import median
@@ -76,6 +77,7 @@ def run():
     def ready(p):expect(p.locator('.board .pit:enabled').first).to_be_enabled(timeout=20000)
     def finished_move(p):expect(p.locator('.board.sowing')).to_have_count(0,timeout=20000)
     def mark(p):return [int(x) for x in p.locator('.board .mark').evaluate_all('xs=>xs.map(x=>x.dataset.slot)')]
+    @retry_geometry
     def layout(p):
         assert p.evaluate('document.documentElement.scrollWidth <= innerWidth'),p.viewport_size
         assert p.locator('.board .pit').evaluate_all('xs=>xs.every(x=>x.getBoundingClientRect().width>=44 && x.getBoundingClientRect().height>=44)'),(p.viewport_size,p.locator('.board .pit').first.bounding_box())

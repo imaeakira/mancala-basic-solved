@@ -2,6 +2,7 @@
 Native mode uses a real reload in the same tab. --bridge reconstructs a new
 browser document with the captured stores, when localhost navigation is blocked.
 """
+from kids_visual_support import eventually_visual, visual_expect
 import os
 import shutil
 import sys
@@ -24,6 +25,7 @@ def click(p,label,exact=True):
 def settle(p):
     p.evaluate('()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))')
 
+@eventually_visual
 def visible(p,selector,strict=True):
     settle(p)
     d=p.locator(selector).first.evaluate('''e=>{const r=e.getBoundingClientRect(),header=document.querySelector('.topbar').getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height,right:r.right,bottom:r.bottom,vw:innerWidth,vh:innerHeight,header:header.bottom,hit:e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))}}''')
@@ -66,12 +68,12 @@ def run():
                 for i in range(4):visible(p,f'.home-options .home-card:nth-child({i+1})')
                 shot(p,label,'home')
                 if w<=620:
-                    assert p.locator('.home-extras .home-card').evaluate_all('''xs=>xs.every(e=>{const r=e.getBoundingClientRect(),a=e.firstElementChild.getBoundingClientRect(),t=e.lastElementChild.getBoundingClientRect();return Math.abs(a.x+a.width/2-r.x-r.width/2)<2&&Math.abs(t.x+t.width/2-r.x-r.width/2)<2&&getComputedStyle(e).textAlign==='center'})''')
+                    visual_expect(p, lambda: p.locator('.home-extras .home-card').evaluate_all('''xs=>xs.every(e=>{const r=e.getBoundingClientRect(),a=e.firstElementChild.getBoundingClientRect(),t=e.lastElementChild.getBoundingClientRect();return Math.abs(a.x+a.width/2-r.x-r.width/2)<2&&Math.abs(t.x+t.width/2-r.x-r.width/2)<2&&getComputedStyle(e).textAlign==='center'})'''))
                 for kind in ['quiz','count','tip']:
                     good,bad=practice(p,h,kind)
                     if kind=='count':
                         # Actual hit boxes, no overlap with the neighbouring hole.
-                        assert p.locator('.kid-board').evaluate('''e=>{const cells=[...e.children];return [6,13].every(i=>{const a=cells[i].getBoundingClientRect();return a.width>=44&&a.height>=44&&cells.every((c,j)=>{if(i===j)return true;const z=c.getBoundingClientRect();return a.right<=z.left+.1||a.left>=z.right-.1||a.bottom<=z.top+.1||a.top>=z.bottom-.1})})}''')
+                        visual_expect(p, lambda: p.locator('.kid-board').evaluate('''e=>{const cells=[...e.children];return [6,13].every(i=>{const a=cells[i].getBoundingClientRect();return a.width>=44&&a.height>=44&&cells.every((c,j)=>{if(i===j)return true;const z=c.getBoundingClientRect();return a.right<=z.left+.1||a.left>=z.right-.1||a.bottom<=z.top+.1||a.top>=z.bottom-.1})})}'''))
                         p.locator('.kid-board').scroll_into_view_if_needed();shot(p,label,'count_goals')
                     assert bad is not None
                     answer(p,bad,False,mobile);shot(p,label,kind+'_wrong');click(p,'やりなおす');expect(p.locator('.kid-board')).to_be_visible();answer(p,good,True,mobile);shot(p,label,kind+'_right')
@@ -113,7 +115,7 @@ def run():
             assert found;h.home(p);p.close();print('PASS quick/challenge/normal reload and no repeated reward, retained terminal hint',flush=True)
             # Check the whole requested set of landscape phones and a 390px centered home.
             p=b.new_page(viewport={'width':390,'height':844},has_touch=True,reduced_motion='reduce');h.boot(p,stored=BASE)
-            assert p.locator('.home-extras .home-card').evaluate_all('''xs=>xs.every(e=>{const r=e.getBoundingClientRect(),a=e.firstElementChild.getBoundingClientRect(),t=e.lastElementChild.getBoundingClientRect();return Math.abs(a.x+a.width/2-r.x-r.width/2)<2&&Math.abs(t.x+t.width/2-r.x-r.width/2)<2&&getComputedStyle(e).textAlign==='center'})''')
+            visual_expect(p, lambda: p.locator('.home-extras .home-card').evaluate_all('''xs=>xs.every(e=>{const r=e.getBoundingClientRect(),a=e.firstElementChild.getBoundingClientRect(),t=e.lastElementChild.getBoundingClientRect();return Math.abs(a.x+a.width/2-r.x-r.width/2)<2&&Math.abs(t.x+t.width/2-r.x-r.width/2)<2&&getComputedStyle(e).textAlign==='center'})'''))
             p.locator('.home-extras').scroll_into_view_if_needed();shot(p,'390x844','home_extras')
             for w,height in [(750,342),(814,380),(740,360),(863,360),(768,1024),(834,1194),(712,1138)]:
                 p.set_viewport_size({'width':w,'height':height});h.home(p)

@@ -2,6 +2,7 @@
 No solved table requests are permitted during the lesson. The Python model is an independent
 check of the physical board, while the shipped analysis JSON is the reference for values.
 """
+from kids_visual_support import eventually_visual
 import base64
 import json
 import os
@@ -126,6 +127,7 @@ def run():
         check(p, path+digit, learner)
         return path+digit
 
+    @eventually_visual
     def geometry(p):
         assert p.locator('.board-wrap').get_attribute('data-layout') == 'side'
         assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')

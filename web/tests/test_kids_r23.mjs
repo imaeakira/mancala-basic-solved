@@ -3,6 +3,7 @@ import {test} from 'node:test';
 import {readFile} from 'node:fs/promises';
 import {Table} from '../site/data.mjs';
 import {INITIAL,moves,terminal} from '../site/model.mjs';
+import {adultChooseOpponent} from '../site/app.mjs';
 import {kidActions,kidChoose,notebookEvidence,reviewEvidence} from '../site/kids-coach.mjs';
 const fetcher=async(url,opt={})=>{
  const p=String(url).replace(/^https:\/\/test.invalid\//,'');
@@ -26,18 +27,19 @@ test('R23 actual 48-stone bundled start: table evidence survives early/fallback 
  assert.ok(rule.length&&rule.every(x=>!x.tableVerified));
  assert.equal(notebookEvidence(board,rule,5),null);
 });
-test('R23 reuse of current teacher analysis preserves all selection decisions and avoids a repeated read',async()=>{
+test('R28 teacher uses the same raw table as adult master, not child-only hint evidence',async()=>{
  const t=make();let b=Array(12).fill(1),compared=0;
  for(let i=0;i<40&&terminal(b)===null;i++){
-  const a=await kidActions(b,t),r=()=>.375;
-  const before=await kidChoose(b,4,t,r);
-  const orig=t.actions.bind(t);let sameCalls=0;
-  t.actions=(p,...args)=>{if(p.join(',')===b.join(','))sameCalls++;return orig(p,...args)};
-  const after=await kidChoose(b,4,t,r,Promise.resolve(a));
-  assert.deepEqual(after,before);assert.equal(sameCalls,0);t.actions=orig;compared++;
+  const expected=await adultChooseOpponent(b,4,t,()=>.375);
+  assert.deepEqual(await kidChoose(b,4,t,()=>.375),expected);compared++;
   b=moves(b)[i%moves(b).length].board;
  }
  assert.ok(compared>=5);
+ // The 24-stone excerpt still helps the child, but cannot certify the shared AI.
+ const offline=new Table('https://test.invalid/missing/',{fetcher,persistent:false,prefetch:false});
+ const p=Array(12).fill(2);assert.ok((await kidActions(p,offline)).every(a=>a.value!==null));
+ const result=await kidChoose(p,4,offline,()=>.375);
+ assert.deepEqual(result,await adultChooseOpponent(p,4,offline,()=>.375));assert.equal(result.exact,false);
 });
 test('R23 child-controlled preparation does not let a completed old analysis start a new generation; adult default unchanged',async()=>{
  for(const prefetchActions of [false,true]){

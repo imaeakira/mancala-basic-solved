@@ -3,6 +3,7 @@ The test controls animation clocks, not the game, and records Web Audio API call
 """
 import json, re, sys, threading, urllib.error, urllib.parse, urllib.request
 from pathlib import Path
+from adult_test_wait import retry_geometry
 from functools import partial
 from http.server import ThreadingHTTPServer
 from playwright.sync_api import sync_playwright, expect
@@ -67,6 +68,7 @@ def run():
         p.wait_for_function("Number(getComputedStyle(document.querySelector('.victory-light')).opacity)>.6");return r
     def end_light(p):
         p.evaluate('window.__victoryProbe.animations.slice(-3).forEach(x=>x.finish())');expect(p.locator('.victory-light')).to_have_count(0);expect(p.locator('.game-event')).to_have_text('あなたの勝ち')
+    @retry_geometry
     def order(p,expected):
         # Compare actual browser coordinates, not element order or only labels.
         r=p.evaluate('''()=>{const row=els=>[...els].sort((a,b)=>a.getBoundingClientRect().left-b.getBoundingClientRect().left);

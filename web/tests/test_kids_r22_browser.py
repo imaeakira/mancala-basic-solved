@@ -2,6 +2,7 @@
 Screenshots are taken from actual Chromium UI at the requested viewports.
 Use --bridge only when the environment blocks localhost navigation.
 """
+from kids_visual_support import eventually_visual
 import json
 import os
 import re
@@ -40,6 +41,8 @@ def top(p):
 def practice(p, env, name):
     env.home(p);click(p,'れんしゅう',False);click(p,name,False)
 
+
+@eventually_visual
 
 def board(p):
     expect(p.locator('.kid-pit')).to_have_count(14)

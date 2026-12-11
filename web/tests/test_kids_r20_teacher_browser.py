@@ -43,7 +43,7 @@ def run():
                 h.child_text(p);p.close()
                 print('PASS delayed 3-stone first-side lookup preserves fallback, challenge=',challenge,flush=True)
             p=b.new_page(viewport={'width':1366,'height':657},reduced_motion='reduce');h.boot(p,stored={'teacherMet':True,'sound':False,'speed':'instant','speedVersion':2})
-            patch_table(p,h,'''const actions=target.actions;window.__teacherOffline=true;target.actions=function(board){return window.__teacherOffline?Promise.resolve([]):actions.call(this,board)};window.__teacherModes=[];document.addEventListener('kid-exact',()=>window.__teacherModes.push('exact'),true);document.addEventListener('kid-approximate',()=>window.__teacherModes.push('approximate'),true);''')
+            patch_table(p,h,'''const actions=target.actions;window.__teacherOffline=true;target.actions=function(board){return window.__teacherOffline?actions.call(this,board).then(a=>a.map(m=>({...m,value:null}))):actions.call(this,board)};window.__teacherModes=[];document.addEventListener('kid-exact',()=>window.__teacherModes.push('exact'),true);document.addEventListener('kid-approximate',()=>window.__teacherModes.push('approximate'),true);''')
             setup(p,h,1,'second')
             expect(p.locator('.teacher-setup-note')).to_have_attribute('data-mode','approximate')
             p.get_by_role('button',name='はじめる！',exact=True).click()

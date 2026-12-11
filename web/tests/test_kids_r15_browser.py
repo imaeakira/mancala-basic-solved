@@ -1,6 +1,7 @@
 """R15 real UI: rewards, ownership, growth, narrow boards and sticker routes.
 Native mode uses the browser's own storage and modules; --bridge is for restricted hosts.
 """
+from kids_visual_support import visual_check
 import json
 import os
 import re
@@ -98,11 +99,14 @@ def run():
     def narrow(p,w,h):
         p.set_viewport_size({'width':w,'height':h});home(p);p.get_by_role('button',name='すぐ あそぶ！',exact=False).click()
         expect(p.locator('.kid-pit.playable').first).to_be_enabled()
-        d=p.locator('.kid-pit').evaluate_all('''xs=>xs.map(e=>{const r=e.getBoundingClientRect();return {x:r.x,right:r.right,w:r.width,h:r.height,goal:e.classList.contains('goal'),inside:document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.closest('.kid-pit')===e}})''')
-        assert len(d)==14 and all(x['x']>=-.5 and x['right']<=w+.5 for x in d),d
-        assert all(x['w']>=43 and x['h']>=44 for x in d if not x['goal']),d
-        assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
-        assert all(x['inside'] for x in d),d
+        def visual_read():
+            d=p.locator('.kid-pit').evaluate_all('''xs=>xs.map(e=>{const r=e.getBoundingClientRect();return {x:r.x,right:r.right,w:r.width,h:r.height,goal:e.classList.contains('goal'),inside:document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.closest('.kid-pit')===e}})''')
+            assert len(d)==14 and all(x['x']>=-.5 and x['right']<=w+.5 for x in d),d
+            assert all(x['w']>=43 and x['h']>=44 for x in d if not x['goal']),d
+            assert p.evaluate('document.documentElement.scrollWidth<=innerWidth')
+            assert all(x['inside'] for x in d),d
+            return d
+        d = visual_check(p, visual_read)
         shot(p,f'phone{w}_game');p.locator('[data-slot="5"]').click();expect(p.locator('[data-slot="6"] .count')).to_have_text('1');print('PASS narrow',w,d,flush=True)
     try:
         with sync_playwright() as pw:

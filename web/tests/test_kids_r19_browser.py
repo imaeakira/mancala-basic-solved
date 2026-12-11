@@ -1,4 +1,5 @@
 """R19: real UI, collection, deterministic shop, feeding, earned growth, home layout. Native or --bridge."""
+from kids_visual_support import eventually_visual, visual_check, visual_expect
 import json
 import os
 import re
@@ -81,6 +82,7 @@ def run():
         expect(p.locator('#stars')).to_have_attribute('aria-label',f'あつめた ほし {total}こ')
         expect(p.locator('#spendable-stars')).to_have_attribute('aria-label',f'つかえる ほし {available}こ')
         expect(p.locator('.topbar .star-caption')).to_have_text(['あつめた','つかえる'])
+    @eventually_visual
     def header(p):
         d=p.evaluate('''()=>{const els=[...document.querySelectorAll('#home-link,.top-balances .stars,#sound')],rs=els.map(e=>{const r=e.getBoundingClientRect();return {x:r.x,y:r.y,right:r.right,bottom:r.bottom,w:r.width,h:r.height,hit:e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))}});return {rects:rs,w:innerWidth,h:innerHeight,scrollWidth:document.documentElement.scrollWidth,top:document.querySelector('.topbar').getBoundingClientRect().top}}''')
         assert len(d['rects'])==4 and d['scrollWidth']<=d['w']+1 and abs(d['top'])<=1,d
@@ -110,10 +112,13 @@ def run():
             p=b.new_page(viewport={'width':390,'height':844},reduced_motion='reduce',device_scale_factor=1);boot(p,stored={**legacy,'owned':legacy['owned']+['lagoon','meadow'],'paid':{**legacy['paid'],'lagoon':45,'meadow':25},'avatar':'lagoon','growth':{'lagoon':50},'background':'meadow'})
             for w,h in sizes:
                 p.set_viewport_size({'width':w,'height':h});home(p);header(p)
-                g=p.evaluate('''()=>{const rect=e=>{const r=e.getBoundingClientRect();return {x:r.x,y:r.y,right:r.right,bottom:r.bottom,w:r.width,h:r.height,hit:e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))}};return {hero:rect(document.querySelector('.home-hero')),avatar:rect(document.querySelector('.home-self .hero-art')),copy:rect(document.querySelector('.hero-copy')),cards:[...document.querySelectorAll('.home-options .home-card')].map(rect),extras:[...document.querySelectorAll('.home-extras .home-card')].map(rect)}}''')
-                assert g['copy']['right']<=g['avatar']['x']+1 and g['avatar']['w']>=(50 if w>h and h<=520 else 120),(w,h,g)
-                assert len(g['cards'])==4 and len(g['extras'])==4
-                for x in g['cards']+(g['extras'] if w>=768 and h>=521 else []):assert x['right']<=w+.5 and x['bottom']<=h+.5 and x['hit'],(w,h,g)
+                def visual_read():
+                    g=p.evaluate('''()=>{const rect=e=>{const r=e.getBoundingClientRect();return {x:r.x,y:r.y,right:r.right,bottom:r.bottom,w:r.width,h:r.height,hit:e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))}};return {hero:rect(document.querySelector('.home-hero')),avatar:rect(document.querySelector('.home-self .hero-art')),copy:rect(document.querySelector('.hero-copy')),cards:[...document.querySelectorAll('.home-options .home-card')].map(rect),extras:[...document.querySelectorAll('.home-extras .home-card')].map(rect)}}''')
+                    assert g['copy']['right']<=g['avatar']['x']+1 and g['avatar']['w']>=(50 if w>h and h<=520 else 120),(w,h,g)
+                    assert len(g['cards'])==4 and len(g['extras'])==4
+                    for x in g['cards']+(g['extras'] if w>=768 and h>=521 else []):assert x['right']<=w+.5 and x['bottom']<=h+.5 and x['hit'],(w,h,g)
+                    return g
+                g = visual_check(p, visual_read)
                 expect(p.locator('.home-self svg')).to_have_attribute('data-growth','5');expect(p.locator('.home-self svg')).to_have_attribute('data-character','lagoon')
                 records.append({'size':[w,h],'geometry':g});shot(p,f'home_{w}x{h}_lagoon');print('PASS home',w,h,'main/extras bottom',max(x['bottom'] for x in g['cards']),max(x['bottom'] for x in g['extras']),flush=True)
             p.close()
@@ -144,7 +149,7 @@ def run():
                 if bridge:
                     p.close();p=b.new_page(viewport={'width':w,'height':h},reduced_motion='reduce',device_scale_factor=1);boot(p,stored=current)
                 else:p.reload()
-                expect(p.locator('.home-self svg')).to_have_attribute('data-character','lagoon');expect(p.locator('.home-self svg')).to_have_attribute('data-growth','1');balances(p,802,489);click(p,'なかま・ずかん');expect(p.locator('[data-companion=lagoon]')).to_contain_text('いまの じぶん');button(p,'なかよし・そだてる').click();expect(p.locator('.memory-grid')).to_contain_text('1かい');shot(p,label+'_memory');home(p);setup(p);choose(p,1,'first');expect(p.locator('.teacher-setup-note')).to_contain_text('かてる てが ない ときは、さきを かんがえて うつよ。');p.locator('.teacher-setup-note').scroll_into_view_if_needed();shot(p,label+'_teacher_setup');home(p)
+                expect(p.locator('.home-self svg')).to_have_attribute('data-character','lagoon');expect(p.locator('.home-self svg')).to_have_attribute('data-growth','1');balances(p,802,489);click(p,'なかま・ずかん');expect(p.locator('[data-companion=lagoon]')).to_contain_text('いまの じぶん');button(p,'なかよし・そだてる').click();expect(p.locator('.memory-grid')).to_contain_text('1かい');shot(p,label+'_memory');home(p);setup(p);choose(p,1,'first');expect(p.locator('.teacher-setup-note')).to_contain_text('まけそうな ときも、ねばるよ。');p.locator('.teacher-setup-note').scroll_into_view_if_needed();shot(p,label+'_teacher_setup');home(p)
                 # Each new question gives one growth/star; the eighth question also unlocks its card without extra stars.
                 click(p,'れんしゅう');click(p,'こつ カード');p.locator('[data-tip=trap]').click();ready(p)
                 for i,q in enumerate(tips['trap']):
@@ -159,7 +164,7 @@ def run():
                     p.locator('[data-feed=starFood]').click();expect(p.locator('.feed-panel .hero-art svg')).to_have_attribute('data-growth',str(stage));assert saved(p)['growth']['indigo']==points
                     if points!=41:
                         expect(p.locator('.feed-result')).to_contain_text('しんかしたよ');shot(p,label+f'_evolution_stage{stage}')
-                    assert p.locator('.feed-panel .hero-art').evaluate('e=>getComputedStyle(e).animationName')=='none'
+                    visual_expect(p, lambda: p.locator('.feed-panel .hero-art').evaluate('e=>getComputedStyle(e).animationName')=='none')
                 assert saved(p)['food']['starFood']==1;expect(p.locator('[data-feed=starFood]')).to_be_disabled();home(p);shot(p,label+'_home_indigo_final');expect(p.locator('.home-self svg')).to_have_attribute('data-growth','5')
                 p.set_viewport_size({'width':320,'height':568});click(p,'なかま・ずかん');header(p);button(p,'なかよし・そだてる').click();header(p);button(p,'たべさせる').click();header(p);p.close()
                 print('PASS',label,'migration, catalog/filter, ownership, draft, backgrounds, favorite food, all new evolutions, real win/quiz/tip, persistence',flush=True)

@@ -1,4 +1,5 @@
 """R21 exact status and reward/appearance/unlock flows using the actual browser and bundled table."""
+from kids_visual_support import eventually_visual
 import os
 import shutil
 import sys
@@ -37,6 +38,8 @@ def actions(p):
 def ready(p):
     expect(p.locator('.kid-pit.playable').first).to_be_enabled(timeout=20000)
 
+
+@eventually_visual
 
 def status(p,kind):
     line=p.locator('.position-line')

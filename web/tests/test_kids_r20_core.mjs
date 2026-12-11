@@ -73,10 +73,9 @@ test('R22 catalog order: tab groups, stable price ties within each group, gifts 
  assert.deepEqual(TIP_IDS,['start4','reply4','trap','guard','goals']);
 });
 
-test('R20/R23/R26 unchanged selection outside the intentionally revised losing branch',()=>{
- const source=readFileSync(new URL('../site/kids-coach.mjs',import.meta.url),'utf8'),start=source.indexOf('export async function kidChoose('),split=source.indexOf('  // A certified loss',start),suffix=source.indexOf('  return {move:shallow(p,5),exact:false};',split),end=source.indexOf('\nexport async function hintAdvice(',suffix);
- assert.ok(start>=0&&split>start&&suffix>split&&end>suffix);
- // R25 baseline: all character policies, winning-table choice and offline fallback.
- // Losing-position behavior is separately exercised by test_kids_teacher_resist.mjs.
- assert.equal(createHash('sha256').update(source.slice(start,split)+source.slice(suffix,end)).digest('hex'),'953904dbdd379bf2e9f58ab995f80a15aa638b5106f627b0271c2904f4d4c22c');
+test('R28 non-teacher character selection is unchanged and teacher delegates directly to shared master',()=>{
+ const source=readFileSync(new URL('../site/kids-coach.mjs',import.meta.url),'utf8'),start=source.indexOf(' if(level===0)',source.indexOf('export async function kidChoose(')),split=source.indexOf(' // The teacher and the adult master',start),end=source.indexOf('\nexport async function hintAdvice(',split);
+ assert.ok(start>=0&&split>start&&end>split);
+ assert.equal(createHash('sha256').update(source.slice(start,split)).digest('hex'),'ec972494185d47dc8ad0494766179cbe1333e2ee57cf92563f72df148ebebb9f');
+ assert.match(source.slice(split,end),/if\(level===4\)return chooseMove\(p,3,table,rng\);/);
 });

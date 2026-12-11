@@ -8,6 +8,7 @@ import json
 from decimal import Decimal
 from pathlib import Path
 from model import validate, sow, terminal, N6
+from reach_choice import read_reach_choice
 
 ROOT = Path(__file__).resolve().parents[1]
 LIMIT = 300_000
@@ -215,7 +216,7 @@ def build(inputs, verification):
     check(v['status'] in ('pending','complete'), 'invalid independent verification status')
     if v['status']=='complete':
         check(v.get('manifest_sha256')==digest and v.get('evidence') and v.get('positions')==positions, 'independent verification evidence/manifest/count required')
-    return dict(version=1,rules='mancala-basic-48',manifest=digest,initial=initial,maximum=maximum,depth=depth,
+    data = dict(version=1,rules='mancala-basic-48',manifest=digest,initial=initial,maximum=maximum,depth=depth,
         positions=positions,wins=wins,blocks=len(blocks),verification=v,run=run,
         first=first,tree=tree,strategy=strategy,heuristic_rules=RULES,accuracy=accuracy,
         endgame=compact(read('endgame_rules'),'n positions wins immediate_win_positions finish_this_turn_positions all_moves_pass_to_opponent_finish_positions undecided_by_two_certificates'),
@@ -224,6 +225,11 @@ def build(inputs, verification):
         layers=compact(layers,'n nonterminal_positions nonterminal_wins win_rate all_positions all_wins'),
         seats=compact(read('seat_stats'),'source games first_wins second_wins first_win_rate lo95 hi95',('source',)),
         endgame_choice=build_endgame_choice(read('endgame_choice'), groups, sample_map, base_map))
+    # The production census is required for the 48-stone site. Legacy small
+    # synthetic fixtures (different starting stone counts) are not this census.
+    if initial == 4 and maximum == 48:
+        data['reach_choice'] = read_reach_choice(inputs/'reach_choice_r2/layers.tsv')
+    return data
 
 
 def main():

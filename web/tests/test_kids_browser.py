@@ -2,6 +2,7 @@
 Bridge injects the exact JS module bodies and an in-memory Storage adapter; on normal hosts
 run without --bridge for actual module loading and browser localStorage/reload.
 """
+from kids_visual_support import eventually_visual, visual_expect
 import json,os,re,shutil,sys,threading,urllib.request,urllib.error,urllib.parse
 from functools import partial
 from pathlib import Path
@@ -41,10 +42,11 @@ def run():
         return [h for h,c in scores if c==min(z[1] for z in scores)] if scores else []
     def star(p):return int(p.locator('#stars').text_content().split()[-1])
     def shot(p,name):p.screenshot(path=str(ROOT/'evidence'/('r6_regression_r3_'+name)),full_page=True,animations='disabled')
+    @eventually_visual
     def layout(p):assert p.evaluate('document.documentElement.scrollWidth <= innerWidth');assert p.locator('.kid-pit:not(.goal)').evaluate_all('xs=>xs.every(x=>x.getBoundingClientRect().width>=44 && x.getBoundingClientRect().height>=44)')
     try:
       with sync_playwright() as pw:
-        b=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM') or shutil.which('chromium'),args=['--no-sandbox']);p=b.new_page(viewport={'width':390,'height':844},is_mobile=True,has_touch=True,device_scale_factor=1);boot(p,store);expect(p.locator('h1')).to_contain_text('ようこそ');expect(p.get_by_role('link',name='おとなの けんきゅうしつ')).to_have_attribute('href','adult.html');shot(p,'kids_phone_home.png');assert p.evaluate('document.documentElement.scrollWidth <= innerWidth');print('PASS child home and adult link')
+        b=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM') or shutil.which('chromium'),args=['--no-sandbox']);p=b.new_page(viewport={'width':390,'height':844},is_mobile=True,has_touch=True,device_scale_factor=1);boot(p,store);expect(p.locator('h1')).to_contain_text('ようこそ');expect(p.get_by_role('link',name='おとなの けんきゅうしつ')).to_have_attribute('href','adult.html');shot(p,'kids_phone_home.png');visual_expect(p, lambda: p.evaluate('document.documentElement.scrollWidth <= innerWidth'));print('PASS child home and adult link')
         p.get_by_role('button',name='れんしゅう あそびかた・クイズ').click();p.get_by_role('button',name='あそびかた 4つの ステップ').click();layout(p);p.locator('[data-slot="1"]').tap();expect(p.locator('.game-message')).to_contain_text('1つずつ');assert ring(p)==[0,0,1,1,1,0,0,1,0,0,0,0,0,0];p.get_by_role('button',name='つぎへ').click();p.locator('[data-slot="13"]').click();expect(p.locator('.game-message')).to_contain_text('おしい');p.locator('[data-slot="6"]').click();expect(p.locator('.game-message')).to_contain_text('もういっかい');p.get_by_role('button',name='つぎへ').click();p.locator('[data-speed="fast"]').click();p.locator('[data-slot="13"]').click();expect(p.locator('.game-message')).to_contain_text('もういっかい');assert ring(p)[13]==1;p.get_by_role('button',name='つぎへ').click();p.locator('[data-slot="5"]').tap();expect(p.locator('.game-message')).to_contain_text('かち');assert 'もういっかい' not in p.locator('.game-message').text_content();assert star(p)==4;shot(p,'kids_phone_lesson.png');print('PASS four lessons, animation, both goals, terminal, reward')
         p.get_by_role('button',name='クイズへ').click();p.locator('[data-puzzle-index="0"]').click();expect(p.locator('.game-message')).to_contain_text('かてるかな');q=json.loads((ROOT/'site/content/kids-puzzles.json').read_text(encoding='utf-8'))['puzzles'][0];a=fixture.actions(tuple(q['board']));good=[x['hole']-1 for x in a if x['value']==1];bad=next(x['hole']-1 for x in a if x['value']==0);p.locator(f'[data-slot="{bad}"]').tap();expect(p.locator('.game-message')).to_contain_text('おしい');assert star(p)==4;p.get_by_role('button',name='ヒント',exact=True).click();assert mark(p)==good;shot(p,'kids_phone_quiz.png');p.locator(f'[data-slot="{good[0]}"]').tap();expect(p.locator('.game-message')).to_contain_text('せいかい');assert star(p)==5;print('PASS exact puzzle hints, incorrect retry, correct reward')
         if bridge:
@@ -90,9 +92,9 @@ def run():
         # Cancel mid-animation; stale tasks must not modify the new screen.
         start(p);p.locator('[data-speed="slow"]').click();p.locator('[data-slot="0"]').tap();home(p);expect(p.locator('h1')).to_contain_text('ようこそ');p.wait_for_timeout(900);expect(p.locator('h1')).to_contain_text('ようこそ');assert not p.locator('.kid-board').count();print('PASS navigation cancels pending animation')
         for width,height,name in [(320,640,'narrow'),(768,1024,'tablet'),(1280,900,'desktop')]:
-            x=b.new_page(viewport={'width':width,'height':height},device_scale_factor=1);boot(x);assert x.evaluate('document.documentElement.scrollWidth <= innerWidth')
+            x=b.new_page(viewport={'width':width,'height':height},device_scale_factor=1);boot(x);visual_expect(x, lambda: x.evaluate('document.documentElement.scrollWidth <= innerWidth'))
             if name!='narrow':shot(x,f'kids_{name}_home.png')
-            x.get_by_role('button',name='じぶんで えらぶ ともだち・たまの かず・ばん').click();assert x.evaluate('document.documentElement.scrollWidth <= innerWidth')
+            x.get_by_role('button',name='じぶんで えらぶ ともだち・たまの かず・ばん').click();visual_expect(x, lambda: x.evaluate('document.documentElement.scrollWidth <= innerWidth'))
             if name!='narrow':shot(x,f'kids_{name}_setup.png')
             x.get_by_role('button',name='はじめる！').click();expect(x.locator('.kid-board')).to_be_visible();layout(x)
             if name!='narrow':shot(x,f'kids_{name}_game.png')

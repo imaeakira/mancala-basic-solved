@@ -1,4 +1,5 @@
 """R18: home geometry, shared balances, navigation and parent help."""
+from kids_visual_support import eventually_visual, visual_check
 import json
 import os
 import re
@@ -81,6 +82,7 @@ def run():
         expect(p.locator('#stars')).to_have_attribute('aria-label',f'あつめた ほし {total}こ')
         expect(p.locator('#spendable-stars')).to_have_attribute('aria-label',f'つかえる ほし {available}こ')
         expect(p.locator('.topbar .star-caption')).to_have_text(['あつめた','つかえる'])
+    @eventually_visual
     def header(p):
         d=p.evaluate('''()=>{const els=[...document.querySelectorAll('#home-link,.top-balances .stars,#sound')],rs=els.map(e=>{const r=e.getBoundingClientRect();return {x:r.x,y:r.y,right:r.right,bottom:r.bottom,w:r.width,h:r.height,hit:e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))}});return {rects:rs,w:innerWidth,h:innerHeight,scrollWidth:document.documentElement.scrollWidth,top:document.querySelector('.topbar').getBoundingClientRect().top}}''')
         assert len(d['rects'])==4 and d['scrollWidth']<=d['w']+1 and abs(d['top'])<=1,d
@@ -98,12 +100,15 @@ def run():
             p=b.new_page(viewport={'width':390,'height':844},has_touch=True,reduced_motion='reduce',device_scale_factor=1);boot(p)
             for w,h in sizes:
                 p.set_viewport_size({'width':w,'height':h});home(p);balances(p,300,238);d=header(p)
-                g=p.evaluate('''()=>{const rect=e=>{const r=e.getBoundingClientRect();return {x:r.x,y:r.y,right:r.right,bottom:r.bottom,w:r.width,h:r.height,hit:e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))}};return {hero:rect(document.querySelector('.home-hero')),avatar:rect(document.querySelector('.home-self .hero-art')),copy:rect(document.querySelector('.hero-copy')),cards:[...document.querySelectorAll('.home-options .home-card')].map(rect),scroll:scrollY,bodyScroll:document.body.scrollTop}}''')
-                assert g['scroll']==0 and g['bodyScroll']==0 and len(g['cards'])==4,g
-                assert g['copy']['right']<=g['avatar']['x']+1 and g['avatar']['w']>=(50 if w>h and h<=520 else 120),g
-                assert g['hero']['bottom']<=h and g['avatar']['right']<=w and g['avatar']['bottom']<=h,g
-                for x in g['cards']: assert x['x']>=0 and x['right']<=w+.5 and x['y']>=0 and x['bottom']<=h+.5 and x['hit'],(w,h,g)
-                extra=p.locator('.home-extras .home-card').evaluate_all('xs=>xs.map(x=>{const r=x.getBoundingClientRect();return {right:r.right,bottom:r.bottom}})');assert extra[-1]['right']==max(x['right'] for x in extra) and extra[-1]['bottom']==max(x['bottom'] for x in extra);assert p.locator('#kids .sticker-strip').count()==0 and 'しずく' not in p.locator('.home-hero').inner_text()
+                def visual_read():
+                    g=p.evaluate('''()=>{const rect=e=>{const r=e.getBoundingClientRect();return {x:r.x,y:r.y,right:r.right,bottom:r.bottom,w:r.width,h:r.height,hit:e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))}};return {hero:rect(document.querySelector('.home-hero')),avatar:rect(document.querySelector('.home-self .hero-art')),copy:rect(document.querySelector('.hero-copy')),cards:[...document.querySelectorAll('.home-options .home-card')].map(rect),scroll:scrollY,bodyScroll:document.body.scrollTop}}''')
+                    assert g['scroll']==0 and g['bodyScroll']==0 and len(g['cards'])==4,g
+                    assert g['copy']['right']<=g['avatar']['x']+1 and g['avatar']['w']>=(50 if w>h and h<=520 else 120),g
+                    assert g['hero']['bottom']<=h and g['avatar']['right']<=w and g['avatar']['bottom']<=h,g
+                    for x in g['cards']: assert x['x']>=0 and x['right']<=w+.5 and x['y']>=0 and x['bottom']<=h+.5 and x['hit'],(w,h,g)
+                    extra=p.locator('.home-extras .home-card').evaluate_all('xs=>xs.map(x=>{const r=x.getBoundingClientRect();return {right:r.right,bottom:r.bottom}})');assert extra[-1]['right']==max(x['right'] for x in extra) and extra[-1]['bottom']==max(x['bottom'] for x in extra);assert p.locator('#kids .sticker-strip').count()==0 and 'しずく' not in p.locator('.home-hero').inner_text()
+                    return g
+                g = visual_check(p, visual_read)
                 expect(p.locator('.home-self svg')).to_have_attribute('data-character','gem');expect(p.locator('.home-self svg')).to_have_attribute('data-growth','2')
                 assert p.locator('.home-self [data-clothes=apron]').count()==1 and p.locator('.home-self [data-accessory=ribbon]').count()==1
                 records.append({'viewport':[w,h],'header':d,'home':g});shot(p,f'home_{w}x{h}');print(f'PASS home {w}x{h}: hero {g["hero"]["h"]:.1f}px, card bottoms {[round(x["bottom"],1) for x in g["cards"]]}',flush=True)
@@ -120,7 +125,7 @@ def run():
                 for step in replays[0]['steps']:
                     ready(p);assert [int(x) for x in p.locator('.kid-pit .count').all_text_contents()]==step['ring'];p.locator(f'.kid-pit[data-slot="{step["hole"]}"]').click()
                 expect(p.locator('.game-message')).to_contain_text('きみの かち',timeout=20000);balances(p,301,236);shot(p,label+'_win')
-                setup(p);choose(p,1,'first');expect(p.locator('.teacher-setup-note')).to_contain_text('かてる てが ない ときは、さきを かんがえて うつよ。');p.locator('.teacher-setup-note').scroll_into_view_if_needed();header(p);shot(p,label+'_teacher_setup');button(p,'はじめる！').click();screen(p,'game');expect(p.locator('.teacher-note')).to_contain_text('かてる てが ない ときは、さきを かんがえて うつよ。');shot(p,label+'_teacher_game');back(p,'setup');back(p,'home')
+                setup(p);choose(p,1,'first');expect(p.locator('.teacher-setup-note')).to_contain_text('まけそうな ときも、ねばるよ。');p.locator('.teacher-setup-note').scroll_into_view_if_needed();header(p);shot(p,label+'_teacher_setup');button(p,'はじめる！').click();screen(p,'game');expect(p.locator('.teacher-note')).to_contain_text('まけそうな ときも、ねばるよ。');shot(p,label+'_teacher_game');back(p,'setup');back(p,'home')
                 click(p,'れんしゅう');screen(p,'practice');click(p,'あそびかた');screen(p,'lesson');back(p,'practice');home(p)
                 click(p,'シールちょう');p.locator('[data-sticker-id=friend2]').click();screen(p,'setup');back(p,'stickers');home(p)
                 click(p,'なかま・ずかん');screen(p,'collection');balances(p,301,236);back(p,'home')

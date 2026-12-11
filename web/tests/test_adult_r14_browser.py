@@ -10,6 +10,7 @@ from playwright.sync_api import expect, sync_playwright
 from test_adult_r10_browser import AdultHarness, entry_geometry, go
 from test_adult_visual_browser import advance, freeze, launch, pending, thaw
 from model import INITIAL, sow
+from test_adult_r19_browser import check_trend
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'evidence/adult_r14'
@@ -135,25 +136,11 @@ def notes_and_numbers(page,tag):
         shot(page,tag+'_heuristics_definition_note',glossary.locator('p.note').last)
     supplemental=section.locator('details').filter(has=page.locator('summary',has_text='割合と調べ方の補足'))
     supplemental.locator('summary').click()
-    expect(supplemental).to_contain_text('指せる穴が1つしかない盤')
-    expect(supplemental).to_contain_text('どの穴を選んでも勝てる盤')
-    expect(supplemental).to_contain_text('勝ち手と負け手を選び分ける必要がある盤だけの割合ではありません')
+    expect(supplemental).to_contain_text('合法手が1つだけの盤は正答率の分母に含めません')
+    expect(supplemental).to_contain_text('勝ち手しかない盤、負け手しかない盤')
     shot(page,tag+'_heuristics_supplement',supplemental)
-    # All layer values: use the existing full table rendered for each heuristic.
-    for source,rows in DATA['accuracy'].items():
-        section.get_by_label('比べる盤の集め方').select_option(source)
-        trend=section.locator('details').filter(has=page.locator('summary',has_text='石数ごとの一覧を見る'))
-        if trend.get_attribute('open') is None: trend.locator('summary').click()
-        for i,rule in enumerate(DATA['heuristic_rules']):
-            trend.get_by_label('比較する目安').select_option(rule)
-            actual=trend.locator('tbody tr').evaluate_all('rs=>rs.map(r=>[...r.cells].map(c=>c.textContent))')
-            assert len(actual)==len(rows)
-            for cells,row in zip(actual,rows):
-                assert cells[:2]==[f'{row[0]}石',f'{row[3]:,}'], (source,cells,row)
-                for a,v in zip(cells[2:4],[row[4+i][1],row[-1][0]]):
-                    if v is None: assert a=='—'
-                    else: assert abs(float(a.rstrip('%'))-v*100)<=0.05000001,(source,row[0],a,v)
-        print('PASS',tag,source,len(rows),'layers x 8 heuristics + random',flush=True)
+    check_trend(section)
+    print('PASS',tag,'49 layers x 8 heuristics + random',flush=True)
 
 
 def imports_from_results(page, tag):

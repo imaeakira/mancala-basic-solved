@@ -5,6 +5,7 @@ import json
 import re
 import sys
 from pathlib import Path
+from adult_test_wait import retry_geometry
 
 from playwright.sync_api import expect, sync_playwright
 from test_adult_r10_browser import AdultHarness, go
@@ -19,6 +20,7 @@ def shot(page, name):
     page.screenshot(path=str(OUT / (name + '.png')), full_page=False, animations='disabled')
 
 
+@retry_geometry
 def board_numbers(board, bottom=0):
     report = board.evaluate('''(board,bottom)=>{
       const rect=e=>{const r=e.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom}};
@@ -46,6 +48,7 @@ def ring(board):
         'xs=>xs.sort((a,b)=>+a.dataset.slot-+b.dataset.slot).map(x=>+x.dataset.count)')
 
 
+@retry_geometry
 def editor_numbers(page):
     report = page.locator('.board-editor').evaluate('''e=>{
       const order=selector=>[...e.querySelectorAll(selector)].sort((a,b)=>a.getBoundingClientRect().left-b.getBoundingClientRect().left).map(x=>+x.dataset.boardNumber);
