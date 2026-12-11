@@ -89,25 +89,13 @@ def run():
             count.fill('0');count.press('Tab');expect(heur.get_by_role('button',name='石数を1つ減らす')).to_be_disabled()
             check_rates(heur,ROWS[0])
             end=p.locator('#result-endgame');expect(end).to_contain_text('規則2　相手が次の手番で勝つ手を避ける')
-            endrows=[r for r in data['endgame'] if r[1]]
-            end.locator('.endgame-detail > summary').click()
-            expect(end.locator('.result-endgame-table tbody tr')).to_have_count(len(endrows))
-            for index,row in enumerate(endrows):
-                cells=end.locator('.result-endgame-table tbody tr').nth(index)
-                expect(cells.locator('.result-count-rate > span')).to_have_text([f'{row[k]:,}' for k in (4,5,6)])
-                expect(cells.locator('.result-count-rate > small')).to_have_text([f'全体の{row[k]/row[1]*100:.1f}%' for k in (4,5,6)])
+            from adult_r21_support import check_rules_table
+            check_rules_table(end,data)
             expect(end.locator('.result-pattern-view')).to_have_count(0)
-            pop=p.locator('#result-population');expect(pop.locator('.result-reachable-table tbody tr')).to_have_count(6)
-            for index,row in enumerate(publication['reachable']):
-                cells=pop.locator('.result-reachable-table tbody tr').nth(index)
-                expect(cells.locator('th')).to_have_text(f'{row["stones"]}石')
-                expect(cells.locator('td').first).to_have_text(f'{row["positions"]:,}')
-                expect(cells.locator('.result-count-rate > span')).to_have_text(f'{row["wins"]:,}')
-                expect(cells.locator('.result-count-rate > small')).to_have_text(f'{row["wins"]/row["positions"]*100:.1f}%')
-            expect(pop).to_contain_text('終局 262件');expect(pop).to_contain_text('両陣は24・24')
-            expect(pop.locator('.result-population-caveat')).to_contain_text('初期盤面から到達可能な局面はすべてこの中に含まれます')
-            assert [r[0] for r in data['layers'] if r[0]<=42 and r[1]]==[int(t[:-1]) for t in pop.locator('.result-all-positions-table tbody th').all_text_contents()]
-            verification=p.locator('#result-verification');expect(verification.locator('h2')).to_have_text('7. 模擬対局の先後比較')
+            expect(p.locator('#result-population')).to_have_count(0)
+            expect(heur.locator('.reach-choice-summary')).to_contain_text('130,544,865,161局面')
+            expect(heur.locator('.reach-choice-summary')).to_contain_text('9.33%')
+            verification=p.locator('#result-verification');expect(verification.locator('h2')).to_have_text('6. 模擬対局の先後比較')
             expect(verification.locator('.result-seat-table tbody tr')).to_have_count(len(data['seats']))
             expect(verification.locator('.result-checklist')).to_have_count(0)
             expect(p.locator('.results-host')).not_to_contain_text('.tsv')
@@ -129,12 +117,12 @@ def run():
                     end.locator('.endgame-detail > summary').click()
                 # Seven/six-row summaries fit as a whole: internal clipping must
                 # never hide the last row or its percentage on a short desktop.
-                for selector in ('.result-endgame-table', '.result-reachable-table'):
+                for selector in ('.result-endgame-table',):
                     report=p.locator(selector).evaluate('t=>{const e=t.parentElement;return {scroll:e.scrollHeight,client:e.clientHeight}}')
                     assert report['scroll']<=report['client']+1,(width,selector,report)
-                for id in ['first','opening','heuristics','endgame','mistakes','population','verification']:
+                for id in ['first','opening','heuristics','endgame','mistakes','verification']:
                     shot(p,'#result-'+id,f'{label}_{id}')
-                shot(p,'#result-heuristics .result-accuracy-view .result-rate-chart',f'{label}_heuristics_rates');shot(p,'#result-endgame .result-endgame-table',f'{label}_endgame_rates');shot(p,'#result-population .result-reachable-table',f'{label}_population_reachable');shot(p,'#result-opening .result-branch-grid',f'{label}_opening_branches')
+                shot(p,'#result-heuristics .result-accuracy-view .result-rate-chart',f'{label}_heuristics_rates');shot(p,'#result-endgame .result-endgame-table',f'{label}_endgame_rates');shot(p,'#result-heuristics .reach-choice-summary',f'{label}_reachable_summary');shot(p,'#result-opening .result-branch-grid',f'{label}_opening_branches')
                 if width==390:
                     dims=opening.locator('.board .pit').evaluate_all('xs=>xs.map(x=>({w:x.getBoundingClientRect().width,h:x.getBoundingClientRect().height}))');assert min(x['w'] for x in dims)>=44 and min(x['h'] for x in dims)>=44,dims
             # Original puzzle: after terminal, hint text must have inset and remain within viewport.
@@ -144,7 +132,7 @@ def run():
             # Internal verification metadata must stay out of the reading UI, even
             # if the original data includes a complete record and long evidence text.
             x=b.new_page(viewport={'width':390,'height':844});boot(x,'results',complete=True)
-            expect(x.locator('#result-verification h2')).to_have_text('7. 模擬対局の先後比較')
+            expect(x.locator('#result-verification h2')).to_have_text('6. 模擬対局の先後比較')
             expect(x.locator('#result-verification .result-checklist')).to_have_count(0)
             expect(x.locator('#result-verification')).not_to_contain_text('試験用の確認済み記録')
             expect(x.locator('#result-verification a')).to_have_attribute('href','https://github.com/imaeakira/mancala-basic-solved')

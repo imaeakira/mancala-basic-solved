@@ -57,8 +57,8 @@ test('adult level guide: advanced never uses the table; master uses confirmed wi
  const known={async actions(){return root.map(m=>({...m,value:m.hole===1||m.hole===5?1:null}))}};
  const unknown={async actions(){return root.map(m=>({...m,value:null}))}};
  assert.equal((await adultChooseOpponent(p,4,known)).move.hole,1);
- const fallback=await adultChooseOpponent(p,4,unknown),mid=await chooseMove(p,2,unreachableTable);
- assert.equal(fallback.exact,false);assert.equal(fallback.move.hole,mid.move.hole);
+ const fallback=await adultChooseOpponent(p,4,unknown),advanced=await adultChooseOpponent(p,3,unreachableTable);
+ assert.equal(fallback.exact,false);assert.equal(fallback.move.hole,advanced.move.hole);
  const noComparable={async actions(q){return key(q)===rootKey?root.map(m=>({...m,value:0})):moves(q).map(m=>({...m,value:null}))}};
  assert.equal((await adultChooseOpponent(p,4,noComparable)).move.hole,0);
  // Practice keeps the R17 shared level 4 (first legal losing move).

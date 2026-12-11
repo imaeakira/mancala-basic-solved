@@ -9,6 +9,7 @@ from decimal import Decimal
 from pathlib import Path
 from model import validate, sow, terminal, N6
 from reach_choice import read_reach_choice
+from reach_rules import read_reach_rules
 
 ROOT = Path(__file__).resolve().parents[1]
 LIMIT = 300_000
@@ -229,6 +230,8 @@ def build(inputs, verification):
     # synthetic fixtures (different starting stone counts) are not this census.
     if initial == 4 and maximum == 48:
         data['reach_choice'] = read_reach_choice(inputs/'reach_choice_r2/layers.tsv')
+        data['reach_rules'] = read_reach_rules(inputs/'reach_rules_r3', inputs/'reach_choice_r2/layers.tsv', data['reach_choice'])
+        del data['population'], data['layers']
     return data
 
 

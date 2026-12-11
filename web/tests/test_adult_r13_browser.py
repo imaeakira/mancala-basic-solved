@@ -78,32 +78,14 @@ def research_near_board(page, tag):
 
 
 def population(page, tag):
-    section=page.locator('#result-population');expect(section).to_be_visible()
-    expect(section).to_contain_text('130,544,865,161')
+    # R21 moves the aggregate to section 3; the detailed data is still tested
+    # against its source in test_adult_r13.py.
+    expect(page.locator('#result-population')).to_have_count(0)
+    section=page.locator('#result-heuristics .reach-choice-summary')
+    expect(section).to_contain_text('130,544,865,161局面')
     expect(section).to_contain_text('9.33%')
-    expect(section).to_contain_text('38.00%')
-    expect(section).to_contain_text('63.98%')
-    expect(section).to_contain_text('別の全規模の実装とは未照合')
-    expect(section.locator('.result-reachable-table tbody tr')).to_have_count(6)
-    rows=section.locator('.result-full-reach-table tbody tr')
-    expect(rows).to_have_count(49)
-    for row,expected in zip(rows.all(), PUBLICATION['reachable_all']['layers']):
-        cells=row.locator('th,td').all_text_contents()
-        assert cells[:3] == [f'{expected["stones"]}石', f'{expected["arrangements"]:,}', f'{expected["positions"]:,}'], cells
-        for actual,n,d in ((cells[3],expected['positions'],expected['arrangements']), (cells[4],expected['wins'],expected['positions'])):
-            if d==0: assert actual=='—',cells
-            else:
-                target=n/d*100
-                decimals=len(actual.rstrip('%').split('.')[-1]) if '.' in actual else 0
-                assert abs(float(actual.rstrip('%'))-target) <= 0.5*10**(-decimals)+1e-10, (cells,target)
-    if tag in ('pc','phone'):
-        shot(page,tag+'_reach_summary',section)
-    section.locator('.result-all-reachable > summary').click()
-    report=no_horizontal_scroll(section.locator('.result-full-reach-table'),page)
-    if tag in ('pc','phone'):
-        shot(page,tag+'_reach_layers',section.locator('.result-all-reachable'))
-    return report
-
+    if tag in ('pc','phone'): shot(page,tag+'_reach_summary',section)
+    return dict(total=PUBLICATION['reachable_all']['total']['positions'])
 
 def run():
     OUT.mkdir(parents=True,exist_ok=True)

@@ -5,7 +5,7 @@ import {readFile} from 'node:fs/promises';
 import {Table} from '../site/data.mjs';
 import {moves,terminal,sum,actionValue,moveKind} from '../site/model.mjs';
 import {kidChoose,kidActions,positionOutcome,hintAdvice,gentleMove} from '../site/kids-coach.mjs';
-import {shallow} from '../site/ai.mjs';
+import {shallow,advancedSearch} from '../site/ai.mjs';
 import {adultChooseOpponent} from '../site/app.mjs';
 const base=new URL('../site/',import.meta.url);
 const fetcher=async(url,opt={})=>{let b;try{b=await readFile(new URL(url,base))}catch{return new Response('',{status:404})}const m=new Headers(opt.headers).get('Range')?.match(/bytes=(\d+)-(\d+)/);if(!m)return new Response(b,{headers:{'Content-Length':String(b.length)}});const a=+m[1],z=+m[2];return new Response(b.subarray(a,z+1),{status:206,headers:{'Content-Range':`bytes ${a}-${z}/${b.length}`}})};
@@ -35,7 +35,7 @@ test('R28 real table: teacher and adult master match on wins, all losses, and un
  // Table.actions always returns one row per legal move, even on I/O failure.
  const board=Array(12).fill(3),off={actions:async p=>moves(p).map(m=>({...m,value:null,reason:'test offline'})),lookup:async()=>({value:null})};
  const partial={actions:async p=>moves(p).map((m,i)=>({...m,value:i===0?null:0}))};
- for(const reader of [off,partial]){const r=await kidChoose(board,4,reader,rng(123)),adult=await adultChooseOpponent(board,4,reader,rng(123));assert.deepEqual(r,adult);assert.equal(r.exact,false);assert.deepEqual(r.move,shallow(board));}
+ for(const reader of [off,partial]){const r=await kidChoose(board,4,reader,rng(123)),adult=await adultChooseOpponent(board,4,reader,rng(123));assert.deepEqual(r,adult);assert.equal(r.exact,false);assert.deepEqual(r.move,advancedSearch(board).move);assert.match(r.note,/上級の読みで代行/);}
  // If at least one winning action is certified, it takes priority over unknowns.
  const mixed={actions:async p=>moves(p).map((m,i)=>({...m,value:i===1?1:null}))};
  const r=await kidChoose(board,4,mixed,rng(44));assert.deepEqual(r,await adultChooseOpponent(board,4,mixed,rng(44)));assert.equal(r.exact,true);assert.equal(r.move.hole,1);

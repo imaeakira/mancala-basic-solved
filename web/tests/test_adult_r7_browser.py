@@ -72,12 +72,12 @@ def run():
     def order(p,expected):
         # Compare actual browser coordinates, not element order or only labels.
         r=p.evaluate('''()=>{const row=els=>[...els].sort((a,b)=>a.getBoundingClientRect().left-b.getBoundingClientRect().left);
-          const pit=side=>row(document.querySelectorAll('.board .pit[data-player="'+side+'"]')).map(x=>[+x.dataset.hole,+x.dataset.count,x.getBoundingClientRect().top]);
-          const inputs=side=>row(document.querySelectorAll('.board-editor .edit-'+side+' input')).map(x=>[+x.dataset.boardIndex,+x.value,x.getBoundingClientRect().top]);
+          const pit=side=>row(document.querySelectorAll('.board .pit[data-player="'+side+'"]')).map(x=>[+x.dataset.number,+x.dataset.count,x.getBoundingClientRect().top]);
+          const inputs=side=>row(document.querySelectorAll('.board-editor .edit-'+side+' input')).map(x=>[+x.dataset.boardNumber,+x.value,x.getBoundingClientRect().top]);
           return {top:pit(1),bottom:pit(0),editTop:inputs('top'),editBottom:inputs('bottom'),noOverflow:document.documentElement.scrollWidth<=innerWidth}}''')
         assert r['noOverflow'] and r['top'][0][2]<r['bottom'][0][2] and r['editTop'][0][2]<r['editBottom'][0][2],r
         for k,ek,inds in [('top','editTop',list(range(11,5,-1))),('bottom','editBottom',list(range(6)))]:
-            assert [x[0] for x in r[k]]==[i%6 for i in inds] and [x[0] for x in r[ek]]==inds,r
+            assert [x[0] for x in r[k]]==[i+1 if i<6 else i+2 for i in inds] and [x[0] for x in r[ek]]==[i+1 if i<6 else i+2 for i in inds],r
             assert [x[1] for x in r[k]]==[expected[i] for i in inds]==[x[1] for x in r[ek]],r
         return r
     try:
@@ -116,7 +116,7 @@ def run():
                 for side,values in [('top',opp[::-1]),('bottom',a)]:
                     for field,v in zip(p.locator('.edit-'+side+' input').all(),values):field.fill(str(v))
                 p.get_by_role('button',name='この盤面を調べる').click();expect(p.get_by_text('編集した局面です。')).to_be_visible();order(p,a+opp)
-                p.get_by_role('button',name='手番を交換').click();order(p,opp+a);p.get_by_role('button',name='手番を交換').click();order(p,a+opp)
+                p.get_by_role('button',name='手番を交換').click();order(p,a+opp);p.get_by_role('button',name='手番を交換').click();order(p,a+opp)
                 p.get_by_label('相手の穴13番',exact=True).fill('49');p.get_by_role('button',name='この盤面を調べる').click();expect(p.get_by_text('合計48以下にしてください')).to_be_visible();p.get_by_label('相手の穴13番',exact=True).fill('5');p.get_by_role('button',name='この盤面を調べる').click();order(p,a+opp)
                 p.evaluate('window.scrollTo(0,0)');p.screenshot(path=str(OUT/(name+'_editor_full.png')),full_page=True);p.locator('.board-editor').scroll_into_view_if_needed();p.screenshot(path=str(OUT/(name+'_editor_view.png')));p.close();print(f'PASS {name}: physical editor order, 12 values, swap, validation, no overflow',flush=True)
             assert not errors,errors;assert all(x.startswith(url) or x.startswith(('about:','data:','blob:')) for x in requests),requests;assert not any('kids' in x or x.endswith('/index.html') for x in requests),requests;b.close()

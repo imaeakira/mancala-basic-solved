@@ -51,7 +51,7 @@ def check_match(page, tag):
     expect(guide.locator('li')).to_have_count(5)
     for i, fragment in enumerate(('同じ確率','連続手を優先','4手先','最大8手先','相手の負け手の割合')):
         expect(guide.locator('li').nth(i)).to_contain_text(fragment)
-    expect(guide).to_contain_text('中級の読みで代行')
+    expect(guide).to_contain_text('上級の読み（最大8手先）で代行')
     expect(guide).to_contain_text('盤面の一様抽出ではありません')
     if tag in ('pc','phone'):
         shot(page,tag+'_levels',guide)
@@ -127,31 +127,15 @@ def check_results(page,tag):
     opening.get_by_label('探索範囲').select_option('all');opening.get_by_role('button',name='範囲を切り替える').click()
     assert opening.locator('.result-branch:enabled').count()==opening.locator('.result-branch').count()
     end=page.locator('#result-endgame');chart=end.locator('.endgame-chart');expect(chart).to_be_visible()
-    rows=[r for r in DATA['endgame'] if r[1]]
-    expect(chart.locator('.endgame-chart-row')).to_have_count(len(rows))
-    for r in rows:
-        row=chart.locator(f'[data-stones="{r[0]}"]')
-        expect(row.locator('.endgame-row-title')).to_contain_text(f'全 {r[1]:,}局面')
-        assert row.locator('.endgame-value').evaluate_all('xs=>xs.map(x=>+x.dataset.count)')==r[4:7]
-        for i,k in enumerate((4,5,6)):
-            v=row.locator('.endgame-value').nth(i)
-            expect(v.locator('strong')).to_have_text(f'{r[k]/r[1]*100:.1f}%')
-            expect(v.locator('small')).to_have_text(f'{r[k]:,}局面')
-            assert abs(float(row.locator('.endgame-bar span').nth(i).evaluate('e=>parseFloat(e.style.width)'))-100*r[k]/r[1])<0.001
-        assert wait_predicate(lambda: row.evaluate('e=>e.scrollWidth<=e.clientWidth+1'))
-    page.wait_for_function('document.documentElement.scrollWidth<=innerWidth')
+    from adult_r21_support import check_rules_table, check_rule_chart
+    check_rule_chart(end,DATA,all_layers=(tag=="pc"))
     if tag in ('pc','phone'):
         shot(page,tag+'_endgame_chart',chart)
-        shot(page,tag+'_endgame_last',chart.locator('.endgame-chart-row').last)
-    expect(end.locator('.endgame-detail')).not_to_have_attribute('open','')
-    end.locator('.endgame-detail > summary').click();expect(end.locator('.result-endgame-table')).to_be_visible()
-    expect(end.locator('.result-endgame-table tbody tr')).to_have_count(len(rows))
-    assert end.locator('.result-endgame-table').evaluate('t=>t.parentElement.scrollHeight<=t.parentElement.clientHeight+1')
-    pop=page.locator('#result-population');expect(pop).to_contain_text('その局面で次に石を配る側');expect(pop).to_contain_text('先手とは限りません')
-    expect(pop.locator('.result-lead')).to_contain_text('130,544,865,161')
-    expect(pop.locator('.result-lead')).to_contain_text('63.98%')
-    if tag in ('pc','phone'):
-        shot(page,tag+'_turn_side',pop)
+    check_rules_table(end,DATA)
+    assert wait_predicate(lambda: end.locator('.result-endgame-table').evaluate('t=>t.parentElement.scrollHeight<=t.parentElement.clientHeight+1'))
+    pop=page.locator('#result-heuristics .reach-choice-summary');expect(pop).to_contain_text('その局面で次に石を配る側');expect(pop).to_contain_text('先手とは限りません')
+    expect(pop).to_contain_text('130,544,865,161局面');expect(page.locator('#result-population')).to_have_count(0)
+    if tag in ('pc','phone'):shot(page,tag+'_turn_side',pop)
     print('PASS',tag,'both winning branches, opponent replies, all-mode, endgame graph counts/rates/widths, turn-side explanation',flush=True)
 
 

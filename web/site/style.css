@@ -31,7 +31,7 @@
 .match-explanation summary{cursor:pointer;font-weight:700}
 .match-explanation p{margin:12px 0 0}
 .game-stage{scroll-margin-top:8px}
-.puzzle-host{max-width:1100px;margin-inline:auto}
+.puzzle-host{max-width:none;margin-inline:auto}
 .puzzle-navigation{margin-top:10px}
 .puzzle-evaluation{font-weight:700;margin:9px 0}
 .puzzle-unavailable{border-left:3px solid #a87945;padding-left:9px}
@@ -62,7 +62,7 @@
 /* R4 — original walnut-and-paper study, numeric data never conveyed by colour alone. */
 .puzzle-hints{padding:14px}
 .puzzle-hints>p{margin-inline:5px;overflow-wrap:anywhere}
-.results-host{max-width:1100px;margin-inline:auto;gap:18px}
+.results-host{max-width:none;margin-inline:auto;gap:18px}
 .result-index{display:flex;flex-wrap:wrap;gap:6px;padding:5px 0}
 .result-index button{font-size:13px;min-height:38px;background:#e6ece2}
 .result-section{padding:24px;scroll-margin-top:10px;min-width:0;overflow-wrap:anywhere}
@@ -266,7 +266,7 @@ body[data-tab=play] .match-controls{margin-bottom:8px}
  body[data-tab=research] .action .small{font-size:10px}
  body[data-tab=research] .actions{gap:5px}
  body[data-tab=research] .panel>p{margin-bottom:6px}
- .puzzle-host{max-width:1100px}
+ .puzzle-host{max-width:none}
 }
 @media(max-width:650px){
  .view-heading{gap:2px 12px;margin:0 5px 6px;padding:0}
@@ -660,7 +660,7 @@ body[data-tab=puzzles] .puzzle-stage .board{margin-block:5px 13px}
 #result-heuristics .result-rate-label strong:first-child{min-width:0;overflow-wrap:anywhere}
 #result-heuristics .result-rate-row .small{overflow-wrap:anywhere}
 #result-heuristics .result-number-picker{margin:8px 0 12px}
-#result-heuristics .result-number-picker button:last-child{width:auto;font-size:14px;padding:4px 10px}
+.result-number-picker button.result-all-layers{width:auto;font-size:14px;padding:4px 10px}
 .reach-choice-fact{margin:6px 0}
 .reach-choice-layers .result-table-scroll,.reach-choice-distribution .result-table-scroll{max-height:none}
 .reach-choice-layers .result-trend,.reach-choice-hist{table-layout:fixed;width:100%;min-width:0}
@@ -688,11 +688,10 @@ body[data-tab=puzzles] .puzzle-stage .board{margin-block:5px 13px}
 }
 @media(max-width:650px){nav button{white-space:nowrap}}
 @media(min-width:600px) and (max-height:500px) and (orientation:landscape){body nav button{font-size:clamp(11px,1.85vw,14px)}}
-/* On larger screens, let the two board sections use the same available width
-   and inline spacing as a match; keep all other article sections at 1100px. */
+/* All article sections share the available width; the board sections retain match spacing. */
 @media(min-width:651px){
  .results-host{max-width:none}
- .results-host>:not(#result-opening,#result-mistakes){width:100%;max-width:1100px;margin-inline:auto}
+ .results-host>*{width:100%;max-width:none;margin-inline:auto}
 }
 @media(min-width:651px) and (min-height:501px){
  :root{--match-panel-inline:19px;--match-stage-inline:15px}
@@ -705,4 +704,28 @@ body[data-tab=puzzles] .puzzle-stage .board{margin-block:5px 13px}
 }
 @media(min-width:651px) and (max-width:900px) and (min-height:501px){
  :root{--match-panel-inline:16px;--match-stage-inline:16px}
+}
+/* R21: every tab takes the same available main width. */
+.puzzle-host,.results-host,.results-host>*{width:100%;max-width:none;margin-inline:auto;min-width:0}
+#result-endgame .result-rate-label strong:first-child{min-width:0;overflow-wrap:anywhere}
+#result-endgame .result-rate-row .small{overflow-wrap:anywhere}
+#result-endgame .result-endgame-table{width:100%;table-layout:fixed;min-width:0}
+#result-endgame .result-endgame-table :is(td,th){min-width:0;white-space:normal;overflow-wrap:anywhere;word-break:normal}
+#result-endgame .rule-effect,#result-endgame .rule-limits{display:grid;gap:8px;min-width:0}
+#result-endgame .rule-example{min-width:0}
+@media(max-width:650px){#result-endgame .result-endgame-table :is(td,th){padding:4px 2px;font-size:10px}#result-endgame .endgame-value strong{font-size:12px}#result-endgame .endgame-value small{overflow-wrap:anywhere}}
+
+/* Keep all counts readable on a phone rather than squeezing six wide cells. */
+@media(max-width:520px){
+ #result-endgame .result-endgame-table,#result-endgame .result-endgame-table tbody{display:block;width:100%}
+ #result-endgame .result-endgame-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ #result-endgame .result-endgame-table tbody tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:6px;border-bottom:1px solid var(--line)}
+ #result-endgame .result-endgame-table tbody :is(td,th){display:block;text-align:left;font-size:12px;padding:4px;min-width:0}
+ #result-endgame .result-endgame-table tbody :is(td,th):nth-child(1){font-weight:700}
+ #result-endgame .result-endgame-table tbody td:nth-child(n+2)::before{display:block;color:var(--muted);font-weight:600;font-size:11px}
+ #result-endgame .result-endgame-table tbody td:nth-child(2)::before{content:'局面数'}
+ #result-endgame .result-endgame-table tbody td:nth-child(3)::before{content:'規則1'}
+ #result-endgame .result-endgame-table tbody td:nth-child(4)::before{content:'規則2'}
+ #result-endgame .result-endgame-table tbody td:nth-child(5)::before{content:'絞れない'}
+ #result-endgame .result-endgame-table tbody td:nth-child(6)::before{content:'規則2で最善手のみ'}
 }

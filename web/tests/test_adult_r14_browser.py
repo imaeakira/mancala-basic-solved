@@ -22,10 +22,10 @@ def expected_ring(board, goals):
     return list(board[:6]) + [goals[0]] + list(board[6:]) + [goals[1]]
 
 
-def step(board, goals, hole):
+def step(board, goals, turn, hole):
     child, same, _, added = sow(board, hole)
     g = [goals[0]+added[0], goals[1]+added[1]]
-    return child, g if same else g[::-1]
+    return child, g if same else g[::-1], turn if same else 1-turn
 
 
 def ring(board):
@@ -34,11 +34,14 @@ def ring(board):
 
 
 def check(page, position, label, geometry=True):
-    pits, goals = position
+    pits, goals, turn = position
+    if turn:
+        pits=pits[6:]+pits[:6];goals=goals[::-1]
     board = page.locator('.research-free-board .board')
     expect(board).not_to_have_class(re.compile('sowing'))
     expect(board.locator('.bottom-goal')).to_have_attribute('data-count', str(goals[0]))
     expect(board.locator('.top-goal')).to_have_attribute('data-count', str(goals[1]))
+    expect(board.locator('.rowlabel.'+('top' if turn else 'bottom')+' .seat-light')).to_have_class(re.compile('lit'))
     assert ring(board) == expected_ring(pits, goals), (label, ring(board), position)
     # Check the reconstructed board after the asynchronous table response too.
     expect(page.locator('.research-free-actions .research-action-summary')).to_be_visible(timeout=20000)
@@ -48,6 +51,7 @@ def check(page, position, label, geometry=True):
     assert len(slots)==14 and all(a==b==c for a,b,c in slots), (label,slots)
     expect(page.locator('.research-free-board .meta')).to_contain_text(f'盤上 {sum(pits)}石')
     if geometry:
+        page.mouse.move(0,0)
         page.evaluate('scrollTo(0,0)')
         entry_geometry(page, 'research')
     print('PASS', label, 'board', sum(pits), 'goal7/14', goals, 'total', sum(ring(board)), flush=True)
@@ -60,7 +64,7 @@ def shot(page, name, target=None):
 
 
 def free_board(page, tag, animated):
-    root = (INITIAL, [0,0])
+    root = (INITIAL, [0,0],0)
     check(page, root, tag+' root')
     board = page.locator('.research-free-board .board')
     speed = page.get_by_label('演出の速さ')
@@ -90,11 +94,11 @@ def free_board(page, tag, animated):
     thaw(page)
     check(page,two,tag+' after 3 → 6 (turn changes)')
     assert two[1]==[0,2] and sum(two[0])==46
-    expect(page.locator('.research-free-board .note').first).to_contain_text('手番が移った')
+    expect(page.locator('.research-free-board .note').first).to_contain_text('手番が移りました')
     if tag!='reduced': shot(page,tag+'_free_after3_6')
     speed.select_option('instant')
     three=step(*two,5)
-    board.locator('[data-number="6"]').click()
+    board.locator('[data-number="13"]').click()
     check(page,three,tag+' third move')
     assert all(three[1])
     undo=page.get_by_role('button',name='1手戻す',exact=True)
@@ -103,19 +107,19 @@ def free_board(page, tag, animated):
     expect(undo).to_be_disabled()
     board.locator('[data-number="3"]').click();check(page,one,tag+' again')
     page.get_by_role('button',name='手番を交換',exact=True).click()
-    check(page,(one[0][6:]+one[0][:6],one[1][::-1]),tag+' manual exchange')
+    check(page,(one[0][6:]+one[0][:6],one[1][::-1],1),tag+' manual exchange')
     expect(undo).to_be_disabled()
     page.locator('.board-editor [data-board-index="0"]').fill('1')
     page.get_by_role('button',name='この盤面を調べる',exact=True).click()
     edited=list(one[0][6:]+one[0][:6]);edited[0]=1
-    check(page,(edited,[0,0]),tag+' edit')
+    check(page,(edited,[0,0],1),tag+' edit')
     page.get_by_role('button',name='初期盤面',exact=True).click();check(page,root,tag+' reset')
     board.locator('[data-number="3"]').click();check(page,one,tag+' before sample')
     page.get_by_role('button',name='練習用の盤面',exact=True).click()
     expect(page.locator('.research-position-value')).to_have_text('手番側：勝ち')
     selected=ring(board);pits=selected[:6]+selected[7:13]
     assert 12<=sum(pits)<=20
-    check(page,(pits,[0,0]),tag+' practice reset')
+    check(page,(pits,[0,0],0),tag+' practice reset')
     expect(page.locator('.research-position-value')).to_have_text('手番側：勝ち')
     page.get_by_role('button',name='手順探索',exact=True).click()
     tree=page.locator('.tree-view');expect(tree).to_have_attribute('data-depth','0')
@@ -149,7 +153,7 @@ def notes_and_numbers(page,tag):
 def imports_from_results(page, tag):
     # These routes know the owners of existing goal stones; preserve them when
     # normalizing the board to the side to move in the free-board tab.
-    two = step(*step(INITIAL,[0,0],2),5)
+    two = step(*step(INITIAL,[0,0],0,2),5)
     def choose():
         go(page,'results')
         page.locator('#result-first').get_by_role('button',name='3 → 6 先手 勝ち',exact=True).click()
@@ -163,7 +167,7 @@ def imports_from_results(page, tag):
     page.get_by_role('button',name='この局面を編集する',exact=True).click()
     check(page,two,tag+' imported puzzle study')
     page.get_by_role('button',name='初期盤面',exact=True).click()
-    check(page,(INITIAL,[0,0]),tag+' reset imported result')
+    check(page,(INITIAL,[0,0],0),tag+' reset imported result')
 
 
 def run():

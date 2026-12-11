@@ -130,17 +130,16 @@ def run():
             expect(p.locator('.puzzle-history span').first).to_contain_text('2番')
             # Wait for the automatic reply or terminal, not an arbitrary delay.
             p.wait_for_function("()=>document.querySelector('.puzzle-stage.finished')||document.querySelector('.puzzle-stage .board .pit:enabled')",timeout=20000)
-            before=snap(p,history='.puzzle-history');verdict=p.locator('.puzzle-host .status').first.inner_text()
-            p.get_by_label('難度').select_option('2')
-            assert snap(p,history='.puzzle-history')==before and p.locator('.puzzle-host .status').first.inner_text()==verdict
-            expect(p.get_by_label('難度')).to_have_value('2');expect(p.locator('.puzzle-stage')).to_have_attribute('data-problem-id','L1-0001')
-            button(p,'もう一度').click();expect(p.locator('.puzzle-stage')).to_have_attribute('data-problem-id','L1-0001')
-            expect(p.get_by_label('難度')).to_have_value('2')
             questions=json.loads((ROOT/'site/content/puzzles.json').read_text(encoding='utf-8'))['puzzles']
-            next_id=next(q['id'] for q in questions if q['level']==2)
-            button(p,'次の問題').click();expect(p.locator('.puzzle-stage')).to_have_attribute('data-problem-id',next_id)
+            group=[q for q in questions if q['level']==2]
+            p.get_by_label('問題の難度').select_option('2')
+            expect(p.locator('.puzzle-stage')).to_have_attribute('data-problem-id',group[0]['id'])
+            expect(p.get_by_label('問題の難度')).to_have_value('2')
             expect(p.locator('.puzzle-history')).to_contain_text('まだ手を選んでいません')
-            print('PASS puzzle difficulty stages only; retry same, next applies',flush=True)
+            button(p,'もう一度').click();expect(p.locator('.puzzle-stage')).to_have_attribute('data-problem-id',group[0]['id'])
+            button(p,'次の問題').click();expect(p.locator('.puzzle-stage')).to_have_attribute('data-problem-id',group[1]['id'])
+            expect(p.locator('.puzzle-history')).to_contain_text('まだ手を選んでいません')
+            print('PASS puzzle difficulty applies immediately; retry same, next advances',flush=True)
             go(p,'research');button(p,'手順探索').click()
             expect(p.locator('.actions button').first).to_be_enabled()
             p.locator('.actions button').first.click();expect(p.get_by_text('深さ 1手',exact=False)).to_be_visible()
