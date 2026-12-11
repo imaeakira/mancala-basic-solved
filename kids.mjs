@@ -1,6 +1,6 @@
 import {terminal,moves} from './model.mjs';
 import {Table} from './data.mjs';
-import {chooseMove,shallow} from './ai.mjs';
+import {chooseMove,shallow,advancedFallback} from './ai.mjs';
 import {DATA_BASE,FALLBACK_BASE,FALLBACK_MAX,FALLBACK_SPARSE_MIN,EARLY_BASE,EARLY_MIN} from './config.mjs';
 import {fixedRing,fixedSlot,boardNumber,holeNumber,openingPathNumbers,SHOP_KINDS,planMove,confirmedHints,loadProgress,saveProgress,awardBadge,starCount,LESSONS,recordWin,recordChallenge,rememberMistake,forgetMistake,lastLanding,kidMotionStep,AVATAR_IDS,BOARD_THEMES,STONE_THEMES,SHOP_ITEMS,ownedChoices,spendableStars,buyItem,winReward,canBuy,itemUnlocked,feedPet,growthStage,GROWTH_MAX,GROWTH_NAMES,GROWTH_THRESHOLDS,FAVORITE_FOOD,FREE_AVATARS,availableAvatars,conditionLabel,growPet,foodPoints,exportProgress,parseProgress,rewardPractice,COUNTING_QUESTIONS,sortedShopItems,appearanceStage,setAppearance,teacherUnlocked,roundCredit,claimRoundWin,latestWinningTurn,loadRound,saveRound,clearRound,documentedOpeningOutcome,bundledTableDescription} from './kids-core.mjs';
 import {openingSide,openingTwoProof,kidActions,kidChoose,hintAdvice,reviewEvidence,dayKey,dailyIndex,TIPS,tipQuestion,stonesLeft,chooseStartSide,openingMessage,positionOutcome,chanceHoles,moveComment,ruleRecap,notebookEvidence,reviewContinuation,openingLessonNode,openingLessonNext,exactRuleCue,tipCertifiedReply,OPENING_FACTS,teacherWarning,ruleHint} from './kids-coach.mjs';
@@ -183,7 +183,7 @@ function startGame(level,n,options){
   const analysis=o.level===4?getAnalysis():null;
   await wait(reduceMotion.matches||progress.speed==='instant'?30:300);if(!active(token))return;
   let chosen;const thinking=setTimeout(()=>{if(active(token)){ui.top.node.classList.add('opponent-thinking');ui.top.set(true,'かんがえているよ…')}},WAIT_NOTICE_MS);
-  try{chosen=await kidChoose(g.board,o.level,table,Math.random)}catch{chosen={move:shallow(g.board),exact:false}}
+  try{chosen=await kidChoose(g.board,o.level,table,Math.random)}catch{chosen=o.level===4?advancedFallback(g.board):{move:shallow(g.board),exact:false}}
   finally{clearTimeout(thinking);ui.top.node.classList.remove('opponent-thinking');ui.top.set(true,`いまの ばん・あと ${stonesLeft(g.board,g.turn,1)}こ`)}
   if(!active(token))return;if(!chosen.move)return;
   if(o.level===4){ui.section.dispatchEvent(new Event(chosen.exact?'kid-exact':'kid-approximate'));if(!chosen.exact&&!challenge)hintNote.textContent=TEACHER_OFFLINE;}
@@ -645,7 +645,7 @@ function parent(){
    ['まめ','初心者向け。相手が勝ちやすそうな手を選ぶことがあります。勝利を保証するものではありません。'],
    ['ぽこ','もう一度自分の番になる手が好き。少し先の手も考えます。'],
    ['こはく','ぽこより先を読んで手を選びます。'],
-   [secretName(),'こはくに勝つと出会えます。大人向けの達人と同じく勝敗表を使い、勝つ手を逃しません。全手が負けなら、手番を渡した直後の相手の負け手の割合が最大の手を優先します。最善手が確認できず未確認の手がある時は4手先までの読みで代行するため、間違えることもあります。']]),
+   [secretName(),'こはくに勝つと出会えます。大人向けの達人と同じく勝敗表を使い、勝つ手を逃しません。全手が負けなら、手番を渡した直後の相手の負け手の割合が最大の手を優先します。最善手が確認できず未確認の手がある時は最大8手先までの読みで代行するため、間違えることもあります。']]),
    para('隠れた相手が勝敗表を使って手を選ぶ時は、次の組み合わせでは勝てません。勝利の星を隠して知らせます。データを読めない時は説明を切り替え、その対局で勝った場合も通常どおり星がもらえます。'),
    list(['各穴1・2・4個：相手から（後手）','各穴3個：自分から（先手）']),
    para('反対の手番には勝つ道があります。くじを選ぶ時にも知らせます。')),
