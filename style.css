@@ -82,7 +82,7 @@
 .result-branch:disabled strong{font-weight:600}
 .result-path{font-size:16px;font-weight:750;margin:12px 0 6px}
 .result-board-stage{background:radial-gradient(ellipse at 50% 0,#49614c,#213d34 78%);padding:17px 14px 21px;border-radius:13px;margin:12px 0 15px;min-width:0}
-.result-board-stage .board{margin:0 auto;max-width:930px}
+.result-board-stage .board{margin:0 auto}
 .result-board-stage .board button:disabled{opacity:1}
 .result-section .controls label{min-width:0;max-width:100%}
 .result-section select{max-width:100%}
@@ -145,8 +145,8 @@ body[data-tab=play] .game-columns>.stack:first-child>.panel:first-child{padding-
 body[data-tab=play] .match-controls{margin-bottom:8px}
 @media (min-width:901px) and (max-height:760px){
  body[data-tab=play] .game-stage{padding-block:10px 8px}
- body[data-tab=play] .game-stage .board{max-width:900px;margin:7px auto 15px;gap:5px;padding:9px 12px 12px;grid-template-rows:auto repeat(2,clamp(76px,15vh,108px)) auto}
- body[data-tab=play] .game-stage .pit{aspect-ratio:auto;max-height:none}
+ :is(body[data-tab=play] .game-stage,.result-board-stage) .board{max-width:900px;margin:7px auto 15px;gap:5px;padding:9px 12px 12px;grid-template-rows:auto repeat(2,clamp(76px,15vh,108px)) auto}
+ :is(body[data-tab=play] .game-stage,.result-board-stage) .pit{aspect-ratio:auto;max-height:none}
  body[data-tab=play] .game-event{margin-top:4px}
 }
 @media(max-width:650px){
@@ -187,12 +187,12 @@ body[data-tab=play] .match-controls{margin-bottom:8px}
  body[data-tab=play] .match-meta strong{font-size:14px}
  body[data-tab=play] .match-meta>span{font-size:11px}
  body[data-tab=play] .game-event{margin-top:2px;min-height:20px}
- body[data-tab=play] .game-stage .board{margin:4px 0 12px;gap:4px;padding:6px 7px 9px;grid-template-columns:.86fr repeat(6,minmax(44px,1fr)) .86fr;grid-template-rows:auto repeat(2,clamp(52px,calc(25vh - 38px),72px)) auto}
- body[data-tab=play] .game-stage .pit{min-height:0;max-height:none;aspect-ratio:auto}
- body[data-tab=play] .game-stage .rowlabel{font-size:11px;line-height:1.15}
- body[data-tab=play] .game-stage .direction{font-size:13px}
- body[data-tab=play] .game-stage .pit .count,body[data-tab=play] .game-stage .goal .count{font-size:13px;padding:2px 3px;bottom:4px}
- body[data-tab=play] .game-stage .pit .num{top:4px;font-size:10px}
+ :is(body[data-tab=play] .game-stage,.result-board-stage) .board{margin:4px 0 12px;gap:4px;padding:6px 7px 9px;grid-template-columns:.86fr repeat(6,minmax(44px,1fr)) .86fr;grid-template-rows:auto repeat(2,clamp(52px,calc(25vh - 38px),72px)) auto}
+ :is(body[data-tab=play] .game-stage,.result-board-stage) .pit{min-height:0;max-height:none;aspect-ratio:auto}
+ :is(body[data-tab=play] .game-stage,.result-board-stage) .rowlabel{font-size:11px;line-height:1.15}
+ :is(body[data-tab=play] .game-stage,.result-board-stage) .direction{font-size:13px}
+ :is(body[data-tab=play] .game-stage,.result-board-stage) .pit .count,:is(body[data-tab=play] .game-stage,.result-board-stage) .goal .count{font-size:13px;padding:2px 3px;bottom:4px}
+ :is(body[data-tab=play] .game-stage,.result-board-stage) .pit .num{top:4px;font-size:10px}
  body[data-tab=play] .game-stage .motion-strip{min-height:34px;font-size:11px}
  body[data-tab=play] .game-stage .stage-key{margin-top:2px;padding-top:3px;line-height:1.25}
 }
@@ -254,12 +254,10 @@ body[data-tab=play] .match-controls{margin-bottom:8px}
 .result-section{scroll-margin-top:8px}
 .result-section>h2{font-size:23px;line-height:1.35}
 .result-section>.eyebrow{display:none}
-.result-board-stage .board{grid-template-rows:auto repeat(2,88px) auto}
-.result-board-stage .pit{aspect-ratio:auto;min-height:60px}
 .result-table-scroll{max-height:min(430px,70svh)}
 @media(min-width:901px) and (max-height:760px){
- body:not([data-tab=play]) .board{grid-template-rows:auto repeat(2,82px) auto;gap:5px;padding:8px 10px 11px}
- body:not([data-tab=play]) .pit{aspect-ratio:auto;min-height:64px;max-height:none}
+ body:not([data-tab=play],[data-tab=results]) .board{grid-template-rows:auto repeat(2,82px) auto;gap:5px;padding:8px 10px 11px}
+ body:not([data-tab=play],[data-tab=results]) .pit{aspect-ratio:auto;min-height:64px;max-height:none}
  body:not([data-tab=play]) .game-stage{padding-block:9px 7px}
  body:not([data-tab=play]) .game-stage .board{max-width:900px;margin:7px auto 14px}
  body:not([data-tab=play]) .game-event{margin-top:4px}
@@ -283,8 +281,6 @@ body[data-tab=play] .match-controls{margin-bottom:8px}
  .lesson-controls{gap:5px}
  .lesson-controls button{padding-inline:9px}
  .result-section>h2{font-size:20px}
- .result-board-stage .board{grid-template-rows:auto repeat(2,70px) auto}
- .result-board-stage .pit{min-height:70px}
  .puzzle-primary>.controls{margin-block:6px}
  .puzzle-primary>.controls button{padding-inline:8px}
 }
@@ -330,10 +326,10 @@ body[data-tab=play] .match-controls{margin-bottom:8px}
 /* A low landscape viewport has room beside the board, not above it. */
 @media(min-width:600px) and (max-height:500px) and (orientation:landscape){
  body:not([data-tab=results]) .view-heading{position:absolute;width:1px;height:1px;padding:0;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
- body:not([data-tab=play]) .board{grid-template-rows:auto repeat(2,clamp(46px,calc(25vh - 38px),60px)) auto;gap:4px;padding:5px 6px 8px}
- body:not([data-tab=play]) .pit{min-height:44px;max-height:none;aspect-ratio:auto}
- body:not([data-tab=play]) .rowlabel{font-size:10px;line-height:1.1}
- body:not([data-tab=play]) .direction{font-size:12px}
+ body:not([data-tab=play],[data-tab=results]) .board{grid-template-rows:auto repeat(2,clamp(46px,calc(25vh - 38px),60px)) auto;gap:4px;padding:5px 6px 8px}
+ body:not([data-tab=play],[data-tab=results]) .pit{min-height:44px;max-height:none;aspect-ratio:auto}
+ body:not([data-tab=play],[data-tab=results]) .rowlabel{font-size:10px;line-height:1.1}
+ body:not([data-tab=play],[data-tab=results]) .direction{font-size:12px}
  body:not([data-tab=play]) .game-stage{padding:6px}
  body:not([data-tab=play]) .game-stage .board{margin:4px 0 11px}
  body:not([data-tab=play]) .panel{padding:6px}
@@ -598,9 +594,9 @@ body[data-tab=puzzles] .puzzle-stage .board{margin-block:5px 13px}
  body[data-tab=play] .match-heading{position:absolute;width:1px;height:1px;padding:0;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
  body[data-tab=play] .game-columns>.stack:first-child>.panel:first-child{display:flex;flex-direction:column;padding:4px}
  body[data-tab=play] .game-columns>.stack:first-child>.panel:first-child>.game-stage{order:-1;margin-bottom:8px;padding:4px}
- body[data-tab=play] .game-stage .board{margin:4px 0 10px;gap:3px;padding:5px 6px 8px;grid-template-rows:auto repeat(2,50px) auto;grid-template-columns:24px repeat(6,minmax(0,1fr)) 24px}
- body[data-tab=play] .game-stage .pit{min-height:44px;max-height:none;aspect-ratio:auto}
- body[data-tab=play] .game-stage .rowlabel{font-size:10px;line-height:1.1}
+ :is(body[data-tab=play] .game-stage,.result-board-stage) .board{margin:4px 0 10px;gap:3px;padding:5px 6px 8px;grid-template-rows:auto repeat(2,50px) auto;grid-template-columns:24px repeat(6,minmax(0,1fr)) 24px}
+ :is(body[data-tab=play] .game-stage,.result-board-stage) .pit{min-height:44px;max-height:none;aspect-ratio:auto}
+ :is(body[data-tab=play] .game-stage,.result-board-stage) .rowlabel{font-size:10px;line-height:1.1}
  body[data-tab=play] .game-event{margin-top:2px;min-height:20px}
 }
 /* R17: the landscape difficulty control must stay inside its own grid track.
@@ -675,4 +671,38 @@ body[data-tab=puzzles] .puzzle-stage .board{margin-block:5px 13px}
  .reach-choice-layers .result-trend th:last-child{width:20%}
  .reach-choice-layers .result-trend th,.reach-choice-layers .result-trend td,.reach-choice-hist th,.reach-choice-hist td{font-size:11px;padding:5px 2px}
  .reach-choice-hist th:nth-child(3){width:40%}
+}
+
+/* R20: result boards use boardView and the same match-size rules above.
+   Only the surrounding article keeps its own spacing. */
+.result-board-stage{border:1px solid #203b31}
+@media(max-width:650px){
+ .result-board-stage{padding-inline:4px}
+ .result-board-stage .board{margin-inline:-4px}
+}
+@media(max-width:349px){
+ .result-board-stage{padding-inline:2px;margin-inline:-5px}
+}
+@media(min-width:600px) and (max-height:500px) and (orientation:landscape){
+ .result-board-stage{max-width:calc(100% - clamp(132px,22vw,190px) - 8px);margin-inline:auto;padding-inline:7px}
+}
+@media(max-width:650px){nav button{white-space:nowrap}}
+@media(min-width:600px) and (max-height:500px) and (orientation:landscape){body nav button{font-size:clamp(11px,1.85vw,14px)}}
+/* On larger screens, let the two board sections use the same available width
+   and inline spacing as a match; keep all other article sections at 1100px. */
+@media(min-width:651px){
+ .results-host{max-width:none}
+ .results-host>:not(#result-opening,#result-mistakes){width:100%;max-width:1100px;margin-inline:auto}
+}
+@media(min-width:651px) and (min-height:501px){
+ :root{--match-panel-inline:19px;--match-stage-inline:15px}
+ body[data-tab=play] .game-columns>.stack:first-child>.panel:first-child,
+ body[data-tab=results] :is(#result-opening,#result-mistakes){padding-inline:var(--match-panel-inline)}
+ body[data-tab=play] .game-stage,.result-board-stage{padding-inline:var(--match-stage-inline)}
+}
+@media(min-width:901px) and (max-width:1040px) and (min-height:501px){
+ :root{--match-panel-inline:15px;--match-stage-inline:12px}
+}
+@media(min-width:651px) and (max-width:900px) and (min-height:501px){
+ :root{--match-panel-inline:16px;--match-stage-inline:16px}
 }
