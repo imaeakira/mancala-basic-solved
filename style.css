@@ -678,9 +678,7 @@ body[data-tab=puzzles] .puzzle-stage .board{margin-block:5px 13px}
 /* R21: every tab takes the same available main width. */
 .puzzle-host,.results-host,.results-host>*{width:100%;max-width:none;margin-inline:auto;min-width:0}
 
-/* R23: adult-only record transfer, below the active learning screen. */
-.adult-transfer-wrap{margin-top:24px;margin-bottom:12px}
-.adult-transfer summary{cursor:pointer;font-weight:750;padding:8px 0}
+/* Adult-only record transfer in the records screen. */
 #adult-record-transfer{padding:8px;max-width:800px;min-width:0}
 #adult-record-transfer textarea{display:block;margin-block:8px;max-width:100%}
 #adult-record-transfer textarea[hidden],.adult-transfer-preview[hidden]{display:none}
@@ -689,3 +687,32 @@ body[data-tab=puzzles] .puzzle-stage .board{margin-block:5px 13px}
 .adult-transfer-preview{border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--paper)}
 .adult-transfer-preview .board{margin-block:8px 18px}
 @media(max-width:650px){#adult-record-transfer{padding:4px}#adult-record-transfer input,#adult-record-transfer textarea{font-size:16px}#adult-record-transfer button{min-height:44px}}
+
+/* R25: adjacent text links. Keep the brand row height; the transient notice gets its own row only while visible. */
+.header-links{display:flex;align-items:center;gap:6px;flex:none}
+.records-entry{color:#e6e5cd;font-size:13px;text-underline-offset:4px;white-space:nowrap}
+.header-links a{display:flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;touch-action:manipulation}
+.header-link-separator{color:#b1c5ac;font-size:12px}
+.records-entry[aria-current=page]{color:#fff;font-weight:750}
+@media (max-height:500px) and (orientation:landscape){.header-links a{min-height:34px}}
+@media (max-width:650px) and (orientation:portrait){
+ body .header{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:8px;row-gap:4px;min-height:0;padding-block:8px}
+ body .brand{gap:6px;white-space:nowrap}
+ body .brand strong{font-size:clamp(17px,5vw,20px)}
+ body .header-end{display:contents}
+ body .header-links{gap:3px;justify-self:end}
+ body .header-links a{font-size:12px;padding-inline:3px}
+ body .header-link-separator{display:none}
+ body #coverage{grid-column:1/-1;justify-self:end;max-width:100%;text-align:right}
+}
+@media (max-width:374px) and (orientation:portrait){
+ body .header{column-gap:4px}
+ body .brand{gap:4px}
+ body .brand-mark{padding:3px;gap:2px;grid-template-columns:repeat(2,7px);border-radius:8px}
+ body .brand-mark i{width:7px;height:7px}
+ body .header-links{gap:2px}
+ body .header-links a{font-size:11px;padding-inline:3px}
+}
+.records-kid-link{display:inline-flex;align-items:center;min-height:44px;color:var(--accent);text-underline-offset:3px}
+.public-link-list{display:grid;gap:4px;margin:8px 0 0;padding-inline-start:1.2em}
+.public-link-list a{display:inline-flex;align-items:center;min-height:44px;color:var(--accent);text-underline-offset:3px;overflow-wrap:anywhere}

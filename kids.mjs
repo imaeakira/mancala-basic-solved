@@ -1,7 +1,7 @@
 import {terminal,moves} from './model.mjs';
 import {Table} from './data.mjs';
 import {chooseMove,shallow,advancedFallback} from './ai.mjs';
-import {DATA_BASE,FALLBACK_BASE,FALLBACK_MAX,FALLBACK_SPARSE_MIN,EARLY_BASE,EARLY_MIN} from './config.mjs';
+import {DATA_BASE,FALLBACK_BASE,FALLBACK_MAX,FALLBACK_SPARSE_MIN,EARLY_BASE,EARLY_MIN,GITHUB_URL,ARTICLE_URL} from './config.mjs';
 import {fixedRing,fixedSlot,boardNumber,holeNumber,openingPathNumbers,SHOP_KINDS,planMove,confirmedHints,loadProgress,saveProgress,awardBadge,starCount,LESSONS,recordWin,recordChallenge,rememberMistake,forgetMistake,lastLanding,kidMotionStep,AVATAR_IDS,BOARD_THEMES,STONE_THEMES,SHOP_ITEMS,ownedChoices,spendableStars,buyItem,winReward,canBuy,itemUnlocked,feedPet,growthStage,GROWTH_MAX,GROWTH_NAMES,GROWTH_THRESHOLDS,FAVORITE_FOOD,FREE_AVATARS,availableAvatars,conditionLabel,growPet,foodPoints,exportProgress,parseProgress,rewardPractice,COUNTING_QUESTIONS,sortedShopItems,appearanceStage,setAppearance,teacherUnlocked,roundCredit,claimRoundWin,latestWinningTurn,loadRound,saveRound,clearRound,documentedOpeningOutcome,bundledTableDescription} from './kids-core.mjs';
 import {openingSide,openingTwoProof,kidActions,kidChoose,hintAdvice,reviewEvidence,dayKey,dailyIndex,TIPS,tipQuestion,stonesLeft,chooseStartSide,openingMessage,positionOutcome,chanceHoles,moveComment,ruleRecap,notebookEvidence,reviewContinuation,openingLessonNode,openingLessonNext,exactRuleCue,tipCertifiedReply,OPENING_FACTS,teacherWarning,ruleHint} from './kids-coach.mjs';
 import {KID_CAST,KID_GUIDE,KID_ME,KID_AVATARS,seedSVG,stickerSVG,foodSVG} from './kids-art.mjs';
@@ -622,12 +622,21 @@ function recordTransferPanel(){
  file.addEventListener('change',async()=>{const selected=file.files?.[0];if(!selected)return;try{inspect(await selected.text())}catch{preview.before(status);candidate=null;preview.hidden=true;status.textContent='ファイルを よめなかったよ。 もういちど えらんでね。'}});
  panel.append(add(el('label','record-file-label','きろくの ファイルを えらぶ'),file),pasted,button('はりつけた きろくを たしかめる',()=>inspect(pasted.value)),status,preview);return panel;
 }
+function parentPublicLinks(){
+ const hf=DATA_BASE.match(/^(https:\/\/huggingface\.co\/datasets\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+)\/resolve\/[0-9a-fA-F]{40}\/(?:[^?#]*)$/)?.[1];
+ const links=[['紹介記事（note）',ARTICLE_URL],['研究資料（GitHub）',GITHUB_URL],['勝敗表（Hugging Face）',hf]].filter(([,url])=>typeof url==='string'&&/^https?:\/\/[^\s]+$/.test(url.trim()));
+ if(!links.length)return null;
+ const list=el('ul','parent-list parent-public-link-list');
+ for(const [label,url] of links){const a=el('a','',label);a.href=url.trim();a.target='_blank';a.rel='noopener noreferrer';list.append(add(el('li'),a))}
+ return add(el('details','parent-public-links'),el('summary','','記事・公開資料へのリンク'),list);
+}
 function parent(){
  enter('parent');
  const section=(title,...items)=>add(el('section','parent-box'),el('h2','',title),...items);
  const para=t=>el('p','',t);
  const list=items=>add(el('ul','parent-list'),...items.map(t=>el('li','',t)));
  const pairs=items=>add(el('dl','parent-pairs'),...items.flatMap(([a,b])=>[el('dt','',a),el('dd','',b)]));
+ const publicLinks=parentPublicLinks();
  const help=add(el('article','parent-help'),
   section('マンカラを楽しみながら強くなる',
    para('マンカラ・ベーシックの非公式の練習用サイトです。小学校の低学年から、遊びながら数え方や勝つためのこつを学べます。'),
@@ -660,9 +669,9 @@ function parent(){
    '高価な品や、隠れた相手に4個ずつで勝つなどの条件がある品もあります。食べ物や対局・初めての練習で姿を育てられます。成長は6段階です。最後まで育つと、好きな段階の姿を選べます。時間が経っても星や成長が減ること、育成の罰はありません。'])),
   section('保存と通信',list([
    '星・シール・勝数・挑戦の記録・みなおしノート・購入品・食べ物・成長・思い出・確定したきせかえ・選んだ成長段階・音と速さは、この端末のブラウザーに保存します。端末やブラウザーを変える時は、下の書き出し・読み込みで引き継げます。',
-   '名前や年齢、対局の記録は送信しません。広告やアクセス解析、外部の画像やフォントはありません。',
+   '記録はこの端末の中だけに保存し、どこにも送りません。広告やアクセス解析はなく、外部の画像やフォントも読み込みません。',
    bundledTableDescription({EARLY_BASE,EARLY_MIN,FALLBACK_MAX,FALLBACK_SPARSE_MIN})+'それ以外やサイト内の表を取得できない時は配信先（Hugging Face）へ通信し、通常の接続情報が伝わります。通信ができない時は、分からない勝敗を断定しません。'])),
-  section('大人向け・研究室',para('対局、ルール確認、勝ち筋練習、最善手クイズ、自由研究、研究結果、棋譜の入出力を利用できます。'),add(el('p'),Object.assign(el('a','parent-research-link','おとなの けんきゅうしつへ'),{href:'adult.html'}))),
+  section('大人向け・研究室',para('対局、ルール確認、勝ち筋練習、最善手クイズ、自由研究、研究結果、棋譜の入出力を利用できます。'),add(el('p'),Object.assign(el('a','parent-research-link','おとなの けんきゅうしつへ'),{href:'adult.html'})),...(publicLinks?[publicLinks]:[])),
   recordTransferPanel(),
   section('記録を消す',para('この端末の星・シール・勝数・挑戦の記録・みなおしノート・購入品・購入額・食べ物・成長・思い出・実績で迎えたなかまを消します。購入したなかま・服・アクセサリー・盤・玉・背景も使えなくなります。'),para('無料の姿、無料の盤と玉の選択、音と速さの設定は残ります。購入や実績で迎えた姿を選んでいた場合は、最初の無料の姿に戻ります。書き出していない記録は元に戻せません。'),button('ほしと れんしゅうの きろくを けす',()=>{if(window.confirm('ほし・シール・きろく・かった もの・なかまの そだちを けす？')){const kept={avatar:FREE_AVATARS.includes(progress.avatar)?progress.avatar:FREE_AVATARS[0],boardTheme:BOARD_THEMES.includes(progress.boardTheme)?progress.boardTheme:'wood',stoneTheme:STONE_THEMES.includes(progress.stoneTheme)?progress.stoneTheme:'candy',sound:progress.sound,speed:progress.speed,speedVersion:2};Object.assign(progress,loadProgress({getItem:()=>JSON.stringify(kept)}));persist();home()}}))
  );

@@ -62,8 +62,8 @@ function layout(left,right){page.append(append(el('div','columns'),append(el('di
 const DEFAULT_TAB='play';
 let active=DEFAULT_TAB,epoch=0,mountedMotion=null,mountedVictory=null,gameView=null;
 const alive=(token,tab)=>epoch===token&&active===tab;
-function refresh(){gameView=null;const token=++epoch;const oldFocus=document.activeElement;const keepBoardFocus=oldFocus?.matches('.board button:focus-visible,.skip-motion:focus-visible');if(mountedMotion){mountedMotion.cancel();mountedMotion=null}mountedVictory?.cancel();if(active!=='puzzles'||document.body.dataset.tab!=='puzzles')page.replaceChildren();document.body.dataset.tab=active;for(const b of nav.querySelectorAll('button')){if(b.dataset.tab===active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')}({learn:renderLearn,play:()=>renderGame(games.play,token),practice:()=>renderGame(games.practice,token),puzzles:()=>renderPuzzles(token),research:()=>renderResearch(token),results:()=>renderResults(token)})[active]();if(keepBoardFocus&&(active==='play'||active==='practice')){const target=page.querySelector('.skip-motion:not(:disabled),.board .pit:enabled');target?.focus({preventScroll:true})}}
-function openTab(t){if(!['learn','play','practice','puzzles','research','results'].includes(t))t=DEFAULT_TAB;if(active!==t){document.querySelector('.puzzle-list-dialog[open]')?.close();if(active==='play'||active==='practice')games[active].celebrate=false;if(active==='puzzles'&&puzzle.session)puzzle.session.celebrate=false}if(active==='puzzles'&&t!=='puzzles'&&puzzle.session){puzzle.session.auto=false;puzzle.session.paused=true}active=t;refresh();window.scrollTo(0,0)}
+function refresh(){gameView=null;const token=++epoch;const oldFocus=document.activeElement;const keepBoardFocus=oldFocus?.matches('.board button:focus-visible,.skip-motion:focus-visible');if(mountedMotion){mountedMotion.cancel();mountedMotion=null}mountedVictory?.cancel();if(active!=='puzzles'||document.body.dataset.tab!=='puzzles')page.replaceChildren();document.body.dataset.tab=active;for(const b of nav.querySelectorAll('button')){if(b.dataset.tab===active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')}const recordsEntry=document.querySelector('.records-entry');if(active==='records')recordsEntry?.setAttribute('aria-current','page');else recordsEntry?.removeAttribute('aria-current');({records:renderRecords,learn:renderLearn,play:()=>renderGame(games.play,token),practice:()=>renderGame(games.practice,token),puzzles:()=>renderPuzzles(token),research:()=>renderResearch(token),results:()=>renderResults(token)})[active]();if(keepBoardFocus&&(active==='play'||active==='practice')){const target=page.querySelector('.skip-motion:not(:disabled),.board .pit:enabled');target?.focus({preventScroll:true})}}
+function openTab(t){if(!['learn','play','practice','puzzles','research','results','records'].includes(t))t=DEFAULT_TAB;if(active!==t){document.querySelector('.puzzle-list-dialog[open]')?.close();if(active==='play'||active==='practice')games[active].celebrate=false;if(active==='puzzles'&&puzzle.session)puzzle.session.celebrate=false}if(active==='puzzles'&&t!=='puzzles'&&puzzle.session){puzzle.session.auto=false;puzzle.session.paused=true}active=t;refresh();window.scrollTo(0,0)}
 if(nav)nav.onclick=e=>{const t=e.target.closest('button')?.dataset.tab;if(t){if(location.hash!==`#${t}`)location.hash=t;else openTab(t)}};
 globalThis.window?.addEventListener('hashchange',()=>openTab(location.hash.slice(1)));
 // The old permanent coverage badge is now a transient status only. Retain
@@ -456,8 +456,7 @@ export function replaceAdultRecord(storage,text){
  catch(e){let restored=true;for(let i=0;i<keys.length;i++)try{if(old[i]===null)storage.removeItem(keys[i]);else storage.setItem(keys[i],old[i])}catch{restored=false}throw Error(restored?'保存できませんでした。元の記録を維持しました。':'保存に失敗しました。記録の復元もできなかったため、書き出した記録を保管してください。')}
  return candidate;
 }
-function adultRecordPanel(){
- const section=document.querySelector('#adult-record-transfer');if(!section)return;
+function adultRecordPanel(section){
  const message=el('p','adult-transfer-status');message.setAttribute('role','status');
  const exported=el('textarea');exported.readOnly=true;exported.rows=4;exported.spellcheck=false;exported.setAttribute('aria-label','書き出した記録');exported.hidden=true;
  const pasted=el('textarea');pasted.rows=4;pasted.spellcheck=false;pasted.placeholder='コピーした記録を貼り付ける';pasted.setAttribute('aria-label','読み込む記録');
@@ -740,10 +739,25 @@ function renderResults(token){
  heading('06 / RESULTS','研究結果');const host=el('div','stack results-host');page.append(host);host.append(panel(null,el('p','small','研究結果を読み込み中…')));
  Promise.all([content('research'),content('research-publication')]).then(([d,publication])=>{if(!alive(token,'results'))return;const sections=[...openingResults(d),accuracyResults(d,publication),mistakesResults(d),verificationResults(d)];const links=el('div','result-index');sections.forEach(s=>links.append(btn(s.querySelector('h2').textContent,()=>s.scrollIntoView({block:'start'}))));host.replaceChildren(links,...sections)}).catch(e=>{if(alive(token,'results'))host.replaceChildren(panel(null,status(`研究結果を読めません：${e.message}`,true),btn('再取得',()=>refresh())))})
 }
+function adultPublicLinks(){
+ const hf=DATA_BASE.match(/^(https:\/\/huggingface\.co\/datasets\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+)\/resolve\/[0-9a-fA-F]{40}\/(?:[^?#]*)$/)?.[1];
+ const links=[['紹介記事（note）',ARTICLE_URL],['研究資料（GitHub）',GITHUB_URL],['勝敗表（Hugging Face）',hf]].filter(([,url])=>typeof url==='string'&&/^https?:\/\/[^\s]+$/.test(url.trim()));
+ if(!links.length)return null;
+ const list=el('ul','public-link-list');
+ for(const [label,url] of links){const a=el('a','',label);a.href=url.trim();a.target='_blank';a.rel='noopener noreferrer';list.append(append(el('li'),a))}
+ const section=panel('記事・公開資料へのリンク',list);section.classList.add('adult-public-links');return section;
+}
+function renderRecords(){
+ heading('', '記録と資料');
+ const transfer=el('div');transfer.id='adult-record-transfer';adultRecordPanel(transfer);
+ const recordPanel=panel('記録を引き継ぐ',transfer);recordPanel.classList.add('adult-transfer');
+ const kid=el('a','records-kid-link','こども向けへ');kid.href='./index.html';
+ layout([recordPanel],[adultPublicLinks(),panel('こども向け',kid)]);
+}
 if(page&&nav){
  document.addEventListener('pointerdown',()=>{if(['play','practice','puzzles','learn','research','results'].includes(active))armAdultAudio()},{capture:true,passive:true});
  document.addEventListener('keydown',()=>{if(['play','practice','puzzles','learn','research','results'].includes(active))armAdultAudio()},{capture:true});
  document.addEventListener('visibilitychange',()=>{if(document.hidden){mountedVictory?.cancel();mountedMotion?.finish()}});
  motionQuery?.addEventListener('change',()=>{if(motionQuery.matches){mountedVictory?.cancel();mountedMotion?.finish()}});
- restoreMatch(games.play);adultRecordPanel();openTab(location.hash.slice(1));coverage();
+ restoreMatch(games.play);openTab(location.hash.slice(1));coverage();
 }
