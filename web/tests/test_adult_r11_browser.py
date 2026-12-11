@@ -105,7 +105,7 @@ def assert_public_text(page):
     assert page.locator('#result-verification').get_by_text('ランダムに選ぶ模擬対局',exact=True).count()>=1
     for i,title in enumerate(page.locator('.result-section > h2').all_text_contents(),1):
         assert title.startswith(f'{i}. '),title
-    expect(page.locator('.result-section > h2')).to_have_count(6)
+    expect(page.locator('.result-section > h2')).to_have_count(5)
     assert page.locator('.result-index button').all_text_contents()==page.locator('.result-section > h2').all_text_contents()
     assert page.locator('#page').evaluate("e=>{const w=document.createTreeWalker(e,NodeFilter.SHOW_TEXT);while(w.nextNode())if(w.currentNode.nodeValue.trim()==='null')return false;return true}")
     definitions=page.locator('.result-glossary-items li');expect(definitions).to_have_count(8)

@@ -105,15 +105,12 @@
 .result-inline-rate .result-bar{height:5px;margin:3px 0 0}
 .result-details{margin-top:12px;border:1px solid var(--line);border-radius:8px;padding:12px}
 .result-details summary{font-weight:700;cursor:pointer}
-.result-certificates,.result-checklist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
-.result-certificates article,.result-checklist article{border:1px solid var(--line);padding:14px;border-radius:10px;background:#f5f5ee;min-width:0}
-.result-certificates p,.result-checklist p{margin:6px 0 0}
+.result-checklist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
+.result-checklist article{border:1px solid var(--line);padding:14px;border-radius:10px;background:#f5f5ee;min-width:0}
+.result-checklist p{margin:6px 0 0}
 .result-checklist article{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}
 .result-checklist article>p{grid-column:1/-1}
 .result-checklist article>span{font-weight:750}
-.result-pattern-pits{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;max-width:480px;margin:16px 0}
-.result-pattern-pits>div{border-radius:45%;background:#d1b48d;border:1px solid #a58257;text-align:center;padding:9px 3px;box-shadow:inset 0 3px 5px #76533238;display:flex;flex-direction:column}
-.result-pattern-pits strong{font-size:20px}
 .result-digest{font-family:ui-monospace,monospace;font-size:12px;overflow-wrap:anywhere}
 @media(max-width:650px){
  .result-section{padding:14px 10px}
@@ -125,13 +122,12 @@
  .result-branch-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
  .result-branch{min-height:54px;padding:7px}
  .result-board-stage{padding:10px 3px 16px;margin-inline:-6px}
- .result-rate-chart,.result-certificates,.result-checklist{grid-template-columns:minmax(0,1fr);gap:8px}
+ .result-rate-chart,.result-checklist{grid-template-columns:minmax(0,1fr);gap:8px}
  .result-table th,.result-table td{font-size:12px;padding:7px 5px}
  .result-index{padding-inline:5px}
  .result-index button{font-size:12px;flex:1 1 42%;padding:7px}
  .result-section .note,.result-section>.status,.result-section>h2{margin-inline:0}
  .result-section .result-lead{font-size:15px}
- .result-pattern-pits{gap:4px}
 }
 
 /* R5: the opening match is immediately playable. Compact only the match tab. */
@@ -302,8 +298,6 @@ body[data-tab=play] .match-controls{margin-bottom:8px}
 .result-count-rate{display:flex;flex-direction:column;align-items:flex-end;gap:2px;font-variant-numeric:tabular-nums}
 .result-count-rate small{color:var(--muted);font-size:11px}
 .result-population-caveat{border-left:3px solid #a17b4c;padding-left:10px}
-.result-endgame-table th,.result-endgame-table td{white-space:normal}
-.result-endgame-table td:nth-child(n+3){min-width:82px}
 .result-seat-table th,.result-seat-table td{white-space:normal}
 @media(min-width:901px){
  .result-glossary>.note{margin-top:10px}
@@ -313,9 +307,6 @@ body[data-tab=play] .match-controls{margin-bottom:8px}
  .result-count-rate small{font-size:10px}
  .result-reachable-table th,.result-reachable-table td{white-space:normal;padding:8px 4px}
  .result-seat-table th,.result-seat-table td{padding:8px 4px}
- .result-endgame-table th,.result-endgame-table td{font-size:11px;padding:7px 3px}
- .result-endgame-table td:nth-child(n+3){min-width:64px}
- .result-endgame-table .result-count-rate small{white-space:nowrap;font-size:9px}
 }
 @media(min-width:901px) and (max-height:760px){
  body[data-tab=learn] .board{grid-template-rows:auto repeat(2,68px) auto}
@@ -379,7 +370,6 @@ body[data-tab=play] .match-controls{margin-bottom:8px}
 }
 .research-position-value{font-size:13px;font-weight:700}
 /* R10: these short tables fit as one component; no hidden partial final row. */
-.result-table-scroll:has(> .result-endgame-table),
 .result-table-scroll:has(> .result-reachable-table){max-height:none}
 
 .game-feedback{font-size:13px;line-height:1.45;margin-block:6px;padding:7px 9px;min-height:36px}
@@ -555,25 +545,9 @@ body[data-tab=puzzles] .puzzle-stage .board{margin-block:5px 13px}
  .result-choice-pair{gap:1px}
 }
 
-/* R16: clear opponent descriptions and a numeric, labelled stacked chart. */
+/* R16: clear opponent descriptions. */
 .opponent-level-guide ul{padding-inline-start:1.3em;margin:10px 0 14px}
 .opponent-level-guide li{margin-block:8px;font-size:14px;line-height:1.65}
-.endgame-chart{display:grid;gap:12px;margin:16px 0;min-width:0}
-.endgame-legend{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:13px;font-weight:650}
-.endgame-legend>span,.endgame-category{display:flex;align-items:center;gap:5px;min-width:0}
-.endgame-key{display:inline-block;width:11px;height:11px;border-radius:2px;flex:none;border:1px solid #253b3533}
-.endgame-k0{background:#377e65}.endgame-k1{background:#b3684c}.endgame-k2{background:#b9c4c0}
-.endgame-chart-row{border:1px solid var(--line);border-radius:10px;padding:12px;background:#fffdf8;min-width:0}
-.endgame-row-title{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13px;color:var(--muted);margin-bottom:6px}
-.endgame-row-title strong{font-size:17px;color:var(--ink)}
-.endgame-bar{display:flex;height:18px;overflow:hidden;border-radius:5px;background:#e1e5df}
-.endgame-bar span{display:block;height:100%;flex:none}
-.endgame-values{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:9px}
-.endgame-value{display:flex;flex-direction:column;min-width:0;font-size:12px;line-height:1.45}
-.endgame-value strong{font-size:18px;font-variant-numeric:tabular-nums}.endgame-value small{font-size:11px;color:var(--muted);overflow-wrap:anywhere}
-@media(max-width:650px){.endgame-chart-row{padding:8px}.endgame-values{gap:5px}.endgame-value{font-size:11px}.endgame-value strong{font-size:16px}.endgame-category{align-items:flex-start}.endgame-key{margin-top:3px}}
-/* The optional endgame detail is short; use page scrolling on every viewport. */
-.endgame-detail .result-table-scroll{max-height:none}
 
 /* R17: short phones prioritise the playable board; desktop/tablet keep R16. */
 @media(max-width:650px) and (max-height:670px) and (orientation:portrait){
@@ -707,25 +681,3 @@ body[data-tab=puzzles] .puzzle-stage .board{margin-block:5px 13px}
 }
 /* R21: every tab takes the same available main width. */
 .puzzle-host,.results-host,.results-host>*{width:100%;max-width:none;margin-inline:auto;min-width:0}
-#result-endgame .result-rate-label strong:first-child{min-width:0;overflow-wrap:anywhere}
-#result-endgame .result-rate-row .small{overflow-wrap:anywhere}
-#result-endgame .result-endgame-table{width:100%;table-layout:fixed;min-width:0}
-#result-endgame .result-endgame-table :is(td,th){min-width:0;white-space:normal;overflow-wrap:anywhere;word-break:normal}
-#result-endgame .rule-effect,#result-endgame .rule-limits{display:grid;gap:8px;min-width:0}
-#result-endgame .rule-example{min-width:0}
-@media(max-width:650px){#result-endgame .result-endgame-table :is(td,th){padding:4px 2px;font-size:10px}#result-endgame .endgame-value strong{font-size:12px}#result-endgame .endgame-value small{overflow-wrap:anywhere}}
-
-/* Keep all counts readable on a phone rather than squeezing six wide cells. */
-@media(max-width:520px){
- #result-endgame .result-endgame-table,#result-endgame .result-endgame-table tbody{display:block;width:100%}
- #result-endgame .result-endgame-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
- #result-endgame .result-endgame-table tbody tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:6px;border-bottom:1px solid var(--line)}
- #result-endgame .result-endgame-table tbody :is(td,th){display:block;text-align:left;font-size:12px;padding:4px;min-width:0}
- #result-endgame .result-endgame-table tbody :is(td,th):nth-child(1){font-weight:700}
- #result-endgame .result-endgame-table tbody td:nth-child(n+2)::before{display:block;color:var(--muted);font-weight:600;font-size:11px}
- #result-endgame .result-endgame-table tbody td:nth-child(2)::before{content:'局面数'}
- #result-endgame .result-endgame-table tbody td:nth-child(3)::before{content:'規則1'}
- #result-endgame .result-endgame-table tbody td:nth-child(4)::before{content:'規則2'}
- #result-endgame .result-endgame-table tbody td:nth-child(5)::before{content:'絞れない'}
- #result-endgame .result-endgame-table tbody td:nth-child(6)::before{content:'規則2で最善手のみ'}
-}

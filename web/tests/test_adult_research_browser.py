@@ -88,14 +88,12 @@ def run():
             count.fill('48');count.press('Tab');expect(heur.get_by_role('button',name='石数を1つ増やす')).to_be_disabled()
             count.fill('0');count.press('Tab');expect(heur.get_by_role('button',name='石数を1つ減らす')).to_be_disabled()
             check_rates(heur,ROWS[0])
-            end=p.locator('#result-endgame');expect(end).to_contain_text('規則2　相手が次の手番で勝つ手を避ける')
-            from adult_r21_support import check_rules_table
-            check_rules_table(end,data)
-            expect(end.locator('.result-pattern-view')).to_have_count(0)
+            from adult_r21_support import check_removed_section
+            check_removed_section(p)
             expect(p.locator('#result-population')).to_have_count(0)
             expect(heur.locator('.reach-choice-summary')).to_contain_text('130,544,865,161局面')
             expect(heur.locator('.reach-choice-summary')).to_contain_text('9.33%')
-            verification=p.locator('#result-verification');expect(verification.locator('h2')).to_have_text('6. 模擬対局の先後比較')
+            verification=p.locator('#result-verification');expect(verification.locator('h2')).to_have_text('5. 模擬対局の先後比較')
             expect(verification.locator('.result-seat-table tbody tr')).to_have_count(len(data['seats']))
             expect(verification.locator('.result-checklist')).to_have_count(0)
             expect(p.locator('.results-host')).not_to_contain_text('.tsv')
@@ -111,18 +109,10 @@ def run():
             heur.get_by_label('盤上の石数').fill('20');heur.get_by_label('盤上の石数').press('Tab')
             for width,height,label in [(1366,657,'pc'),(390,844,'phone')]:
                 p.set_viewport_size({'width':width,'height':height});first.get_by_role('button',name='3 → 6 先手 勝ち').click();expect(opening).to_be_visible();no_overflow(p)
-                # The results view is rebuilt on return from a puzzle. Open its
-                # optional numerical details again before measuring or shooting.
-                if end.locator('.endgame-detail').get_attribute('open') is None:
-                    end.locator('.endgame-detail > summary').click()
-                # Seven/six-row summaries fit as a whole: internal clipping must
-                # never hide the last row or its percentage on a short desktop.
-                for selector in ('.result-endgame-table',):
-                    report=p.locator(selector).evaluate('t=>{const e=t.parentElement;return {scroll:e.scrollHeight,client:e.clientHeight}}')
-                    assert report['scroll']<=report['client']+1,(width,selector,report)
-                for id in ['first','opening','heuristics','endgame','mistakes','verification']:
+                check_removed_section(p)
+                for id in ['first','opening','heuristics','mistakes','verification']:
                     shot(p,'#result-'+id,f'{label}_{id}')
-                shot(p,'#result-heuristics .result-accuracy-view .result-rate-chart',f'{label}_heuristics_rates');shot(p,'#result-endgame .result-endgame-table',f'{label}_endgame_rates');shot(p,'#result-heuristics .reach-choice-summary',f'{label}_reachable_summary');shot(p,'#result-opening .result-branch-grid',f'{label}_opening_branches')
+                shot(p,'#result-heuristics .result-accuracy-view .result-rate-chart',f'{label}_heuristics_rates');shot(p,'#result-heuristics .reach-choice-summary',f'{label}_reachable_summary');shot(p,'#result-opening .result-branch-grid',f'{label}_opening_branches')
                 if width==390:
                     dims=opening.locator('.board .pit').evaluate_all('xs=>xs.map(x=>({w:x.getBoundingClientRect().width,h:x.getBoundingClientRect().height}))');assert min(x['w'] for x in dims)>=44 and min(x['h'] for x in dims)>=44,dims
             # Original puzzle: after terminal, hint text must have inset and remain within viewport.
@@ -132,7 +122,7 @@ def run():
             # Internal verification metadata must stay out of the reading UI, even
             # if the original data includes a complete record and long evidence text.
             x=b.new_page(viewport={'width':390,'height':844});boot(x,'results',complete=True)
-            expect(x.locator('#result-verification h2')).to_have_text('6. 模擬対局の先後比較')
+            expect(x.locator('#result-verification h2')).to_have_text('5. 模擬対局の先後比較')
             expect(x.locator('#result-verification .result-checklist')).to_have_count(0)
             expect(x.locator('#result-verification')).not_to_contain_text('試験用の確認済み記録')
             expect(x.locator('#result-verification a')).to_have_attribute('href','https://github.com/imaeakira/mancala-basic-solved')

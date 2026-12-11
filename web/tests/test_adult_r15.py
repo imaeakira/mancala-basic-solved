@@ -143,11 +143,12 @@ class AdultChoice(unittest.TestCase):
         path = ROOT / 'site/content/research.json'
         data = json.loads(path.read_text(encoding='utf-8'))
         data.pop('reach_choice')
-        data.pop('reach_rules')  # R21 removes the population-only keys. Compare the retained R14 keys.
+        for key in ('reach_rules','endgame','patterns'):
+            self.assertNotIn(key,data)  # R22 removes the rules section's payload.
         choice = data.pop('endgame_choice')
-        # Hash of the exact R14 payload (same canonical JSON as make_research).
+        # Hash of the R14 keys retained in R22 (same canonical JSON as make_research).
         prior = (json.dumps(data, ensure_ascii=False, separators=(',', ':'), allow_nan=False) + '\n').encode('utf-8')
-        self.assertEqual(hashlib.sha256(prior).hexdigest(), 'd557cb1262c07feec14835fe7c295fc83d49496de1da3156b8cf565f797a7132')
+        self.assertEqual(hashlib.sha256(prior).hexdigest(), '52693e4549edf83f4195fc4896d0988ee2f29b51b1e302bc41ee66f8029e0790')
         self.assertLessEqual(path.stat().st_size, LIMIT)
         expected = [(2, 21, 0, [0,0,0]), (3, 147, 12, [0,0,0]),
                     (4, 655, 105, [7,7,7]), (5, 2308, 568, [63,64,64]),

@@ -1,4 +1,4 @@
-"""R16 controls, AI guide, reachable random starts and readable endgame chart.
+"""R16 controls, AI guide, reachable random starts and five research sections.
 
 Native navigation by default. --bridge uses the existing local HTTP bridge.
 The seeded random walk is replayed independently by the Python model.
@@ -21,7 +21,7 @@ from webdata import Reader
 
 DATA = json.loads((ROOT / 'site/content/research.json').read_text(encoding='utf-8'))
 LABELS = ['対局', 'ルール確認', '勝ち筋練習', '最善手クイズ', '自由研究', '研究結果']
-LEVELS = ['入門：ランダム','初級：連続手優先','中級：4手先を読む','上級：最大8手先を読む','達人：最善手＋ミス誘導']
+LEVELS = ['入門：ランダム','初級：連続手優先','中級：4手先を読む','上級：8手先を読む','達人：最善手＋ミス誘導']
 REMOVED = ['下段の穴を選んで対局。先に自陣を空にした人が勝ち。', '先に自分の6つの穴を空にすれば勝ち。',
            '先手で勝ち筋を維持する練習です。勝敗表を参照できない場合は「未確認」と表示します。',
            '穴を選び、終局まで試せます。', '手番側は下段（1〜6番）、相手は上段（8〜13番）。',
@@ -126,17 +126,12 @@ def check_results(page,tag):
         expect(view).to_have_attribute('data-depth','1')
     opening.get_by_label('探索範囲').select_option('all');opening.get_by_role('button',name='範囲を切り替える').click()
     assert opening.locator('.result-branch:enabled').count()==opening.locator('.result-branch').count()
-    end=page.locator('#result-endgame');chart=end.locator('.endgame-chart');expect(chart).to_be_visible()
-    from adult_r21_support import check_rules_table, check_rule_chart
-    check_rule_chart(end,DATA,all_layers=(tag=="pc"))
-    if tag in ('pc','phone'):
-        shot(page,tag+'_endgame_chart',chart)
-    check_rules_table(end,DATA)
-    assert wait_predicate(lambda: end.locator('.result-endgame-table').evaluate('t=>t.parentElement.scrollHeight<=t.parentElement.clientHeight+1'))
+    from adult_r21_support import check_removed_section
+    check_removed_section(page)
     pop=page.locator('#result-heuristics .reach-choice-summary');expect(pop).to_contain_text('その局面で次に石を配る側');expect(pop).to_contain_text('先手とは限りません')
     expect(pop).to_contain_text('130,544,865,161局面');expect(page.locator('#result-population')).to_have_count(0)
     if tag in ('pc','phone'):shot(page,tag+'_turn_side',pop)
-    print('PASS',tag,'both winning branches, opponent replies, all-mode, endgame graph counts/rates/widths, turn-side explanation',flush=True)
+    print('PASS',tag,'both winning branches, opponent replies, all-mode, removed rules section, turn-side explanation',flush=True)
 
 
 def run():

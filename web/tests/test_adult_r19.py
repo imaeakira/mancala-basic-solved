@@ -34,11 +34,12 @@ class TestReachChoice(unittest.TestCase):
         published = json.loads(PAYLOAD.read_text(encoding='utf-8'))
         self.assertEqual(published.pop('reach_choice'),data)
         self.assertLessEqual(PAYLOAD.stat().st_size,LIMIT)
-        published.pop('reach_rules')
+        for key in ('reach_rules','endgame','patterns'):
+            self.assertNotIn(key,published)
         self.assertNotIn('population',published)
         self.assertNotIn('layers',published)
         raw = (json.dumps(published,ensure_ascii=False,separators=(',',':'),allow_nan=False)+'\n').encode('utf-8')
-        self.assertEqual(hashlib.sha256(raw).hexdigest(), '39e84de7f7d1aeea62cee3ca3f6c1a0a209e3563c62d78a62e55bacfac20a333')
+        self.assertEqual(hashlib.sha256(raw).hexdigest(), '4b0bd76a0d2513439093b3e019fd2415904c99f6f61d0aaf13013d206976b503')
 
     def test_invalid_input(self):
         with FIXTURE.open('r',encoding='utf-8',newline='') as f:

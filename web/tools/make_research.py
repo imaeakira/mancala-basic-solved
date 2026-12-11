@@ -9,7 +9,6 @@ from decimal import Decimal
 from pathlib import Path
 from model import validate, sow, terminal, N6
 from reach_choice import read_reach_choice
-from reach_rules import read_reach_rules
 
 ROOT = Path(__file__).resolve().parents[1]
 LIMIT = 300_000
@@ -220,8 +219,6 @@ def build(inputs, verification):
     data = dict(version=1,rules='mancala-basic-48',manifest=digest,initial=initial,maximum=maximum,depth=depth,
         positions=positions,wins=wins,blocks=len(blocks),verification=v,run=run,
         first=first,tree=tree,strategy=strategy,heuristic_rules=RULES,accuracy=accuracy,
-        endgame=compact(read('endgame_rules'),'n positions wins immediate_win_positions finish_this_turn_positions all_moves_pass_to_opponent_finish_positions undecided_by_two_certificates'),
-        patterns=compact(read('endgame_patterns'),'A A_row B n positions wins win_rate always_winning_moves classification',('A_row','always_winning_moves','classification')),
         examples=examples,population=compact(pop,'n A B A_minus_B positions wins win_rate terminal'),
         layers=compact(layers,'n nonterminal_positions nonterminal_wins win_rate all_positions all_wins'),
         seats=compact(read('seat_stats'),'source games first_wins second_wins first_win_rate lo95 hi95',('source',)),
@@ -230,7 +227,6 @@ def build(inputs, verification):
     # synthetic fixtures (different starting stone counts) are not this census.
     if initial == 4 and maximum == 48:
         data['reach_choice'] = read_reach_choice(inputs/'reach_choice_r2/layers.tsv')
-        data['reach_rules'] = read_reach_rules(inputs/'reach_rules_r3', inputs/'reach_choice_r2/layers.tsv', data['reach_choice'])
         del data['population'], data['layers']
     return data
 

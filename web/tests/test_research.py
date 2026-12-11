@@ -54,8 +54,8 @@ class TestResearch(unittest.TestCase):
         self.assertEqual(sum(len(v) for v in d['accuracy'].values()),113)
         self.assertNotIn('population',d)
         self.assertNotIn('layers',d)
-        self.assertEqual(len(d['reach_rules']['rows']),49)
-        self.assertEqual(len(d['patterns']),448)
+        for key in ('reach_rules','endgame','patterns'):
+            self.assertNotIn(key,d)
         publication=json.loads((ROOT/'site/content/research-publication.json').read_text(encoding='utf-8'))
         self.assertEqual(sum(r['arrangements'] for r in publication['reachable_all']['layers']),d['positions'])
         self.assertEqual(d['wins'],851799101266)

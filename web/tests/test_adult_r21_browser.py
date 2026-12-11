@@ -9,7 +9,7 @@ from playwright.sync_api import expect, sync_playwright
 from test_adult_r10_browser import AdultHarness, go
 from test_adult_visual_browser import launch, freeze, advance, pending, thaw
 from adult_test_wait import wait_predicate
-from adult_r21_support import unpack, rate, check_rule_chart, check_rules_table
+from adult_r21_support import check_removed_section
 from model import INITIAL, sow
 from kids_r20_support import KidsBrowser
 from test_kids_r20_teacher_browser import patch_table, setup
@@ -35,7 +35,7 @@ def width(p,tab):
     selector={'puzzles':'.puzzle-host','results':'.results-host'}.get(tab,'.columns')
     loc=p.locator('#page > '+selector);expect(loc).to_be_visible()
     if tab=='puzzles':expect(p.locator('.puzzle-stage')).to_be_visible()
-    if tab=='results':expect(p.locator('.result-section')).to_have_count(6)
+    if tab=='results':expect(p.locator('.result-section')).to_have_count(5)
     # Wait for the content to occupy the available content width, not an early snapshot.
     p.wait_for_function('''sel=>{const page=document.querySelector('#page'),e=page.querySelector(':scope > '+sel);if(!e)return false;const c=getComputedStyle(page),w=page.clientWidth-parseFloat(c.paddingLeft)-parseFloat(c.paddingRight);return Math.abs(e.getBoundingClientRect().width-w)<1}''',arg=selector)
     v=loc.bounding_box()['width']
@@ -156,29 +156,10 @@ def fallback(p):
 
 
 def rules(p,tag):
-    go(p,'results');expect(p.locator('.result-section h2')).to_have_count(6)
-    heads=p.locator('.result-section h2').all_text_contents();assert all(re.match(rf'{i+1}[.．]',h) for i,h in enumerate(heads)),heads
+    go(p,'results');check_removed_section(p)
     expect(p.locator('#result-heuristics .reach-choice-summary')).to_contain_text('130,544,865,161局面');expect(p.locator('#result-heuristics .reach-choice-summary')).to_contain_text('9.33%')
     shot(p,tag+'_sections');shot(p,tag+'_reachable_summary',p.locator('#result-heuristics .reach-choice-summary'))
-    end=p.locator('#result-endgame');expect(end).to_be_visible();check_rule_chart(end,DATA,all_layers=False);check_rules_table(end,DATA)
-    rows,total=unpack(DATA)
-    def facts(r):
-        C,F,U,N=r['choice_positions'],r['choice_finish_any_n'],r['choice_no_finish_unsafe_any_n'],r['all_positions']
-        pairs=[(F-r['choice_immediate_any_n'],F),(r['choice_rule2_resolves_n'],U),(r['choice_rule2_still_mixed_n'],U),(r['all_finish_any_n'],N),(r['all_no_finish_unsafe_any_n'],N),(r['all_neither_n'],N),(r['all_finish_any_n']+r['all_all_unsafe_n'],N),(r['all_all_unsafe_n'],N)]
-        effects=[(r['choice_'+prefix+k],C*scale) for k,scale in [('random_units60',60),('rightmost_correct_n',1)] for prefix in ('','rule1_','rules_')]+[(r['choice_safety_changed_n'],C),(r['choice_safety_gain_n'],r['choice_safety_changed_n'])]
-        for sel,expected in [('.rule-limits',pairs),('.rule-effect',effects)]:
-            loc=end.locator(sel+' [data-numerator]');expect(loc).to_have_count(len(expected))
-            for j,(h,n) in enumerate(expected):
-                item=loc.nth(j);expect(item).to_have_attribute('data-numerator',str(h));expect(item).to_have_attribute('data-denominator',str(n));expect(item.locator('.result-rate-label strong').last).to_have_text(rate(h,n))
-    facts(total);shot(p,tag+'_rules_overall',end);shot(p,tag+'_rule_limits',end.locator('.rule-limits'));shot(p,tag+'_rule_effect',end.locator('.rule-effect'))
-    for n in [0,8,14,20,30,48]:
-        f=end.get_by_label('規則を比較する盤上の石数');f.fill(str(n));f.press('Tab');expect(end.locator('.endgame-chart')).to_have_attribute('data-layer',str(n));facts(rows[n])
-    end.get_by_role('button',name='全層を表示').click();expect(end.locator('.endgame-chart')).to_have_attribute('data-layer','-1')
-    examples=DATA['reach_rules']['examples'];f=end.get_by_label('具体例');expect(f.locator('option')).to_have_count(len(examples))
-    for i in (0,5,17,39):
-        f.select_option(str(i));board=examples[i][2];expect(end.locator('.rule-example .board .pit')).to_have_count(12)
-        assert wait_predicate(lambda:end.locator('.rule-example .board').evaluate(RING)==board[:6]+[0]+board[6:]+[0])
-    shot(p,tag+'_rule_examples',end.locator('.rule-example'));assert wait_predicate(lambda:p.evaluate('document.documentElement.scrollWidth<=innerWidth+1'))
+    assert wait_predicate(lambda:p.evaluate('document.documentElement.scrollWidth<=innerWidth+1'))
 
 
 def run():

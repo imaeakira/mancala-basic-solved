@@ -9,7 +9,7 @@ const root = new URL('../site/', import.meta.url);
 test('every 全層を表示 button carries result-all-layers, styled for any section', async () => {
   const app = await readFile(new URL('app.mjs', root), 'utf8'), css = await readFile(new URL('style.css', root), 'utf8');
   const starts = [...app.matchAll(/btn\('全層を表示',/g)].map(m => m.index);
-  assert.ok(starts.length >= 2, `全層を表示のボタンが2つ以上ある（${starts.length}）`);
+  assert.equal(starts.length, 1, `第3節の全層を表示のボタンだけが残る（${starts.length}）`);
   for (const i of starts) {
     const call = app.slice(i, i + 160).split(/(?<=.)btn\(/)[0];
     assert.match(call, /,'result-all-layers'\)/, call);

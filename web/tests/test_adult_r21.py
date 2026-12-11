@@ -23,7 +23,8 @@ class RulesCensus(unittest.TestCase):
         choice=read_reach_choice(FIX/'r2_layers.tsv')
         d=read_reach_rules(FIX,ROOT/'tests/fixtures/r19/layers.tsv',choice)
         raw=json.loads(DATA.read_text(encoding='utf-8'))
-        self.assertEqual(d,raw['reach_rules']);self.assertLess(DATA.stat().st_size,300000)
+        self.assertNotIn('reach_rules',raw);self.assertLess(DATA.stat().st_size,300000)
+        self.assertEqual(raw['reach_choice'],choice)
         t=dict(zip(COLUMNS,d['total']))
         expected={'all_positions':130534456737,'choice_positions':63614428964,'choice_finish_any_n':93866137,'all_finish_any_n':160608996,'choice_no_finish_unsafe_any_n':117570623,'all_no_finish_unsafe_any_n':196698485,'choice_neither_n':63402992204,'all_neither_n':130177149256,'choice_rule2_resolves_n':32592109,'all_all_unsafe_n':469002,'choice_safety_changed_n':4216182,'choice_safety_gain_n':3451721,'all_safety_changed_n':8504391,'all_safety_gain_n':3451721}
         for k,v in expected.items():self.assertEqual(t[k],v,k)
@@ -48,7 +49,9 @@ class RulesCensus(unittest.TestCase):
                 with self.assertRaises(ValueError):read_reach_rules(path,FIX/'r2_layers.tsv',choice)
 
     def test_examples_from_real_table_and_rules(self):
-        raw=json.loads(DATA.read_text(encoding='utf-8'))['reach_rules']; reader=Reader(ROOT/'site/data')
+        # Retain independent checks of the historical analysis fixture, not the public payload.
+        choice=read_reach_choice(FIX/'r2_layers.tsv')
+        raw=read_reach_rules(FIX,ROOT/'tests/fixtures/r19/layers.tsv',choice); reader=Reader(ROOT/'site/data')
         @lru_cache(None)
         def can_finish(p):
             if terminal(p) is not None:return terminal(p)==1
