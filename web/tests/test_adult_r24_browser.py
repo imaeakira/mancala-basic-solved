@@ -100,7 +100,7 @@ class Site:
         assert not self.errors,self.errors
         unexpected = [u for u in self.requests if urllib.parse.urlsplit(u).scheme in ('http','https') and not u.startswith((self.url,PINNED+'data/'))]
         assert not unexpected,unexpected
-        # The landing pages are never loaded by rendering / expanding a link list.
+        # The landing pages are never loaded by rendering a link list.
         assert all(url not in self.requests for _,url in LINKS),self.requests
 
 
@@ -112,11 +112,11 @@ def check_links(p,selector,expected,adult):
         return
     expect(details).to_be_visible()
     expect(details.locator('a')).to_have_count(len(expected))
+    assert details.evaluate('e=>e.tagName')=='SECTION'
+    expect(details.locator('h2')).to_have_text('記事・公開資料へのリンク')
+    expect(details.locator('details,summary')).to_have_count(0)
     if not adult:
-        expect(details).not_to_have_attribute('open','')
-        for a in details.locator('a').all():expect(a).to_be_hidden()
-        details.locator('summary').click()
-        expect(details).to_have_attribute('open','')
+        expect(p.locator('.parent-help > section.parent-box.parent-public-links')).to_have_count(1)
     for i,(text,url) in enumerate(expected):
         a=details.locator('a').nth(i)
         expect(a).to_be_visible();expect(a).to_have_text(text)
@@ -176,7 +176,7 @@ def run():
                 site.boot(p,False)
                 expect(p.locator('.parent-public-links')).to_have_count(0)
                 p.locator('#parent').click();expect(p.locator('#kids')).to_have_attribute('data-screen','parent')
-                parent=p.locator('.parent-help');expect(parent.locator('h2')).to_have_count(9)
+                parent=p.locator('.parent-help');expect(parent.locator('h2')).to_have_count(10 if expected else 9)
                 save=parent.locator('.parent-box').filter(has=p.get_by_role('heading',name='保存と通信',exact=True))
                 expect(save).not_to_contain_text('名前');expect(save).not_to_contain_text('年齢')
                 for text in ('この端末の中だけに保存','どこにも送りません','広告やアクセス解析はなく','外部の画像やフォントも読み込みません'):
@@ -185,7 +185,7 @@ def run():
                 check_links(p,'.parent-public-links',expected,False)
                 if name=='published':shot(p,'kids_links',p.locator('.parent-public-links'))
                 p.locator('#home-link').click();expect(p.locator('#kids')).to_have_attribute('data-screen','home');expect(p.locator('.parent-public-links')).to_have_count(0)
-                p.close();site.check_no_outside();print('PASS',name,'header, hidden links, URLs/empty omission, parent copy and no external landing requests',flush=True)
+                p.close();site.check_no_outside();print('PASS',name,'header, standalone visible links, URLs/empty omission, parent copy and no external landing requests',flush=True)
             finally:site.close()
         browser.close()
     (OUT/'header_geometry.json').write_text(json.dumps(metrics,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')

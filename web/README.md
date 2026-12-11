@@ -4,6 +4,7 @@
 
 - 子ども向け「マンカラの もり」（`site/index.html`）と、大人向け「マンカラ研究室」（`site/adult.html`）。
 - 静的なサイトです。サーバー側の処理・ログイン・広告・外部の追跡はありません。特定の団体・製品の公式のサイトではありません。
+- 練習用サイト（`site/` のプログラム・絵・文章）は、作者の許諾なく、複製・改変・配布をすることはできません（最上位の [`LICENSE-SITE`](../LICENSE-SITE)）。サイトで遊ぶのは自由で、無料です。同梱の勝敗表（`site/data/`・`site/early/`）は CC BY 4.0、`tools/` などのコードは MIT License です。
 - 公開しているサイト（大人向け）：https://imaeakira.github.io/mancala-basic-solved/adult.html
 - 公開しているサイト（子ども向け）：https://imaeakira.github.io/mancala-basic-solved/
 - サイトが読む勝敗表は Hugging Face のデータセット（https://huggingface.co/datasets/imaeakira/mancala-basic-solved ）です。42石以下の全局面と、43〜48石で初期盤面から到達可能な局面を収録しています。形式は [`docs/web-format.md`](docs/web-format.md)、説明は [`docs/dataset-card.md`](docs/dataset-card.md)。

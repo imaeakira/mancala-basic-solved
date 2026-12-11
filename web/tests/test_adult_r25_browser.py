@@ -41,7 +41,9 @@ def visible_records(p, expected_links=LINKS):
     expect(p.locator('#page #adult-record-transfer')).to_be_visible()
     expect(p.locator('#page #adult-record-transfer input[type=file]')).to_be_visible()
     expect(p.locator('.adult-transfer-wrap,details.adult-transfer,details.adult-public-links')).to_have_count(0)
-    expect(p.locator('#page .records-kid-link')).to_have_attribute('href', './index.html')
+    expect(p.locator('#page .records-kid-link')).to_have_count(0)
+    expect(p.locator('#page h2').filter(has_text='こども向け')).to_have_count(0)
+    expect(p.locator('.header-end .kid-return')).to_have_attribute('href', './index.html')
     check_links(p, '.adult-public-links', expected_links, True)
     for word in BANNED:
         assert word not in p.locator('#page').inner_text(), word
