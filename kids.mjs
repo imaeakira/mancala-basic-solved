@@ -650,7 +650,7 @@ function recordTransferPanel(){
 function parentPublicLinks(){
  const hf=DATA_BASE.match(/^(https:\/\/huggingface\.co\/datasets\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+)\/resolve\/[0-9a-fA-F]{40}\/(?:[^?#]*)$/)?.[1];
  const links=[
-  ['紹介記事（note）',ARTICLE_URL,'解析を始めたきっかけ、初期盤面は先手必勝という解析結果、練習用サイトを作った経緯を紹介します。勝敗表からコツを引き出す研究についても読めます。'],
+  ['紹介記事（note）',ARTICLE_URL,'解析を始めたきっかけ、初期盤面は先手必勝という解析結果、練習用サイトを作った経緯を紹介しています。勝敗表からコツを引き出す研究についても読めます。'],
   ['研究資料（GitHub）',GITHUB_URL,'解析器・検査器・練習用サイトのコードと、勝ち筋や最善手を選ぶ目安の研究、検証の記録を公開しています。勝敗表を作り直すこともできます。'],
   ['勝敗表（Hugging Face）',hf,'初期盤面から現れ得るすべての局面を含む勝敗表です。双方が最善を尽くしたときに、手番の人が勝つか負けるかが分かります。']
  ].filter(([,url])=>typeof url==='string'&&/^https?:\/\/[^\s]+$/.test(url.trim()));
@@ -685,9 +685,10 @@ function parent(){
    ['ぽこ','もう一度自分の番になる手が好き。少し先の手も考えます。'],
    ['こはく','ぽこより先を読んで手を選びます。'],
    [secretName(),'こはくに勝つと出会えます。大人向けの達人と同じく勝敗表を使い、勝つ手を逃しません。全手が負けなら、手番を渡した直後の相手の負け手の割合が最大の手を優先します。最善手が確認できず未確認の手がある時は最大8手先までの読みで代行するため、間違えることもあります。']]),
-   para('隠れた相手が勝敗表を使って手を選ぶ時は、次の組み合わせでは勝てません。勝利の星を隠して知らせます。データを読めない時は説明を切り替え、その対局で勝った場合も通常どおり星がもらえます。'),
+   para(`${secretName()}は勝敗表を使って手を選ぶので、次の組み合わせでは、どう選んでも勝てません。選んだ時は、勝った時の星の表示（かつと ★）を出さずに知らせます。`),
    list(['各穴1・2・4個：相手から（後手）','各穴3個：自分から（先手）']),
-   para('反対の手番には勝つ道があります。くじを選ぶ時にも知らせます。')),
+   para('反対の手番には勝つ道があります。くじを選ぶ時にも知らせます。'),
+   para(`勝敗表を読めない時は${secretName()}も間違えることがあるので、知らせ方を切り替えます。その対局で勝った場合は、通常どおり星がもらえます。`)),
   section('ヒントの色',add(el('ul','parent-list parent-hints'),
    add(el('li'),el('span','hint-key green','みどり'),el('span','','勝てると確認できた手です。その後も正しく穴を選ぶ必要があります。')),
    add(el('li'),el('span','hint-key purple','むらさき'),el('span','','負けそうな時に粘る手。相手の勝てる手を少なくする目安で、勝ちを保証しません。隠れた相手との対局では紫を表示しません。')),
@@ -701,7 +702,7 @@ function parent(){
    '星・シール・勝数・挑戦の記録・みなおしノート・購入品・食べ物・成長・思い出・確定したきせかえ・選んだ成長段階・音と速さは、この端末のブラウザーに保存します。端末やブラウザーを変える時は、下の書き出し・読み込みで引き継げます。',
    '記録はこの端末の中だけに保存し、どこにも送りません。広告やアクセス解析はなく、外部の画像やフォントも読み込みません。',
    bundledTableDescription({EARLY_BASE,EARLY_MIN,FALLBACK_MAX,FALLBACK_SPARSE_MIN})+'それ以外やサイト内の表を取得できない時は配信先（Hugging Face）へ通信し、通常の接続情報が伝わります。通信ができない時は、分からない勝敗を断定しません。'])),
-  section('大人向け・研究室',para('対局、ルール確認、勝ち筋練習、最善手クイズ、自由研究、研究結果、棋譜の入出力を利用できます。'),add(el('p'),Object.assign(el('a','parent-research-link','おとなの けんきゅうしつへ'),{href:'adult.html'}))),
+  section('大人向け・研究室',para('対局、ルール確認、勝ち筋練習、最善手クイズ、自由研究、研究結果を利用できます。'),add(el('p'),Object.assign(el('a','parent-research-link','おとなの けんきゅうしつへ'),{href:'adult.html'}))),
   ...(publicLinks?[publicLinks]:[]),
   recordTransferPanel(),
   section('記録を消す',para('この端末の星・シール・勝数・挑戦の記録・みなおしノート・購入品・購入額・食べ物・成長・思い出・実績で迎えたなかまを消します。購入したなかま・服・アクセサリー・盤・玉・背景も使えなくなります。'),para('無料の姿、無料の盤と玉の選択、音と速さの設定は残ります。購入や実績で迎えた姿を選んでいた場合は、最初の無料の姿に戻ります。書き出していない記録は元に戻せません。'),button('ほしと れんしゅうの きろくを けす',()=>{if(window.confirm('ほし・シール・きろく・かった もの・なかまの そだちを けす？')){const kept={avatar:FREE_AVATARS.includes(progress.avatar)?progress.avatar:FREE_AVATARS[0],boardTheme:BOARD_THEMES.includes(progress.boardTheme)?progress.boardTheme:'wood',stoneTheme:STONE_THEMES.includes(progress.stoneTheme)?progress.stoneTheme:'candy',sound:progress.sound,speed:progress.speed,speedVersion:2};Object.assign(progress,loadProgress({getItem:()=>JSON.stringify(kept)}));persist();home()}}))
