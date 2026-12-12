@@ -49,3 +49,50 @@ export async function chooseMove(p,level,table,rng=Math.random){
   if(level>=3&&result.move&&table.autoPrefetch)table.schedulePrepare?.(result.move.board);
   return result;
 }
+
+// Hint-only comparison. The opponent's complete turn is examined, including
+// bonus moves, but never beyond the fixed work limits. A missing leaf invalidates
+// the comparison, not the already confirmed winning actions.
+export const WIN_HINT_LIMITS=Object.freeze({opponentMoves:3,positions:96,nodes:128,localChunks:24,ms:350});
+export async function rankWinningHints(board,actions,table){
+ const legal=moves(board), wins=actions.filter(a=>a.value===1);
+ if(wins.length<2||actions.length!==legal.length||legal.some(m=>!actions.some(a=>a.hole===m.hole&&(a.value===0||a.value===1))))return null;
+ const limits=WIN_HINT_LIMITS, queries=new Map(), budget=new Set();let nodes=0;
+ const stop=Symbol('hint incomplete');
+ function own(p){
+  if(++nodes>limits.nodes)throw stop;
+  const t=terminal(p);if(t!==null){if(t!==1)throw stop;return {score:1}}
+  const choices=moves(p).map(m=>{
+   const t=terminal(m.board);if(t!==null)return {value:actionValue(t,m.same)};
+   const key=m.board.join(',');if(!queries.has(key)){if(queries.size>=limits.positions)throw stop;queries.set(key,m.board)}
+   return {key,same:m.same};
+  });return {choices};
+ }
+ function opponent(p,left){
+  if(++nodes>limits.nodes)throw stop;
+  const t=terminal(p);if(t!==null){if(t!==0)throw stop;return {score:1}}
+  if(!left)throw stop;
+  return {replies:moves(p).map(m=>m.same?opponent(m.board,left-1):own(m.board))};
+ }
+ try{
+  const plans=wins.map(a=>{const m=legal.find(x=>x.hole===a.hole);return {hole:a.hole,plan:m.same?own(m.board):opponent(m.board,limits.opponentMoves)}});
+  const values=new Map();let timer;
+  try{
+   const complete=await Promise.race([Promise.all([...queries].map(async ([key,p])=>{
+    const value=await table.hintValue(p,budget,limits.localChunks);if(value!==0&&value!==1)throw stop;values.set(key,value);
+   })).then(()=>true),new Promise(resolve=>{timer=setTimeout(()=>resolve(false),limits.ms)})]);
+   if(!complete)return null;
+  }finally{clearTimeout(timer)}
+  function score(plan){
+   if('score' in plan)return {worst:plan.score,mean:plan.score,count:6};
+   if(plan.choices){const count=plan.choices.filter(x=>('value' in x?x.value:actionValue(values.get(x.key),x.same))===1).length;
+    if(!count)throw stop;const ratio=count/plan.choices.length;return {worst:ratio,mean:ratio,count};}
+   const rs=plan.replies.map(score);return {worst:Math.min(...rs.map(x=>x.worst)),mean:rs.reduce((s,x)=>s+x.mean,0)/rs.length,count:Math.min(...rs.map(x=>x.count))};
+  }
+  const scores=plans.map(({hole,plan})=>({hole,...score(plan)}));
+  const cmp=(a,b)=>b.worst-a.worst||(Math.abs(b.mean-a.mean)>1e-12?b.mean-a.mean:0);
+  const sorted=[...scores].sort(cmp);let rank=1;
+  sorted.forEach((s,i)=>{if(i&&cmp(sorted[i-1],s)!==0)rank=i+1;s.rank=rank});
+  return scores;
+ }catch{return null}
+}

@@ -769,3 +769,8 @@ body[data-tab=puzzles] .puzzle-stage .board{margin-block:5px 13px}
  body:is([data-tab=play],[data-tab=practice]) .game-columns .game-stage .stage-key{padding-top:3px;margin-top:2px}
  .game-columns .match-primary-controls{margin-top:2px}
 }
+
+/* Hint comparison is supplementary; the green win tag stays unchanged. */
+.win-hint-rank{font-size:12px;font-weight:750;color:#185c43;overflow-wrap:anywhere;line-height:1.35}
+.win-hint-note{overflow-wrap:anywhere}
+.action[data-hint-rank="1"]{border-color:#287655;box-shadow:inset 3px 0 #287655}

@@ -247,6 +247,37 @@ export class Table {
     }catch(e){if(_work&&e.code==='PREFETCH_STOP')throw e;result={value:t,reason:`表を読めません：${e.message}${t!==null?'（ルールで確定）':''}`}}
     return result;
   }
+  // Hint comparison must not start remote requests or promote speculative work.
+  // Read only validated in-memory remote pages, or a bounded number of local chunks.
+  hintCached(p){
+    const t=terminal(p);if(t!==null)return t;
+    const {A,B,i}=locate(p),b=this.blocks?.get(`${A},${B}`);if(!b)return null;
+    if(b.kind==='sparse'){
+      const index=this.cache.get(`i:${A},${B}`);if(!index)return null;
+      const c=upper(index.first,i),page=this.cache.get(`s:${A},${B},${c}`);if(!page)return null;
+      const j=upper(page.ids,i);return j>=0&&page.ids[j]===i?(page.bits[j>>>3]>>(j%8))&1:null;
+    }
+    const c=Math.floor(i/CHUNK),j=i%CHUNK,bytes=this.cache.get(`d:${A},${B},${c}`);
+    return bytes?(bytes[j>>>3]>>(j%8))&1:null;
+  }
+  async hintValue(p,budget,limit){
+    const t=terminal(p);if(t!==null)return t;
+    const {A,B,i}=locate(p),n=A+B;
+    const localOnly=x=>x&&!/^(?:[a-z]+:|\/\/)/i.test(x.base);
+    const local=this.fallback&&(n<=this.fallbackMax||n>=this.fallbackSparseMin)?this.fallback:
+      this.early&&n>=this.earlyMin?this.early:this;
+    const cached=local.hintCached(p);if(cached!==null)return cached;
+    if(local!==this&&local===this.early){const remote=this.hintCached(p);if(remote!==null)return remote;}
+    if(!localOnly(local))return null;
+    if(local.blocks&&!local.blocks.has(`${A},${B}`))return null;
+    // Dense chunks share one budget entry. For a sparse index not yet loaded,
+    // charge each queried position conservatively (no speculative remote work).
+    const b=local.blocks?.get(`${A},${B}`),index=local.cache.get(`i:${A},${B}`);
+    const chunk=b?.kind==='sparse'?(index?upper(index.first,i):`p${i}`):b?Math.floor(i/CHUNK):`p${i}`;
+    const key=`${local.base}:${A},${B},${chunk}`;
+    if(!budget.has(key)){if(budget.size>=limit)return null;budget.add(key)}
+    const r=await local.lookup(p);return r.value;
+  }
   async actions(p,{tableEvidence=false}={}){
     const result=await Promise.all(moves(p).map(async m=>{const r=await this.lookup(m.board,{tableEvidence});return {...m,value:actionValue(r.value,m.same),reason:r.reason,absent:r.absent,...(tableEvidence?{tableVerified:r.tableVerified===true}:{})}}));
     if(this.autoPrefetch&&this.prefetchActions&&result.length&&result.every(m=>m.value!==null)){

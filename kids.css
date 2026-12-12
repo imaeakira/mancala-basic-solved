@@ -587,3 +587,6 @@ html.selection-active:has(.loss-controls .rewind-win:not([hidden])){--selection-
 .note-finish button{min-height:44px;min-width:0;padding:8px 6px;font-size:15px;line-height:1.4}
 .note-finish .primary-action{flex:1.35 1 0}
 .note-finish .note-return{flex:1 1 0;box-shadow:none}
+
+/* The star distinguishes an equally winning hole without covering its stones. */
+.kid-pit.marked.recommended .pit-number::after{content:'★';color:#145c38;margin-left:2px;font-size:.95em;font-weight:900}
