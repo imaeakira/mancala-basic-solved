@@ -123,6 +123,10 @@ export function foodPoints(avatar,item){return item.points+(FAVORITE_FOOD[avatar
 export function feedPet(p,id){const item=SHOP_ITEMS.find(x=>x.id===id&&x.kind==='food'),avatar=p.avatar;if(!item||!p.food[id]||p.growth[avatar]>=GROWTH_MAX)return null;p.food[id]--;return growPet(p,foodPoints(avatar,item),'fed')}
 const choice=(list,v)=>list.includes(v)?v:list[0];
 export const STORAGE_KEY='mancala-kids-r3';
+// Device preference, independent of earned records and record transfer.
+export const ALWAYS_HINT_KEY='mancala-kids-always-hint-v1';
+export function loadAlwaysHint(storage){try{return storage?.getItem(ALWAYS_HINT_KEY)==='true'}catch{return false}}
+export function saveAlwaysHint(storage,on){try{storage?.setItem(ALWAYS_HINT_KEY,String(on===true));return !!storage}catch{return false}}
 export const NOTE_LIMIT=12;
 export function noteKey(board){return board.join(',')}
 function countPair(raw){return Array.from({length:2},(_,i)=>Number.isSafeInteger(raw?.[i])&&raw[i]>=0?raw[i]:0)}

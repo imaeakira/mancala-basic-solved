@@ -115,7 +115,7 @@ GitHub のリポジトリの [`solver/README.md`](https://github.com/imaeakira/m
 
 > imaeakira, マンカラ・ベーシックの完全勝敗表, 2026, https://huggingface.co/datasets/imaeakira/mancala-basic-solved
 
-このプロジェクトは個人の取り組みで、特定の団体・製品の公式のものではありません。開発には AI（Anthropic Claude・OpenAI ChatGPT・Google Gemini）の支援を使いました。
+このプロジェクトは個人の取り組みで、特定の団体・製品の公式のものではありません。
 
 # English
 
@@ -185,4 +185,4 @@ When you use the table, please cite:
 
 > imaeakira, Mancala Basic: complete win/loss table, 2026, https://huggingface.co/datasets/imaeakira/mancala-basic-solved
 
-This is an independent personal project and is not an official product of any organization. Development was assisted by AI tools (Anthropic Claude, OpenAI ChatGPT, Google Gemini).
+This is an independent personal project and is not an official product of any organization.

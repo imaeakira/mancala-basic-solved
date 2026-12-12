@@ -77,7 +77,7 @@ def layout_and_route(browser, tmp):
             assert p.locator('#nav button').evaluate_all('xs=>xs.map(x=>x.dataset.tab)') == TABS
             expect(p.locator('#coverage')).to_have_attribute('role', 'status')
             expect(p.locator('#coverage')).to_have_attribute('aria-atomic', 'true')
-            expect(p.locator('footer')).to_have_text('マンカラ研究室 ／ 独立した研究・学習サイトです。特定の団体・製品の公式サイトではありません。広告・アクセス解析・外部追跡はありません。')
+            expect(p.locator('footer')).to_have_text('マンカラ研究室 ／ 独立した研究・学習サイトです。特定の団体・製品の公式サイトではありません。広告・アクセス解析・外部追跡はありません。サイトで遊ぶのは自由です。プログラム・絵・文章を、作者の許諾なく複製・改変・配布することはできません。')
             metrics.append({'width':w,'screen':'play','r24_height':60 if w<=650 else 64, **header(p,w)})
             p.locator('header').screenshot(path=str(OUT/f'header_{w}.png'),animations='disabled')
             if w in (390,1366):

@@ -148,10 +148,12 @@ def run():
             p=browser.new_page(viewport={'width':390,'height':844},has_touch=True,reduced_motion='reduce');boot(p)
             # Real 24-stone game with a missed winning opening; enter the existing recap replay.
             begin(p);winner,last,_=finish(p,right=False);assert winner==0
-            expect(p.locator('.round-tip')).to_contain_text('1ばんの かわりに 6ばん')
+            expect(p.locator('.active-game')).to_have_attribute('data-analysis-pending','0',timeout=90000)
+            expect(p.locator('.round-tip')).to_be_hidden()
+            expect(button(p,'ここから やってみる！')).to_have_count(0)
             assert not p.locator('.selection-action').count()
             assert not button(p,'ひとつ もどす').count() # hidden during win, no new button
-            base=star(p);button(p,'ここから やってみる！').click();ready(p)
+            base=star(p);button(p,'ふりかえり').click();expect(p.locator('.review-copy')).to_contain_text('あいてが かてる てを つづけると');expect(p.locator('[data-slot="5"]')).to_have_class(re.compile(r'\bmarked\b'));expect(p.locator('[data-slot="0"]')).to_have_class(re.compile(r'\blast\b'));button(p,'ここから やってみる！').click();ready(p)
             assert ring(p)==[2]*6+[0]+[2]*6+[0]
             winner,last,_=finish(p);assert winner==1 and star(p)==base
             board,turn,goals,hole=restore(p,last,'recap_replay')

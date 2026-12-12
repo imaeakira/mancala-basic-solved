@@ -10,7 +10,6 @@ Copyright (c) 2026 imaeakira. All rights reserved.
   - サイトに同梱している勝敗表のデータ（web/site/data/ と web/site/early/）：CC BY 4.0（LICENSE-DATA）
   - web/site/ の外にあるソースコード：MIT License（LICENSE）
   - web/site/ の外にある文書：CC BY 4.0（LICENSE-DATA）
-- このファイルを加える前に公開した版の web/site/ は、MIT License で公開しました。その版は、その版の条件のままです。
 - 許諾の相談は、GitHub のリポジトリの Issues から作者に連絡してください。
 
 The programs, pictures, text and other materials of the practice sites in web/site/ of this repository (the children's site "Mancala no Mori" and the adult site "Mancala Lab") are copyrighted by the author. In the version that adds this file and in all later versions, you may not copy, modify, distribute or publish them, or incorporate them into apps or other works, without the author's permission.
@@ -20,5 +19,4 @@ The programs, pictures, text and other materials of the practice sites in web/si
   - The win/loss table data bundled with the sites (web/site/data/ and web/site/early/): CC BY 4.0 (LICENSE-DATA)
   - Source code outside web/site/: MIT License (LICENSE)
   - Documents outside web/site/: CC BY 4.0 (LICENSE-DATA)
-- The versions of web/site/ published before this file was added were released under the MIT License; those versions remain under their original terms.
 - To ask for permission, please contact the author through the Issues of the GitHub repository.

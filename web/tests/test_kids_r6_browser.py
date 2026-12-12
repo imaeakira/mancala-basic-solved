@@ -88,7 +88,7 @@ def run():
             if p.get_by_role('button',name='もういっかい！').count():break
             expect(p.locator('.kid-pit.playable').first).to_be_enabled(timeout=12000);p.locator('.kid-pit.playable').first.tap()
         else:raise AssertionError('not terminal')
-        expect(p.locator('.round-tip h2')).to_have_text('ここが ポイント！');expect(p.locator('.round-tip')).to_contain_text('1ばんの かわりに 6ばん');shot(p,'winning_tip');p.locator('.round-tip').get_by_role('button',name='ここから やってみる！').click();assert ring(p)==[2]*6+[0]+[2]*6+[0];print('PASS verified missed-win recap appears without a click; replay restores exact position')
+        expect(p.locator('.game-message')).to_contain_text('きみの かち');expect(p.locator('.active-game')).to_have_attribute('data-analysis-pending','0',timeout=90000);expect(p.locator('.round-tip')).to_be_hidden();expect(p.get_by_role('button',name='ここから やってみる！',exact=True)).to_have_count(0);shot(p,'winning_tip');p.get_by_role('button',name='ふりかえり',exact=True).click();expect(p.locator('.review-copy')).to_contain_text('あいてが かてる てを つづけると');expect(p.locator('[data-slot="5"]')).to_have_class(re.compile(r'\bmarked\b'));expect(p.locator('[data-slot="0"]')).to_have_class(re.compile(r'\blast\b'));p.get_by_role('button',name='ここから やってみる！',exact=True).click();assert ring(p)==[2]*6+[0]+[2]*6+[0];print('PASS win hides automatic recap; explicit review and replay restore exact position')
         assert not errors,errors;b.close()
     finally:server.shutdown();server.server_close()
 if __name__=='__main__':run()

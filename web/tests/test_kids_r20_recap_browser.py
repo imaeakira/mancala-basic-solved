@@ -134,10 +134,12 @@ def run():
             negative = b.new_page(viewport={'width':1366, 'height':657}, reduced_motion='reduce')
             boot(negative, negative=True)
             original_tip, _, _ = play_to_end(negative)
-            expect(negative.locator('.round-tip h2')).to_have_text('ここが ポイント！')
+            # R29: the erroneous single-player win path now hides the friend tip.
+            # Removing only the same guard must still damage the friend ending.
+            expect(negative.locator('.round-tip')).to_be_hidden()
             assert negative.locator('.round-tip').inner_text() != original_tip
-            expect(negative.get_by_role('button', name='ここから やってみる！', exact=True)).to_be_visible()
-            print('PASS negative control: removing only the friend recap guard in memory reproduces the incorrect single-player recap', flush=True)
+            expect(negative.get_by_role('button', name='ここから やってみる！', exact=True)).to_have_count(0)
+            print('PASS negative control: removing only the friend guard incorrectly removes the two-player tip', flush=True)
             negative.close()
             assert not h.errors, h.errors
             b.close()

@@ -570,3 +570,20 @@ html.selection-active:has(.loss-controls .rewind-win:not([hidden])){--selection-
 .parent-public-link-list{gap:12px}
 .parent-public-link-list a{display:inline-flex;align-items:center;min-height:44px;min-width:44px;max-width:100%;color:#285f51;text-underline-offset:3px;overflow-wrap:anywhere}
 .parent-help .parent-public-link-list p{margin:0;overflow-wrap:anywhere}
+
+/* R29: keep hint controls in the game only; explicit text and pressed state. */
+.active-game .actions-row.has-auto-hint:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+.active-game .actions-row.has-auto-hint button{min-width:44px;min-height:44px;white-space:normal;line-height:1.25}
+.active-game .always-hint[aria-pressed=true]{background:#d9f2e4;border-color:#508d78;color:#285b48;box-shadow:inset 0 0 0 1px #508d78}
+@media(min-width:621px) and (min-height:521px){.active-game .actions-row.has-auto-hint:not([hidden]){grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+/* R30: notebook only; the quiz level selector keeps its original styles. */
+.note-filters button{min-height:44px}
+.note-filters [data-note-filter=pending]{flex:1.35;font-weight:750;font-size:16px}
+.note-filters [data-note-filter=solved]{flex:1;font-weight:550;font-size:14px;background:#fffefb;box-shadow:none;color:var(--muted)}
+.note-filters [data-note-filter=solved][aria-pressed=true]{background:#e4f6ef;border-color:#5d9987;color:var(--ink)}
+.note-filters button[aria-pressed=true]{outline:2px solid #5d9987;outline-offset:-3px}
+.note-finish{align-items:stretch}
+.note-finish button{min-height:44px;min-width:0;padding:8px 6px;font-size:15px;line-height:1.4}
+.note-finish .primary-action{flex:1.35 1 0}
+.note-finish .note-return{flex:1 1 0;box-shadow:none}

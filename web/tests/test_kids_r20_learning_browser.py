@@ -189,10 +189,12 @@ def run():
             p.locator('[data-note-index="0"]').click();ready(p);click(p,'ヒント');p.locator('.kid-pit.marked').first.click()
             expect(p.locator('.game-message')).to_contain_text('せいかい');assert balance(p)==1
             assert env.saved(p)['notes']==[] and env.saved(p)['notesArchive']==[found]
-            click(p,'ノートへ');screen(p,'notebook');env.screenshot(p,'phone390_review_notebook')
+            expect(p.locator('.note-finish .primary-action')).to_have_text('ノートへ もどる');expect(p.locator('.note-finish button')).to_have_count(1)
+            click(p,'ノートへ もどる');screen(p,'notebook');expect(p.locator('[data-note-filter=solved]')).to_have_attribute('aria-pressed','true');env.screenshot(p,'phone390_review_notebook')
             p.set_viewport_size({'width':1366,'height':657});env.screenshot(p,'pc1366_review_notebook')
             p.set_viewport_size({'width':390,'height':844})
             p.locator('[data-note-index="0"]').click();click(p,'ヒント');p.locator('.kid-pit.marked').first.click();assert balance(p)==1
+            expect(p.locator('.note-finish .primary-action')).to_have_text('ノートへ もどる');expect(p.locator('.note-finish button')).to_have_count(1)
             print('PASS solved review notes retained and reopen without duplicate reward',flush=True)
             assert not env.errors,env.errors
             b.close()
