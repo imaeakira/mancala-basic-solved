@@ -8,6 +8,7 @@ from functools import partial
 from http.server import ThreadingHTTPServer
 from playwright.sync_api import sync_playwright, expect
 from test_adult_visual_browser import launch, freeze, advance, thaw
+from adult_r27_support import install_fixture_route, position_fixture, match_select, match_sound
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'tools'))
 from serve import Handler
@@ -34,6 +35,7 @@ def run():
     worker=threading.Thread(target=server.serve_forever,daemon=True);worker.start()
     url=f'http://127.0.0.1:{server.server_port}/';errors=[];requests=[];reports=[]
     def boot(p,tab='play'):
+        install_fixture_route(p)
         p.on('pageerror',lambda e:errors.append(str(e)));p.on('request',lambda r:requests.append(r.url))
         if not BRIDGE:p.goto(url+'adult.html#'+tab)
         else:
@@ -50,7 +52,7 @@ def run():
         expect(p.locator(f'nav [data-tab={tab}]')).to_have_attribute('aria-current','page');p.evaluate(PROBE)
     def import_board(p,human=0,turn=0,moves=()):
         record=dict(version=1,rules='mancala-basic-48',start=START,initialTurn=turn,human=human,moves=list(moves))
-        p.locator('#page input[type=file]').set_input_files({'name':'r7.json','mimeType':'application/json','buffer':json.dumps(record).encode()});expect(p.locator('.status')).to_contain_text('読み込みました')
+        position_fixture(p,record)
     def starts(p):return p.evaluate('window.__victoryProbe.starts')
     def notes(p):return p.evaluate('window.__victoryProbe.notes.filter(f=>[523.25,659.25,783.99].includes(f))')
     def finish_move(p):
@@ -88,13 +90,13 @@ def run():
                 assert starts(p)==1 and notes(p)==[523.25,659.25,783.99],(starts(p),notes(p));reports.append(dict(name=name,**show_middle(p)))
                 p.evaluate('window.scrollTo(0,0)');p.screenshot(path=str(OUT/(name+'_victory_during.png')));end_light(p);p.screenshot(path=str(OUT/(name+'_victory_after.png')))
                 expect(p.get_by_role('button',name='新規対局開始')).to_be_enabled();p.locator('nav [data-tab=learn]').click();expect(p.locator('h1')).to_contain_text('ルール');p.locator('nav [data-tab=play]').click();expect(p.locator('.game-stage.victory')).to_be_visible();assert starts(p)==1 and p.locator('.victory-light').count()==0
-                p.get_by_role('button',name='待った').click();expect(p.locator('.game-stage.finished')).to_have_count(0);win(p);assert starts(p)==2
+                p.get_by_role('button',name='1手戻す').click();expect(p.locator('.game-stage.finished')).to_have_count(0);win(p);assert starts(p)==2
                 p.get_by_role('button',name='新規対局開始').click();expect(p.locator('.victory-light')).to_have_count(0);expect(p.locator('.game-stage.finished')).to_have_count(0);thaw(p);p.close();print(f'PASS {name}: win, one-shot light, chord, undo, new game',flush=True)
             p=b.new_page(viewport={'width':1366,'height':657});boot(p);freeze(p)
-            p.get_by_role('button',name='音：オン').click();import_board(p);win(p);show_middle(p);assert not notes(p)
-            p.get_by_label('演出の速さ').select_option('instant');expect(p.locator('.victory-light')).to_have_count(0);p.get_by_role('button',name='音：オフ').click();import_board(p);win(p,False);assert starts(p)==1 and not notes(p)
-            p.get_by_label('演出の速さ').select_option('fast');import_board(p);win(p);assert show_middle(p)['duration']==700
-            stops=p.evaluate('window.__victoryProbe.stops');p.get_by_role('button',name='音：オン').click();assert p.evaluate('window.__victoryProbe.stops')>=stops+3
+            match_sound(p,'音：オン').click();import_board(p);win(p);show_middle(p);assert not notes(p)
+            match_select(p,'演出の速さ','instant');expect(p.locator('.victory-light')).to_have_count(0);match_sound(p,'音：オフ').click();import_board(p);win(p,False);assert starts(p)==1 and not notes(p)
+            match_select(p,'演出の速さ','fast');import_board(p);win(p);assert show_middle(p)['duration']==700
+            stops=p.evaluate('window.__victoryProbe.stops');match_sound(p,'音：オン').click();assert p.evaluate('window.__victoryProbe.stops')>=stops+3
             p.emulate_media(reduced_motion='reduce');expect(p.locator('.victory-light')).to_have_count(0);import_board(p);win(p,False);assert starts(p)==2
             p.emulate_media(reduced_motion='no-preference');import_board(p,moves=[6]);expect(p.locator('.game-stage.victory')).to_be_visible();assert starts(p)==2
             import_board(p,human=0,turn=1);finish_move(p);expect(p.locator('.game-stage.defeat')).to_be_visible();expect(p.locator('.game-event')).to_have_text('相手の勝ち');assert starts(p)==2

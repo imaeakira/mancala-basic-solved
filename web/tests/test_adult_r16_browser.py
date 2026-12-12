@@ -12,6 +12,7 @@ from playwright.sync_api import expect, sync_playwright
 from test_adult_r10_browser import AdultHarness, go, entry_geometry, primary_controls
 from test_adult_visual_browser import launch
 
+from adult_r27_support import install_fixture_route, game_record
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'evidence/adult_r16'
 BRIDGE = '--bridge' in sys.argv
@@ -79,9 +80,7 @@ def check_match(page, tag):
         expect(page.locator('.history')).to_have_text('まだ手を選んでいません。')
         expect(page.locator('.match-meta')).to_contain_text(f'盤上 {sum(expected)}石')
         # Record format is unchanged and starts at the selected board, not at the random walk's history.
-        with page.expect_download() as download:
-            page.get_by_role('button',name='棋譜を書き出す',exact=True).click()
-        record=json.loads(Path(download.value.path()).read_text(encoding='utf-8'))
+        record=game_record(page)
         assert record['start']==expected and record['moves']==[] and record['initialTurn']==0 and record['human']==0
         if i==0 and tag in ('pc','phone'):
             page.evaluate('scrollTo(0,0)');shot(page,tag+'_random_match')
@@ -142,7 +141,7 @@ def run():
             browser=launch(pw);print('Browser',browser.version,'bridge' if BRIDGE else 'direct',flush=True)
             for tag,w,height in [('pc',1366,657),('phone',390,844),('phone360',360,780),('landscape',844,390)]:
                 page=browser.new_page(viewport={'width':w,'height':height},is_mobile=w<900,has_touch=w<900,device_scale_factor=1,reduced_motion='reduce',accept_downloads=True)
-                h.boot(page,'play');expect(page.locator('nav button')).to_have_text(LABELS)
+                install_fixture_route(page);h.boot(page,'play');expect(page.locator('nav button')).to_have_text(LABELS)
                 if tag in ('pc','phone'):check_match(page,tag)
                 # Explicit start on a phone intentionally scrolls to the board.
                 page.evaluate('scrollTo(0,0)')

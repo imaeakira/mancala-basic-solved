@@ -24,7 +24,8 @@ test('adult source has no obsolete user-facing words, except the input patterns 
  const labels=[...html.matchAll(/<button data-tab="[a-z]+">([^<]+)<\/button>/g)].map(m=>m[1]);
  assert.deepEqual(labels,['対局','ルール確認','勝ち筋練習','最善手クイズ','自由研究','研究結果']);
  const kids=await text('../site/kids.mjs'),parent=kids.slice(kids.indexOf('function parent(){'),kids.indexOf('recordTransferPanel(),',kids.indexOf('function parent(){')));
- assert.ok(parent.includes(labels.join('、')+'、棋譜の入出力'));
+ assert.ok(parent.includes(labels.join('、')+'を利用できます。'));
+ assert.ok(!parent.includes('棋譜の入出力'));
  assert.doesNotMatch(parent,/勝ち手|指す|指せ|指し|指さ|着手/);
  const detail=parent.match(/\[secretName\(\),'([^']+)'\]/)[1];assert.ok(detail.length<=150,detail.length);
 });

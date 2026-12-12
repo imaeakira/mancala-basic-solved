@@ -11,6 +11,7 @@ from playwright.sync_api import expect, sync_playwright
 from test_adult_r10_browser import AdultHarness, go
 from test_adult_visual_browser import advance, freeze, launch, pending, thaw
 
+from adult_r27_support import open_match_settings
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'evidence/adult_r12'
 BRIDGE = '--bridge' in sys.argv
@@ -71,6 +72,7 @@ def match_views(harness, browser, width, height, tag, mobile):
     assert page.locator('.actions .action strong').all_text_contents() == [f'穴{i}番' for i in range(1,7)]
     # Do not let the opponent's timer run during the second-seat orientation check.
     page.evaluate('''()=>{const native=window.setTimeout;window.setTimeout=(fn,ms,...args)=>ms===180?0:native(fn,ms,...args)}''')
+    open_match_settings(page)
     page.locator('.match-controls select').nth(0).select_option('1')
     page.get_by_role('button', name='新規対局開始', exact=True).click()
     board = page.locator('.game-stage .board')

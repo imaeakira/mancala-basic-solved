@@ -14,6 +14,7 @@ from playwright.sync_api import expect, sync_playwright
 from test_adult_r10_browser import AdultHarness, Quiet, go
 from test_adult_visual_browser import launch
 
+from adult_r27_support import match_select
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'evidence/adult_r18'
 BRIDGE = '--bridge' in sys.argv
@@ -69,8 +70,8 @@ def check_notice(h, browser, tag, w, height, touch):
         page.screenshot(path=str(OUT / (tag + '_settled.png')))
         # Advanced opponent starts as first player: no table Range request.
         before = state['ranges']
-        page.get_by_label('自分の手番').select_option('1')
-        page.get_by_label('対局相手').select_option('3')
+        match_select(page,'自分の手番','1')
+        match_select(page,'対局相手','3')
         page.get_by_role('button', name='新規対局開始').click()
         expect(page.locator('.match-meta strong')).to_contain_text('手番（あなた）',timeout=20000)
         expect(page.get_by_text('相手の直前の判断：上級：',exact=False)).to_be_visible()
@@ -78,7 +79,7 @@ def check_notice(h, browser, tag, w, height, touch):
         print('PASS',tag,'busy then hidden, board in view, advanced actual match zero Range reads',flush=True)
         if tag=='pc':
             # Same browser, now verify a master turn on a known table position.
-            page.get_by_label('対局相手').select_option('4')
+            match_select(page,'対局相手','4')
             page.get_by_role('button',name='途中盤面から開始').click()
             expect(page.locator('.match-meta strong')).to_contain_text('手番（あなた）',timeout=20000)
             expect(page.get_by_text('相手の直前の判断：',exact=False)).to_be_visible()

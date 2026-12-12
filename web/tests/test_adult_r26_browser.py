@@ -15,7 +15,7 @@ from adult_test_wait import wait_predicate
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'evidence/adult_r26'
 DESCRIPTIONS = [
-    '解析を始めたきっかけ、初期盤面は先手必勝という解析結果、練習用サイトを作った経緯を紹介します。勝敗表からコツを引き出す研究についても読めます。',
+    '解析を始めたきっかけ、初期盤面は先手必勝という解析結果、練習用サイトを作った経緯を紹介しています。勝敗表からコツを引き出す研究についても読めます。',
     '解析器・検査器・練習用サイトのコードと、勝ち筋や最善手を選ぶ目安の研究、検証の記録を公開しています。勝敗表を作り直すこともできます。',
     '初期盤面から現れ得るすべての局面を含む勝敗表です。双方が最善を尽くしたときに、手番の人が勝つか負けるかが分かります。',
 ]
@@ -73,7 +73,7 @@ def parent(p, expected, descriptions):
     if expected:headings.insert(7,'記事・公開資料へのリンク')
     expect(p.locator('.parent-help > section > h2')).to_have_text(headings)
     intro = p.locator('.parent-help > section.parent-box').filter(has=p.get_by_role('heading',name='大人向け・研究室',exact=True))
-    expect(intro.locator('p').first).to_have_text('対局、ルール確認、勝ち筋練習、最善手クイズ、自由研究、研究結果、棋譜の入出力を利用できます。')
+    expect(intro.locator('p').first).to_have_text('対局、ルール確認、勝ち筋練習、最善手クイズ、自由研究、研究結果を利用できます。')
     expect(intro.locator('a')).to_have_count(1)
     expect(intro.locator('a')).to_have_text('おとなの けんきゅうしつへ')
     expect(intro.locator('a')).to_have_attribute('href','adult.html')

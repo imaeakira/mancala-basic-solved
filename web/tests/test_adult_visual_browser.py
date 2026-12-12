@@ -9,6 +9,7 @@ from functools import partial
 from http.server import ThreadingHTTPServer
 from statistics import median
 from playwright.sync_api import sync_playwright, expect
+from adult_r27_support import install_fixture_route, position_fixture, match_select, match_sound
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'tools'))
 from serve import Handler
@@ -46,6 +47,7 @@ def run():
     thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
     url=f'http://127.0.0.1:{server.server_port}/';errors=[];requests=[];http_requests=[]
     def boot(p):
+        install_fixture_route(p)
         p.on('pageerror',lambda e:errors.append(str(e)))
         p.on('request',lambda r:requests.append(r.url))
         if not BRIDGE:
@@ -72,8 +74,7 @@ def run():
     def expected(p,goals,turn):return list(p[:6])+[goals[turn]]+list(p[6:])+[goals[1-turn]]
     def import_board(p,start,human=0,turn=0,moves=()):
         record=dict(version=1,rules='mancala-basic-48',start=list(start),initialTurn=turn,human=human,moves=list(moves))
-        p.locator('#page input[type=file]').set_input_files({'name':'fixture.json','mimeType':'application/json','buffer':json.dumps(record).encode()})
-        expect(p.locator('.status')).to_contain_text('読み込みました')
+        position_fixture(p,record)
     def ready(p):expect(p.locator('.board .pit:enabled').first).to_be_enabled(timeout=20000)
     def finished_move(p):expect(p.locator('.board.sowing')).to_have_count(0,timeout=20000)
     def mark(p):return [int(x) for x in p.locator('.board .mark').evaluate_all('xs=>xs.map(x=>x.dataset.slot)')]
@@ -94,7 +95,7 @@ def run():
                 if name=='desktop':desktop=p
                 if name=='phone':phone=p
             print('PASS 320/390/768/1280 viewport, physical stones and >=44px hole targets')
-            p=desktop;p.bring_to_front();freeze(p);p.get_by_label('演出の速さ').select_option('slow')
+            p=desktop;p.bring_to_front();freeze(p);match_select(p,'演出の速さ','slow')
             # Controlled frames verify real DOM, not just a duplicated projection.
             # The clock is held across each assertion, screenshot and user action.
             h=2;p.locator(f'.board [data-slot="{h}"]').click();expect(p.locator('.board.sowing')).to_have_count(1)
@@ -112,23 +113,23 @@ def run():
             p.get_by_role('button',name='新規対局開始').click();p.locator('.board [data-slot="2"]').click();advance(p,0);advance(p,285);expect(p.locator('.flying-stone.visible')).to_have_count(1)
             skip=p.get_by_role('button',name='演出を飛ばす');skip.focus();skip.press('Enter');finished_move(p);assert ring(p)==work;assert p.locator('.history span').count()==1
             assert p.locator('.board .pit:focus').count()==1;assert advance(p,10000)==0
-            p.get_by_role('button',name='待った').click();assert ring(p)==expected(INITIAL,[0,0],0)
+            p.get_by_role('button',name='1手戻す').click();assert ring(p)==expected(INITIAL,[0,0],0)
             print('PASS keyboard skip, one commit, focus restored and undo')
             # Reset/undo/nav cancel pending animation; deliberately advance a stale clock.
-            for label in ['新規対局開始','待った']:
+            for label in ['新規対局開始','1手戻す']:
                 p.locator('.board [data-slot="2"]').click();advance(p,0);advance(p,200);expect(p.locator('.board.sowing')).to_have_count(1);p.get_by_role('button',name=label).click();assert advance(p,10000)==0;assert ring(p)==expected(INITIAL,[0,0],0);assert p.locator('.history span').count()==0
             p.locator('.board [data-slot="2"]').click();advance(p,0);advance(p,200);expect(p.locator('.board.sowing')).to_have_count(1);p.locator('nav [data-tab=learn]').click();expect(p.locator('h1')).to_contain_text('ルール');assert advance(p,10000)==0;p.locator('nav [data-tab=play]').click();expect(p.locator('h1')).to_have_text('対局');ready(p);assert ring(p)==work and p.locator('.history span').count()==1
-            p.get_by_role('button',name='待った').click();assert ring(p)==expected(INITIAL,[0,0],0)
+            p.get_by_role('button',name='1手戻す').click();assert ring(p)==expected(INITIAL,[0,0],0)
             print('PASS reset/undo/navigation during animation, no stale visual writes')
             # Both seats; opponent goal and terminal priority, both result seals.
-            p.get_by_label('演出の速さ').select_option('fast');start=(1,0,0,0,0,8,1,0,0,0,0,0);import_board(p,start,human=1,turn=1)
+            match_select(p,'演出の速さ','fast');start=(1,0,0,0,0,8,1,0,0,0,0,0);import_board(p,start,human=1,turn=1)
             p.locator('.board [data-slot="5"]').click();advance(p,0);assert advance(p,900)==0;finished_move(p);ready(p);child,same,last,g=sow(start,5);assert same and last==13;assert ring(p)==expected(child,[g[1],g[0]],1);assert mark(p)==[13];expect(p.locator('.game-event')).to_contain_text('もう一度自分の番')
             start=(0,0,0,0,0,1,1,0,0,0,0,0);import_board(p,start,human=1,turn=1);p.locator('.board [data-slot="5"]').click();advance(p,0);assert advance(p,900)==0;finished_move(p);expect(p.locator('.game-stage.victory')).to_be_visible();expect(p.locator('.game-event')).to_have_text('あなたの勝ち');expect(p.locator('.result-emblem')).to_be_visible();assert mark(p)==[6];shot(p,'terminal_win',True)
             import_board(p,start,human=0,turn=1);expect(p.locator('.board.sowing')).to_have_count(1,timeout=20000);advance(p,0);assert advance(p,900)==0;expect(p.locator('.game-stage.defeat')).to_be_visible();expect(p.locator('.game-event')).to_have_text('相手の勝ち');expect(p.locator('.result-emblem')).to_be_visible();assert mark(p)==[6];shot(p,'terminal_loss',True)
             print('PASS second seat, opponent-goal extra turn, terminal priority and win/loss seals')
             # A long frame catches up to the correct projection; the normal budget
             # includes final hold, and a very delayed final frame cannot extend it.
-            p.get_by_label('演出の速さ').select_option('normal');start=(0,47,0,0,0,0,1,0,0,0,0,0);import_board(p,start)
+            match_select(p,'演出の速さ','normal');start=(0,47,0,0,0,0,1,0,0,0,0,0);import_board(p,start)
             p.locator('.board [data-slot="1"]').click();advance(p,0);advance(p,130+1490*20/47+1)
             partial_ring=expected(start,[0,0],0);partial_ring[1]=0
             for i in range(1,21):partial_ring[(1+i)%14]+=1
@@ -153,10 +154,10 @@ def run():
             expect(r.locator('.game-stage.finished')).to_be_visible(timeout=20000);assert ring(r)==expected(board,goals,turn);winner=turn if terminal(board)==1 else 1-turn;expect(r.locator('.game-event')).to_have_text('あなたの勝ち' if winner==0 else '相手の勝ち');assert r.locator('.history span').count()==moves and pending(r)==0;thaw(r)
             print(f'PASS reduced-motion full 48-stone game: {moves} moves, exact physical board and winner={winner}')
             # Explicit speed setting switches a currently running visual to immediate completion.
-            p=phone;p.bring_to_front();freeze(p);p.get_by_label('演出の速さ').select_option('slow');p.locator('.board [data-slot="2"]').tap();advance(p,0);advance(p,560);expect(p.locator('.hand-count')).to_have_attribute('data-remaining','3');before=ring(p)
-            p.get_by_label('演出の速さ').select_option('fast');advance(p,0);assert ring(p)==before;expect(p.locator('.hand-count')).to_have_attribute('data-remaining','3');advance(p,101);expect(p.locator('.hand-count')).to_have_attribute('data-remaining','2')
-            p.get_by_label('演出の速さ').select_option('instant');finished_move(p);assert ring(p)==work and pending(p)==0;thaw(p)
-            p.get_by_role('button',name='音：オン').click();expect(p.get_by_role('button',name='音：オフ')).to_have_attribute('aria-pressed','false');p.get_by_role('button',name='音：オフ').click();expect(p.get_by_role('button',name='音：オン')).to_have_attribute('aria-pressed','true')
+            p=phone;p.bring_to_front();freeze(p);match_select(p,'演出の速さ','slow');p.locator('.board [data-slot="2"]').tap();advance(p,0);advance(p,560);expect(p.locator('.hand-count')).to_have_attribute('data-remaining','3');before=ring(p)
+            match_select(p,'演出の速さ','fast');advance(p,0);assert ring(p)==before;expect(p.locator('.hand-count')).to_have_attribute('data-remaining','3');advance(p,101);expect(p.locator('.hand-count')).to_have_attribute('data-remaining','2')
+            match_select(p,'演出の速さ','instant');finished_move(p);assert ring(p)==work and pending(p)==0;thaw(p)
+            match_sound(p,'音：オン').click();expect(p.get_by_role('button',name='音：オフ')).to_have_attribute('aria-pressed','false');match_sound(p,'音：オフ').click();expect(p.get_by_role('button',name='音：オン')).to_have_attribute('aria-pressed','true')
             print('PASS touch, speed change mid-move, mute control')
             # All data fetches must be from configured local table or generated study content in this fixture.
             p.get_by_role('button',name='途中盤面から開始').click();p.get_by_role('button',name='ヒントを表示').click();expect(p.locator('.actions .tag').first).not_to_have_text('未確認');shot(p,'phone_hint')
@@ -166,7 +167,7 @@ def run():
             assert not any('kids' in x or x.endswith('/index.html') for x in requests+http_requests)
             print(f'PASS no off-site/child requests: {len(requests)} native, {len(http_requests)} bridged HTTP')
             # Browser-side frame intervals, separate from screenshots. 47-stone move wraps several times.
-            p=desktop;p.bring_to_front();p.locator('nav [data-tab=play]').click();p.get_by_label('演出の速さ').select_option('normal');import_board(p,(0,47,0,0,0,0,1,0,0,0,0,0));p.get_by_role('button',name='音：オン').click()
+            p=desktop;p.bring_to_front();p.locator('nav [data-tab=play]').click();match_select(p,'演出の速さ','normal');import_board(p,(0,47,0,0,0,0,1,0,0,0,0,0));match_sound(p,'音：オン').click()
             cdp=p.context.new_cdp_session(p);cdp.send('Emulation.setCPUThrottlingRate',{'rate':4})
             try:
                 p.evaluate('''()=>{window.__perf={ts:[],nodes:0,start:null,end:null};const perf=window.__perf;

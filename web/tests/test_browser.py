@@ -3,6 +3,7 @@ import sys,threading,shutil,os,json,tempfile,urllib.request,urllib.error,urllib.
 from pathlib import Path
 from functools import partial
 from http.server import ThreadingHTTPServer
+from adult_r27_support import install_fixture_route, position_fixture, game_record
 ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT/'tools'))
 from serve import Handler
 from webdata import Reader
@@ -15,6 +16,7 @@ def run():
     server=ThreadingHTTPServer(('127.0.0.1',0),partial(Quiet,directory=str(ROOT/'site')));thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start();local_url=f'http://127.0.0.1:{server.server_port}/'; bridged='--bridge' in sys.argv
     responses=[]
     def boot(page,hash_=''):
+        install_fixture_route(page)
         if not bridged:
             page.on('response',lambda r:responses.append((r.url,r.status)))
             page.goto(local_url+'adult.html'+hash_);return
@@ -42,14 +44,15 @@ def run():
             pits=p.locator('.board .pit').evaluate_all('xs=>xs.sort((a,b)=>+a.dataset.slot-+b.dataset.slot).map(x=>+x.dataset.count)')
             acts=Reader(ROOT/'site/data').actions(pits)
             expect(p.locator('.actions .tag')).to_have_text(['勝ち' if a['value']==1 else '負け' for a in acts]);assert any(s==206 and u.endswith('.idx') for u,s in responses);assert any(s==206 and u.endswith('.dat') for u,s in responses);p.screenshot(path=str(ROOT/'evidence/play_desktop.png'),full_page=True)
-            hole=acts[0]['hole'];p.locator(f'.board [data-slot="{hole-1}"]').click();expect(p.locator('.history span').first).to_contain_text(f'{hole}番');p.get_by_role('button',name='待った').click();expect(p.locator('.history')).to_contain_text('まだ手を選んでいません');print('PASS play, hints, actual 206, undo')
-            # export + import a completed legal game with controlled start
-            with p.expect_download() as dl:p.get_by_role('button',name='棋譜を書き出す').click()
-            exported=json.loads(Path(dl.value.path()).read_text(encoding='utf-8'));assert exported['moves']==[] and len(exported['start'])==12
-            record=dict(version=1,rules='mancala-basic-48',start=[0,0,0,0,0,1,1,0,0,0,0,0],initialTurn=0,human=0,moves=[6]);p.locator('#page input[type=file]').set_input_files({'name':'game.json','mimeType':'application/json','buffer':json.dumps(record).encode()});expect(p.locator('.meta strong')).to_contain_text('先手の勝ち');p.get_by_role('button',name='待った').click();expect(p.locator('.meta strong')).to_contain_text('あなた');print('PASS game record export/import/terminal')
+            hole=acts[0]['hole'];p.locator(f'.board [data-slot="{hole-1}"]').click();expect(p.locator('.history span').first).to_contain_text(f'{hole}番');p.get_by_role('button',name='1手戻す').click();expect(p.locator('.history')).to_contain_text('まだ手を選んでいません');print('PASS play, hints, actual 206, undo')
+            # The removed chess-record UI stays absent; use a test position to
+            # retain the finished-game and undo checks. Portable records have their own R23/R25 tests.
+            expect(p.locator('#page input[type=file]')).to_have_count(0)
+            assert game_record(p)['moves']==[] and len(game_record(p)['start'])==12
+            record=dict(version=1,rules='mancala-basic-48',start=[0,0,0,0,0,1,1,0,0,0,0,0],initialTurn=0,human=0,moves=[6]);position_fixture(p,record);expect(p.locator('.meta strong')).to_contain_text('先手の勝ち');p.get_by_role('button',name='1手戻す').click();expect(p.locator('.meta strong')).to_contain_text('あなた');print('PASS game position/terminal and undo; no chess-file UI')
             # exact puzzle with a known losing action; use practice import to start it
             data=json.loads((ROOT/'site/content/puzzles.json').read_text(encoding='utf-8'));q=data['puzzles'][0];bad=next(a['hole'] for a in q['actions'] if a['value']==0);good=q['winning'][0]
-            p.locator('nav [data-tab=practice]').click();expect(p.locator('h1')).to_contain_text('勝ち筋練習');p.locator('#page input[type=file]').set_input_files({'name':'puzzle.json','mimeType':'application/json','buffer':json.dumps({**record,'start':q['board'],'moves':[]}).encode()});expect(p.locator('.status')).to_contain_text('読み込みました');p.locator(f'.board [data-slot="{bad-1}"]').click();expect(p.locator('.status')).to_contain_text('勝ち筋を失う');expect(p.locator('.history')).to_contain_text('まだ手を選んでいません');p.locator(f'.board [data-slot="{good-1}"]').click();expect(p.locator('.history')).to_contain_text(f'{good}番');print('PASS practice rejects losing move and accepts winning move')
+            p.locator('nav [data-tab=practice]').click();expect(p.locator('h1')).to_contain_text('勝ち筋練習');position_fixture(p,{**record,'start':q['board'],'moves':[]});p.locator(f'.board [data-slot="{bad-1}"]').click();expect(p.locator('.status')).to_contain_text('勝ち筋を失う');expect(p.locator('.history')).to_contain_text('まだ手を選んでいません');p.locator(f'.board [data-slot="{good-1}"]').click();expect(p.locator('.history')).to_contain_text(f'{good}番');print('PASS practice rejects losing move and accepts winning move')
             p.locator('nav [data-tab=puzzles]').click();expect(p.locator('h1')).to_contain_text('最善手クイズ');expect(p.locator('.puzzle-stage')).to_have_attribute('data-problem-id',q['id']);p.locator(f'.board [data-slot="{bad-1}"]').click();expect(p.locator('.status')).to_contain_text('負け');p.get_by_role('button',name='もう一度').click();expect(p.locator('.board [data-slot="0"]')).to_have_attribute('data-count',str(q['board'][0]));p.locator(f'.board [data-slot="{good-1}"]').click();expect(p.locator('.status')).to_contain_text('正解');p.get_by_role('button',name='次の問題').click();expect(p.locator('.puzzle-stage')).not_to_have_attribute('data-problem-id',q['id']);print('PASS puzzle wrong/right/next')
             p.locator('nav [data-tab=research]').click();p.get_by_role('button',name='練習用の盤面').click();expect(p.locator('.actions .tag').first).to_be_visible();p.get_by_role('spinbutton',name='手番側の穴1番').fill('49');p.get_by_role('button',name='この盤面を調べる').click();expect(p.locator('.losstext').first).to_be_visible();expect(p.get_by_text('合計48以下にしてください')).to_be_visible();expect(p.locator('.research-modes,.tree-view')).to_have_count(0);p.locator('nav [data-tab=results]').click();view=p.locator('.result-opening-view');expect(view).to_have_attribute('data-depth','0');view.locator('.result-branch:enabled').first.click();expect(view).to_have_attribute('data-depth','1');view.get_by_role('button',name='1手戻る').click();expect(view).to_have_attribute('data-depth','0');print('PASS edit/invalid board/unified opening navigation')
             p.locator('nav [data-tab=results]').click();expect(p.locator('#result-population')).to_have_count(0);expect(p.locator('.result-section')).to_have_count(5);expect(p.locator('#result-heuristics .reach-choice-summary')).to_contain_text('130,544,865,161局面');expect(p.locator('#result-first .result-first-choice')).to_have_count(10);print('PASS research statistics')

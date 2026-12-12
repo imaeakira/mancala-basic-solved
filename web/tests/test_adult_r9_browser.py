@@ -5,6 +5,7 @@ from functools import partial
 from http.server import ThreadingHTTPServer
 from playwright.sync_api import sync_playwright, expect
 from test_adult_visual_browser import launch, freeze, advance, pending, thaw
+from adult_r27_support import install_fixture_route, position_fixture, game_record, match_select
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'tools'))
 from serve import Handler
@@ -21,6 +22,7 @@ def run():
     worker=threading.Thread(target=server.serve_forever,daemon=True);worker.start()
     url=f'http://127.0.0.1:{server.server_port}/';errors=[];requests=[]
     def boot(p,tab=''):
+        install_fixture_route(p)
         p.on('pageerror',lambda e:errors.append(str(e)))
         p.on('request',lambda r:requests.append(r.url))
         if not BRIDGE:
@@ -46,15 +48,14 @@ def run():
                     slots=p.locator(selector+' [data-slot]').evaluate_all('xs=>xs.map(x=>[x.dataset.slot,x.dataset.player,x.disabled])'))
     def button(p,name):return p.get_by_role('button',name=name,exact=True)
     def choices(p,human,level):
-        p.get_by_label('自分の手番').select_option(str(human))
-        p.get_by_label('対局相手').select_option(str(level))
+        match_select(p,'自分の手番',str(human))
+        match_select(p,'対局相手',str(level))
     def labels(p,seat,opponent):
         expect(p.get_by_label('自分の手番')).to_have_attribute('aria-label',f'次の自分の手番（今：{seat}）')
         expect(p.get_by_label('対局相手')).to_have_attribute('aria-label',f'次の対局相手（今：{opponent}）')
     def ready(p):expect(p.locator('.board .pit:enabled').first).to_be_enabled(timeout=20000)
     def record(p):
-        with p.expect_download() as dl:button(p,'棋譜を書き出す').click()
-        return json.loads(Path(dl.value.path()).read_text(encoding='utf-8'))
+        return game_record(p)
     def hold_ai(p):
         # Pause only the 180ms opponent callback, before the move. No polling
         # race between the test and an automatically advancing opponent.
@@ -116,14 +117,14 @@ def run():
             p=b.new_page(viewport={'width':1366,'height':900},reduced_motion='reduce',accept_downloads=True);boot(p)
             # Import and end-result are not reset by selectors.
             record_data=dict(version=1,rules='mancala-basic-48',start=[0,0,0,0,0,1,1,0,0,0,0,0],initialTurn=0,human=0,moves=[6])
-            p.locator('#page input[type=file]').set_input_files({'name':'fixture.json','mimeType':'application/json','buffer':json.dumps(record_data).encode()})
+            position_fixture(p,record_data)
             expect(p.locator('.game-stage')).to_have_class(re.compile('victory'));before=snap(p);choices(p,1,3)
             assert snap(p)==before and record(p)['moves']==[6]
             expect(p.locator('.event-text')).to_have_text('あなたの勝ち')
             go(p,'practice');button(p,'練習用の盤面').click()
             button(p,'ヒントを表示').click();expect(p.locator('.actions .tag').first).to_be_visible()
-            before=snap(p);p.get_by_label('演出の速さ').select_option('fast');assert snap(p)==before
-            p.get_by_label('ヒント表示').select_option('always');assert snap(p)==before
+            before=snap(p);match_select(p,'演出の速さ','fast');assert snap(p)==before
+            match_select(p,'ヒント表示','always');assert snap(p)==before
             print('PASS completed match, practice settings preserve board',flush=True)
             go(p,'puzzles');expect(p.locator('.puzzle-stage')).to_have_attribute('data-problem-id','L1-0001')
             p.locator('.board [data-slot="1"]').click()

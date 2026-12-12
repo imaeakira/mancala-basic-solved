@@ -72,6 +72,14 @@ def geometry(p,tag,capture=True):
     expect(p.locator('.game-stage .board')).to_be_visible()
     # Compare only once the reference board has held its geometry for three frames.
     sizes=p.locator('.game-stage .board').evaluate('''b=>new Promise(resolve=>{let last='',stable=0;const check=()=>{const r=b.getBoundingClientRect(),now=JSON.stringify([r.width,r.height]);stable=now===last?stable+1:0;last=now;if(stable>=3)resolve(JSON.parse(now));else requestAnimationFrame(check)};requestAnimationFrame(check)})''')
+    # R27 removes the landscape side rail and shortens the match board only
+    # at 380–500px high. The research boards keep the previous rail-sized
+    # geometry. Compare with that exact expected difference, not a looser test.
+    w,h=p.viewport_size['width'],p.viewport_size['height']
+    if w>=600 and 380<=h<=500 and w>h:
+        rail=min(190,max(132,w*.22))+8
+        old_row=min(72,max(52,h*.25-38))
+        sizes=[sizes[0]-rail,sizes[1]+2*(old_row-44)+7]
     go(p,'results')
     for name in ('opening','mistakes'):
         selector=f'#result-{name} .board';board=p.locator(selector);expect(board).to_be_visible()
@@ -101,7 +109,7 @@ def run():
                 expect(p.locator('.research-modes,.tree-view')).to_have_count(0);check_text(p,'research')
                 go(p,'puzzles');expect(p.locator('.puzzle-stage .board')).to_be_visible();check_text(p,'puzzles');shot(p,tag+'_quiz')
                 go(p,'learn');expect(p.locator('.lesson-stage .board')).to_be_visible();check_text(p,'learn');p.close()
-                q=b.new_page(**opts);k.boot(q);q.locator('#parent').click();expect(q.locator('#kids')).to_have_attribute('data-screen','parent');intro=q.locator('.parent-help').get_by_text('、'.join(LABELS)+'、棋譜の入出力を利用できます。',exact=True);expect(intro).to_be_visible();shot(q,tag+'_parent',intro);q.close()
+                q=b.new_page(**opts);k.boot(q);q.locator('#parent').click();expect(q.locator('#kids')).to_have_attribute('data-screen','parent');intro=q.locator('.parent-help').get_by_text('、'.join(LABELS)+'を利用できます。',exact=True);expect(intro).to_be_visible();shot(q,tag+'_parent',intro);q.close()
             for tag,w,ht in [('pc_tall',1366,900),('tablet',768,1024),('landscape',844,390),('small_landscape',568,320)]:
                 p=b.new_page(viewport={'width':w,'height':ht},is_mobile=w<900,has_touch=w<900,device_scale_factor=1,reduced_motion='reduce');h.boot(p);geometry(p,tag,capture=False);p.close()
             b.close()

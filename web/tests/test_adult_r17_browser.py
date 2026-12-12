@@ -12,6 +12,7 @@ from playwright.sync_api import expect, sync_playwright
 from test_adult_r10_browser import AdultHarness, go, entry_geometry
 from test_adult_visual_browser import launch, freeze, advance, pending
 
+from adult_r27_support import install_fixture_route, position_fixture, match_select
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / 'evidence/adult_r17'
 BRIDGE = '--bridge' in sys.argv
@@ -27,13 +28,14 @@ SIZES = [('se_portrait',320,568,True),('se_landscape',568,320,True),
 SHOTS = {'se_portrait','se_landscape','iphone13_landscape','pixel7','pc'}
 
 
-def boot(harness,page,tab='play',saved=None):
+def boot(harness,page,tab='play',saved=None,settings=None):
     if BRIDGE:
-        page.evaluate('''([key,saved])=>{
-            const data=new Map(saved===null?[]:[[key,saved]]);
+        page.evaluate('''([key,saved,settings])=>{
+            const data=new Map(saved===null?[]:[[key,saved]]);if(settings!==null)data.set('mancala-adult-game-settings-v1',settings);
             Object.defineProperty(window,'localStorage',{configurable:true,value:{getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,String(v)),removeItem:k=>data.delete(k)}});
             Math.random=()=>0;
-        }''',[KEY,saved])
+        }''',[KEY,saved,settings])
+    install_fixture_route(page)
     harness.boot(page,tab)
 
 
@@ -145,17 +147,18 @@ def resume_tests(h,browser):
         raw=p.evaluate('key=>localStorage.getItem(key)',KEY);return json.loads(raw) if raw else None
     def reload(p,reduced=False):
         raw=p.evaluate('key=>localStorage.getItem(key)',KEY)
+        prefs=p.evaluate("localStorage.getItem('mancala-adult-game-settings-v1')")
         if BRIDGE:
             p.close();p=ctx.new_page()
             if reduced:p.emulate_media(reduced_motion='reduce')
-            boot(h,p,saved=raw)
+            boot(h,p,saved=raw,settings=prefs)
         else:
             if reduced:p.emulate_media(reduced_motion='reduce')
             p.reload()
         expect(p.locator('.board')).to_be_visible();return p
     # Verify identical physical node identity before lift, at end and after the
     # opponent; the captured frame clock does not rely on timing/polling.
-    page.get_by_label('対局相手').select_option('1');page.get_by_role('button',name='新規対局開始',exact=True).click()
+    match_select(page,'対局相手','1');page.get_by_role('button',name='新規対局開始',exact=True).click()
     page.locator('.match-explanation summary').click();assert page.locator('.match-explanation').get_attribute('open') is not None
     page.evaluate('window.__sameBoard=document.querySelector(".board");window.__samePits=[...document.querySelectorAll(".board .pit")];window.__samePanel=document.querySelector(".match-explanation")')
     freeze(page);page.locator('.board [data-slot="2"]').tap();expect(page.locator('.board.sowing')).to_have_count(1)
@@ -168,10 +171,10 @@ def resume_tests(h,browser):
     page=reload(page);expect(page.locator('.game-event')).to_have_text('途中の対局を再開');assert ring(page)==after3
     expect(page.get_by_label('対局相手')).to_have_value('1');expect(page.get_by_label('対局相手')).to_have_attribute('aria-label','次の対局相手（今：初級）')
     expect(page.locator('.history span')).to_have_count(1);page.evaluate('scrollTo(0,0)');shot(page,'pixel7_resumed')
-    page.get_by_role('button',name='待った',exact=True).click();assert saved(page)['moves']==[];assert ring(page)==model_ring(INITIAL,0,[0,0]);page=reload(page);assert ring(page)==model_ring(INITIAL,0,[0,0]);expect(page.get_by_label('対局相手')).to_have_value('1')
+    page.get_by_role('button',name='1手戻す',exact=True).click();assert saved(page)['moves']==[];assert ring(page)==model_ring(INITIAL,0,[0,0]);page=reload(page);assert ring(page)==model_ring(INITIAL,0,[0,0]);expect(page.get_by_label('対局相手')).to_have_value('1')
     # New game clears previous record. A committed move during the visual
     # flight is restored once, not replayed as a new move.
-    page.get_by_label('対局相手').select_option('0');page.get_by_role('button',name='新規対局開始',exact=True).click();assert saved(page) is None
+    match_select(page,'対局相手','0');page.get_by_role('button',name='新規対局開始',exact=True).click();assert saved(page) is None
     freeze(page);page.locator('.board [data-slot="2"]').tap();advance(page,0);advance(page,200);expect(page.locator('.board.sowing')).to_have_count(1);assert saved(page)['moves']==[3]
     page=reload(page);assert ring(page)==after3;expect(page.locator('.history span')).to_have_count(1)
     # Commit a pass, reload before AI response; resume exactly one legal AI
@@ -189,8 +192,8 @@ def resume_tests(h,browser):
     # Resume imported start, including human=1 and initialTurn=1, and clear
     # record on terminal commit even if the page reloads before animation ends.
     fixture={'version':1,'rules':'mancala-basic-48','start':[0,0,0,0,0,1,1,0,0,0,0,0],'initialTurn':1,'human':1,'moves':[]}
-    page.locator('#page input[type=file]').set_input_files({'name':'r17.json','mimeType':'application/json','buffer':json.dumps(fixture).encode()});expect(page.locator('.game-feedback')).to_contain_text('読み込みました')
-    assert saved(page)['start']==fixture['start'];page=reload(page,reduced=True);assert ring(page)==model_ring(fixture['start'],1,[0,0]);expect(page.get_by_label('自分の手番')).to_have_value('1')
+    position_fixture(page,fixture)
+    assert saved(page)['start']==fixture['start'];page=reload(page,reduced=True);assert ring(page)==model_ring(fixture['start'],1,[0,0]);expect(page.get_by_label('自分の手番')).to_have_attribute('aria-label','次の自分の手番（今：後手）');expect(page.get_by_label('自分の手番')).to_have_value('0')
     page.locator('.board [data-slot="5"]').tap();expect(page.locator('.game-stage.finished')).to_be_visible();assert saved(page) is None
     page=reload(page,reduced=True);assert ring(page)==model_ring(INITIAL,0,[0,0]);expect(page.locator('.history span')).to_have_count(0)
     # Training does not overwrite ordinary match state.

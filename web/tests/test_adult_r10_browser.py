@@ -20,6 +20,7 @@ from adult_test_wait import retry_geometry, wait_predicate
 from playwright.sync_api import expect, sync_playwright
 from test_adult_visual_browser import advance, freeze, launch, pending, thaw
 
+from adult_r27_support import install_fixture_route, position_fixture
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 from model import INITIAL, sow
@@ -338,13 +339,11 @@ def run():
             bad_hole = next(action['hole'] for action in question['actions'] if action['value'] == 0)
             for width, height in ((1366, 657), (390, 844)):
                 page = browser.new_page(viewport={'width': width, 'height': height}, reduced_motion='reduce')
+                install_fixture_route(page)
                 harness.boot(page, 'practice')
                 record = dict(version=1, rules='mancala-basic-48', start=question['board'],
                               initialTurn=0, human=0, moves=[])
-                page.locator('#page input[type=file]').set_input_files(
-                    {'name': 'practice.json', 'mimeType': 'application/json', 'buffer': json.dumps(record).encode()}
-                )
-                expect(page.locator('.status')).to_contain_text('読み込みました')
+                position_fixture(page,record)
                 before = ring(page)
                 page.locator(f'.board [data-slot="{bad_hole - 1}"]').click()
                 expect(page.locator('.status')).to_contain_text('勝ち筋を失う')

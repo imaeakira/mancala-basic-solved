@@ -14,6 +14,7 @@ from model import INITIAL, sow
 from kids_r20_support import KidsBrowser
 from test_kids_r20_teacher_browser import patch_table, setup
 
+from adult_r27_support import match_select
 ROOT=Path(__file__).resolve().parents[1]
 OUT=ROOT/'evidence/adult_r21'
 DATA=json.loads((ROOT/'site/content/research.json').read_text(encoding='utf-8'))
@@ -144,13 +145,13 @@ def child_fallback(b):
 
 
 def fallback(p):
-    go(p,'play');p.get_by_label('演出の速さ').select_option('instant')
+    go(p,'play');match_select(p,'演出の速さ','instant')
     # Deliberately fail table reads for the actual opponent selection, independently of the cache.
     if BRIDGE:
         expected=p.evaluate('()=>{const h=advancedSearch(INITIAL).move.hole;Table.prototype.actions=async()=>{throw Error("R21 offline")};return h+1}')
     else:
         expected=p.evaluate('''async()=>{const a=await import('./ai.mjs'),m=await import('./model.mjs'),d=await import('./data.mjs');const h=a.advancedSearch(m.INITIAL).move.hole;d.Table.prototype.actions=async()=>{throw Error('R21 offline')};return h+1}''')
-    p.get_by_label(re.compile('次の対局相手')).select_option('4');p.get_by_label(re.compile('次の自分の手番')).select_option('1');p.get_by_role('button',name='新規対局開始').click()
+    match_select(p,re.compile('次の対局相手'),'4');match_select(p,re.compile('次の自分の手番'),'1');p.get_by_role('button',name='新規対局開始').click()
     expect(p.get_by_text(re.compile('相手の直前の判断：.*上級の読みで代行'))).to_be_visible(timeout=20000)
     expect(p.locator('.history span').first).to_contain_text(f'{expected+7}番')
 
