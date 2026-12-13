@@ -79,9 +79,15 @@ def inspect(p,name,w,baseline=False):
     assert d['heads'] or name=='home',d
     assert d['boxes'],d
     assert d['scroll']<=w and d['bodyScroll']<=w,(name,w,'overflow',d)
-    if name not in ('home','game') and not baseline:
+    if name!='home' and not baseline:
+        # R32: live matches keep the margin too. Below 324px it shrinks so that
+        # the playing pits stay at least 44px wide.
+        limit=5.99 if name=='game' and w<324 else 7.99
         for x in d['heads']+d['boxes']+d['panels']:
-            assert min(x['left'],x['right'])>=7.99,(name,w,x)
+            assert min(x['left'],x['right'])>=limit,(name,w,x)
+        if name=='game' and w<=400:
+            play=[x['width'] for x in d['pits'] if 'goal' not in x['name'].split()]
+            assert len(play)==12 and min(play)>=43.95,(name,w,'44px playing pits',play)
         if w<=400:
             for sw,cw in d['boardScroll']:assert sw<=cw+1,(name,w,'board overflow',sw,cw)
         if (name=='dress' and w==412) or (name=='opening-practice' and 413<=w<=620):
@@ -110,6 +116,8 @@ def run():
                             p.wait_for_function('''()=>document.querySelector('.kid-pit.playable')||[...document.querySelectorAll('button')].some(b=>b.textContent==='もういっかい！')''',timeout=20000)
                             if p.get_by_role('button',name='もういっかい！',exact=True).count():break
                             p.locator('.kid-pit.playable').first.click()
+                        # R32: the finished match, with many stones in the goals.
+                        rows.append(visual_check(p,lambda:inspect(p,'game',w,baseline)))
                         click(p,'ふりかえり')
                     expect(p.locator('#kids')).to_have_attribute('data-screen',name)
                     expect(p.locator(selector).first).to_be_visible(timeout=20000)
@@ -134,6 +142,13 @@ def run():
                         p.locator('.kid-board').scroll_into_view_if_needed();p.screenshot(path=str(screens/f'{w}x839_opening-practice.png'),animations='disabled')
                     print('PASS',w,name,'head',[(round(x['left'],2),round(x['right'],2)) for x in d['heads']],'boardScroll',d['boardScroll'],flush=True)
                 p.close()
+                # R32: the live match at every phone width, not only examples.
+                p=b.new_page(viewport={'width':320,'height':844},has_touch=True,reduced_motion='reduce');h.boot(p,stored=BASE)
+                click(p,'すぐ あそぶ！');expect(p.locator('#kids')).to_have_attribute('data-screen','game')
+                expect(p.locator('.kid-board').first).to_be_visible(timeout=20000)
+                for w in range(320,401):
+                    p.set_viewport_size({'width':w,'height':844});rows.append(visual_check(p,lambda:inspect(p,'game',w,baseline)))
+                print('PASS 320-400 game margins and 44px playing pits',flush=True);p.close()
                 if not baseline:
                     for w,height in [(320,568),(412,839),(1366,657)]:
                         p=b.new_page(viewport={'width':w,'height':height},has_touch=w<500,reduced_motion='reduce');h.boot(p,stored=BASE)

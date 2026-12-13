@@ -52,15 +52,19 @@ def run():
         assert p.locator('.board-wrap').get_attribute('data-layout')=='side'
         # One DOM/layout snapshot: individual Playwright bounding_box calls can
         # straddle a viewport resize/compositor frame or auto-scroll.
-        rects=p.locator('.kid-pit').evaluate_all('xs=>xs.map(x=>{const r=x.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height}})')
+        rects=p.locator('.kid-pit').evaluate_all('xs=>xs.map(x=>{const r=x.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height,goal:x.classList.contains("goal")}})')
         a,b=rects[13],rects[6]
         assert a['x']<rects[0]['x']<rects[5]['x']<b['x'] and a['x']<rects[12]['x']<rects[7]['x']<b['x'],(p.viewport_size,rects)
         assert abs(a['y']-b['y'])<1 and rects[0]['y']>rects[12]['y'],(p.viewport_size,rects)
-        assert all(r['width']>=44 and r['height']>=44 for r in rects),(p.viewport_size,rects)
+        # 44px is for holes that can be chosen. The two goals are not targets: on
+        # 360-379px phones they give up width for the screen margin (R32), but
+        # never below 38px, and everything in them must still fit (checked below).
+        assert all(r['width']>=(37.9 if r['goal'] else 44) and r['height']>=44 for r in rects),(p.viewport_size,rects)
         assert p.evaluate('document.documentElement.scrollWidth<=innerWidth'), (p.viewport_size,p.evaluate('({width:innerWidth,scroll:document.documentElement.scrollWidth,off:[...document.querySelectorAll("body *")].filter(x=>x.getBoundingClientRect().right>innerWidth+1).slice(0,30).map(x=>[x.tagName,String(x.className),x.getBoundingClientRect().right])})'))
         assert p.locator('.board-wrap').evaluate('x=>x.scrollWidth<=x.clientWidth+1'),(p.viewport_size,p.locator('.board-wrap').evaluate('x=>({w:x.clientWidth,sw:x.scrollWidth,children:[...x.querySelectorAll(".kid-board,.kid-pit,.goal-owner,.goal-word,.count")].map(y=>({c:y.className,l:y.getBoundingClientRect().left,r:y.getBoundingClientRect().right,sw:y.scrollWidth,w:y.clientWidth,gap:getComputedStyle(y).gap,pad:getComputedStyle(y).padding}))})'))
         for i in [6,13]:
             goal=p.locator(f'.kid-pit[data-slot="{i}"]');assert goal.locator('.goal-word').text_content()=='ゴール';assert goal.locator('.goal-word').evaluate('x=>{const r=document.createRange();r.selectNodeContents(x);return r.getClientRects().length===1}')
+            assert goal.evaluate('''g=>{const b=g.getBoundingClientRect();return [...g.querySelectorAll('.goal-owner,.goal-word,.count,.pit-number,.marble')].every(x=>{const r=document.createRange();r.selectNodeContents(x);const t=x.matches('.marble')?x.getBoundingClientRect():r.getBoundingClientRect();return !t.width||(t.left>=b.left&&t.right<=b.right)})}'''),(p.viewport_size,i,'goal contents overflow')
     def finish(p):
         for _ in range(150):
             expect(p.locator('.kid-pit.playable, .end-actions button').first).to_be_visible(timeout=15000)
