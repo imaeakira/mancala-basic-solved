@@ -535,8 +535,8 @@ html.selection-active:has(.loss-controls .rewind-win:not([hidden])){--selection-
  .shell[data-screen=home] .home-extras .home-card:last-child{grid-column:auto}
 }
 
-/* R27: keep content away from the phone edge. Home and live matches retain
-   their established full-width layout; fixed action bands are viewport-based. */
+/* R27: keep content away from the phone edge. Home has its own margins and live
+   matches are set in R32 below; fixed action bands are viewport-based. */
 @media(max-width:400px){
  .shell:not([data-screen=home]):not([data-screen=game]){padding-inline:10px}
  .shell:not([data-screen=game]) .board-wrap[data-layout=side] .kid-board{min-width:0;width:100%}
@@ -564,6 +564,18 @@ html.selection-active:has(.loss-controls .rewind-win:not([hidden])){--selection-
    tablet/phone boundary, without changing the R27 <=400px layout. */
 @media(min-width:401px) and (max-width:420px){
  .dress-preview .board-wrap[data-layout=side] .kid-board{min-width:356px;gap:1px;padding:2px}
+}
+
+/* R32: live matches keep an 8px phone margin (before: 1px up to 400px).
+   The playing pits stay at least 44px: from 360px the two non-interactive goals
+   absorb the shortage, and the margin itself shrinks only below 324px. */
+@media(max-width:400px){
+ .shell[data-screen=game]{padding-inline:clamp(1px,calc((100vw - 308px)/2),8px)}
+ .shell[data-screen=game] .board-wrap[data-layout=side] .kid-board{min-width:0;width:100%}
+ .shell[data-screen=game] .board-wrap[data-layout=side] .kid-pit{min-width:0}
+}
+@media(min-width:360px) and (max-width:400px){
+ .shell[data-screen=game] .board-wrap[data-layout=side] .kid-board{grid-template-columns:minmax(0,1fr) repeat(6,minmax(44px,1fr)) minmax(0,1fr)}
 }
 
 /* R26: public materials in their own parent box. */
