@@ -1,6 +1,6 @@
 import {INITIAL,validate,flip,sum,terminal,sow,moves,locate,replay,moveKind} from './model.mjs';
 import {Table,ABSENT} from './data.mjs';
-import {chooseMove,advancedSearch,ADVANCED_DEPTH,ADVANCED_NODES,advancedFallback,rankWinningHints} from './ai.mjs';
+import {chooseMove,advancedSearch,ADVANCED_DEPTH,ADVANCED_NODES,advancedFallback,rankWinningHints,rankMatchHints} from './ai.mjs';
 import {DATA_BASE,FALLBACK_BASE,FALLBACK_MAX,GITHUB_URL,ARTICLE_URL} from './config.mjs';
 const table=new Table(DATA_BASE,{fallbackBase:FALLBACK_BASE,fallbackMax:FALLBACK_MAX,onBusy:msg=>{if(msg)setTableNotice(msg);else coverage()}}), page=globalThis.document?.querySelector('#page'), nav=globalThis.document?.querySelector('#nav');
 // BEGIN GENERATED PRACTICE POSITIONS
@@ -262,8 +262,8 @@ function researchSow(scope,board,experience,before,goals,turn,move,done){
 const WIN_HINT_COPY='おすすめは、次に自分が選べる最善手の割合が、相手のどの返し方でも高く残る手です。最も厳しい場合の割合を優先し、同じなら平均で比べます。必要な表を読めない時や読みの範囲を超える時は順位を出しません。最短勝利を示すものではありません。';
 const hintWithRanks=(acts,ranks)=>acts&&ranks?acts.map(a=>({...a,hintRank:ranks.find(r=>r.hole===a.hole)})):acts;
 function hintRankingNote(acts,ranks){return acts.filter(a=>a.value===1).length>=2?el('p','note win-hint-note',ranks?'★ 1位はおすすめ（同率あり）。割合は最も厳しい場合／平均。'+WIN_HINT_COPY:WIN_HINT_COPY):null}
-function requestHintRanks(holder,board,acts){
- if(!holder.hintRankPromise){const promise=rankWinningHints(board,acts,table).then(r=>{if(holder.hintRankPromise===promise)holder.hintRanks=r;return r});holder.hintRankPromise=promise;}
+function requestHintRanks(holder,board,acts,rank=rankWinningHints){
+ if(!holder.hintRankPromise){const promise=rank(board,acts,table).then(r=>{if(holder.hintRankPromise===promise)holder.hintRanks=r;return r});holder.hintRankPromise=promise;}
  return holder.hintRankPromise;
 }
 function actionList(acts,onMove,show=true,{turn=0,bottom=turn}={}){const div=el('div','actions');for(const m of acts){const number=adultOfficialHoleNumber(m.hole,turn,bottom),t=show?(m.absent?'未収録':valueText(m.value??null)):'配り先', cls=show?valueClass(m.value??null):'';const b=btn('',()=>onMove?.(m.hole),'action'+(show&&m.value===1?' win':''),!onMove);b.dataset.number=String(number);b.dataset.hole=String(m.hole);append(b,el('strong','',`穴${number}番`),append(el('div'),el('div','',{end:'終局',again:'もう一度自分の番になる手',pass:'相手へ手番'}[moveKind(m)]),el('div','small',`盤上 ${sum(m.board)}石・ゴールへ${m.goals?sum(m.goals):'—'}石`)),el('span','tag '+cls,t));if(show&&m.hintRank){const r=m.hintRank;b.dataset.hintRank=String(r.rank);b.querySelector('.small').after(el('div','win-hint-rank',`${r.rank===1?'★ おすすめ・':''}${r.rank}位　${Math.round(r.worst*100)}% / ${Math.round(r.mean*100)}%`))}if(show&&m.reason)b.title=adultDisplayMessage(m.reason);div.append(b)}return div}
@@ -421,7 +421,19 @@ function renderGame(g,token){
   aiNote.hidden=!g.aiNote;aiNote.textContent=g.aiNote?`相手の直前の判断：${g.aiNote}`:'';undoButton.disabled=!g.history.length;
   hintButton.textContent=show?'答えを隠す':'ヒントを表示';hintButton.disabled=g.hint==='off'||over||!!motion;retry.hidden=!show||!!motion;
   const fill=(acts,ranks)=>{const ranked=hintWithRanks(acts,ranks);hints.replaceChildren(el('p','',actionSummary(acts)),actionList(ranked,human?h=>humanMove(g,h):null,true,{turn:g.turn,bottom:g.human}));const explanation=hintRankingNote(acts,ranks);if(explanation)hints.append(explanation);for(const reason of new Set(acts.map(x=>x.reason).filter(x=>x?.includes('表の置き場が混んでいます')||x?.includes('同梱表で確定'))))hints.append(el('p','note',reason));if(acts.some(x=>x.value===null))hints.append(el('p','note','未確認は勝ち負けのどちらでもありません。表を取得できない局面でも対局は続けられます。'));updateMatchBoard(boardNode,g.board,g.turn,g.human,g.goals,g.mark,ranked,human?h=>humanMove(g,h):null)};
-  const displayHints=data=>{fill(data.acts,data.hintRanks);if(data.hintRanks===undefined&&data.acts.filter(a=>a.value===1).length>=2)requestHintRanks(data,g.board,data.acts).then(r=>{if(r&&alive(token,tab)&&g.data===data&&g.rev===data.rev&&!g.motion&&(g.hint==='always'||(g.hint==='ask'&&g.show)))fill(data.acts,r)})};
+  const displayHints=data=>{
+   const {acts,hintRanks}=data;
+   fill(acts,hintRanks);
+   const pending=hintRanks===undefined&&acts.filter(a=>a.value===1).length>=2;
+   hints.dataset.hintRankState=pending?'pending':hintRanks?'ready':'unavailable';
+   if(!pending)return;
+   requestHintRanks(data,g.board,acts,rankMatchHints).then(r=>{
+    if(!alive(token,tab)||g.data!==data||g.rev!==data.rev||g.motion||!(g.hint==='always'||(g.hint==='ask'&&g.show)))return;
+    if(r)fill(acts,r);
+    hints.dataset.hintRankState=r?'ready':'unavailable';
+   });
+  };
+  hints.dataset.hintRankState=show&&!motion?'pending':'hidden';
   if(motion)replace(hints,el('p','small','配り終えてから勝敗を確認できます。'));else if(show){if(known)displayHints(g.data);else{replace(hints,el('p','small','勝敗表を読み込み中…'));const rev=g.rev;table.actions(g.board).then(acts=>{if(g.rev===rev&&alive(token,tab)&&!g.motion){g.data={rev,acts};displayHints(g.data)}})}}else replace(hints,over?el('p','small','対局は終了しました。'):null);
   if(motion){
    const view=animateAdultMove(boardNode,hand,detail,motion,()=>{if(g.motion!==motion)return;g.motion=null;mountedMotion=null;update()});
