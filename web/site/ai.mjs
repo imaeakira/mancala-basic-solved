@@ -54,7 +54,21 @@ export async function chooseMove(p,level,table,rng=Math.random){
 // bonus moves, but never beyond the fixed work limits. A missing leaf invalidates
 // the comparison, not the already confirmed winning actions.
 export const WIN_HINT_LIMITS=Object.freeze({opponentMoves:3,positions:96,nodes:128,localChunks:24,ms:350});
-export async function rankWinningHints(board,actions,table){
+// Matches always follow the original comparison to completion. The setting
+// only controls when to start it, never whether a late result is usable.
+export function rankMatchHints(board,actions,table){
+ return compareWinningHints(board,actions,table,true);
+}
+// Preserve the bounded standalone comparison used by lessons and puzzles.
+export async function rankWinningHints(board,actions,table,{automatic=false}={}){
+ if(automatic)return rankMatchHints(board,actions,table);
+ const work=compareWinningHints(board,actions,table,false);
+ let timer;
+ try{
+  return await Promise.race([work,new Promise(resolve=>{timer=setTimeout(()=>resolve(null),WIN_HINT_LIMITS.ms)})]);
+ }finally{clearTimeout(timer)}
+}
+async function compareWinningHints(board,actions,table,followPreparation){
  const legal=moves(board), wins=actions.filter(a=>a.value===1);
  if(wins.length<2||actions.length!==legal.length||legal.some(m=>!actions.some(a=>a.hole===m.hole&&(a.value===0||a.value===1))))return null;
  const limits=WIN_HINT_LIMITS, queries=new Map(), budget=new Set();let nodes=0;
@@ -76,13 +90,24 @@ export async function rankWinningHints(board,actions,table){
  }
  try{
   const plans=wins.map(a=>{const m=legal.find(x=>x.hole===a.hole);return {hole:a.hole,plan:m.same?own(m.board):opponent(m.board,limits.opponentMoves)}});
-  const values=new Map();let timer;
-  try{
-   const complete=await Promise.race([Promise.all([...queries].map(async ([key,p])=>{
-    const value=await table.hintValue(p,budget,limits.localChunks);if(value!==0&&value!==1)throw stop;values.set(key,value);
-   })).then(()=>true),new Promise(resolve=>{timer=setTimeout(()=>resolve(false),limits.ms)})]);
-   if(!complete)return null;
-  }finally{clearTimeout(timer)}
+  const values=new Map(),missing=[];
+  await Promise.all([...queries].map(async ([key,p])=>{
+   const value=await table.hintValue(p,budget,limits.localChunks);
+   if(value===0||value===1)values.set(key,value);
+   else if(followPreparation)missing.push([key,p]);
+   else throw stop;
+  }));
+  if(missing.length){
+   // A prepared page may arrive after the first cache lookup. Check just
+   // those misses once, with an empty budget and zero new chunks allowed.
+   if(table.autoPrefetch)await table.idle();
+   const cacheOnly=new Set();
+   for(const [key,p] of missing){
+    const value=await table.hintValue(p,cacheOnly,0);
+    if(value!==0&&value!==1)throw stop;
+    values.set(key,value);
+   }
+  }
   function score(plan){
    if('score' in plan)return {worst:plan.score,mean:plan.score,count:6};
    if(plan.choices){const count=plan.choices.filter(x=>('value' in x?x.value:actionValue(values.get(x.key),x.same))===1).length;

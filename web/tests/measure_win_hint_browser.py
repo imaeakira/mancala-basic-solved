@@ -12,6 +12,7 @@ import test_adult_r10_browser as adult
 import kids_r20_support as kids
 from test_adult_r23_browser import boot
 from test_adult_visual_browser import launch
+import adult_r27_support as support
 from adult_r27_support import install_fixture_route
 from test_kids_r21_browser import setup, ready
 from test_win_hint_r1n_browser import set_position, FIX
@@ -26,10 +27,14 @@ TIMING = '''async ([name,primary,rank])=>{
  return new Promise((resolve,reject)=>{
   function finish(){clearTimeout(timer);obs.disconnect();resolve({primary_ms:first,rank_ms:second})}
   function check(){if(first===null&&visible(primary))first=performance.now()-start;
-   if(rank&&second===null&&visible(rank))second=performance.now()-start;
+   if(rank){
+    const state=document.querySelector('.match-hints,.hint-note')?.dataset.hintRankState;
+    if(state==='unavailable'){clearTimeout(timer);obs.disconnect();reject(Error('ranking unavailable'));return}
+    if(state==='ready'&&second===null&&visible(rank))second=performance.now()-start;
+   }
    if(first!==null&&(!rank||second!==null))finish();}
   obs=new MutationObserver(check);obs.observe(document.body,{subtree:true,childList:true,attributes:true});
-  timer=setTimeout(()=>{obs.disconnect();reject(Error('hint not displayed'))},8000);button.click();check();
+  timer=setTimeout(()=>{obs.disconnect();reject(Error('hint did not settle'))},90000);button.click();check();
  });
 }'''
 
@@ -43,7 +48,7 @@ def run(base):
         browser=launch(pw)
         try:
             for version,root in [('base',path),('r1n',ROOT)]:
-                adult.ROOT=kids.ROOT=root
+                adult.ROOT=kids.ROOT=support.ROOT=root
                 a=adult.AdultHarness(bridge=BRIDGE);k=kids.KidsBrowser(BRIDGE)
                 try:
                     for trial in range(3):
@@ -53,7 +58,7 @@ def run(base):
                         d=p.evaluate(TIMING,['ヒント','.kid-pit.marked','.kid-pit.recommended' if version=='r1n' else None]);results.append(dict(version=version,site='kids',trial=trial,**d));p.close()
                     assert not a.errors,a.errors;assert not k.errors,k.errors
                 finally:a.close();k.close()
-        finally:browser.close();adult.ROOT=kids.ROOT=ROOT
+        finally:browser.close();adult.ROOT=kids.ROOT=support.ROOT=ROOT
     print(json.dumps(results,ensure_ascii=False,indent=2))
     (ROOT/'evidence/win_hint_r1n/browser_before_after.json').write_text(json.dumps(results,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
 

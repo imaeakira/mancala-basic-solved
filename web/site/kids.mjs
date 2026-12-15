@@ -1,6 +1,6 @@
 import {terminal,moves} from './model.mjs';
 import {Table} from './data.mjs';
-import {chooseMove,shallow,advancedFallback,rankWinningHints} from './ai.mjs';
+import {chooseMove,shallow,advancedFallback,rankWinningHints,rankMatchHints,WIN_HINT_LIMITS} from './ai.mjs';
 import {DATA_BASE,FALLBACK_BASE,FALLBACK_MAX,FALLBACK_SPARSE_MIN,EARLY_BASE,EARLY_MIN,GITHUB_URL,ARTICLE_URL} from './config.mjs';
 import {fixedRing,fixedSlot,boardNumber,holeNumber,openingPathNumbers,SHOP_KINDS,planMove,confirmedHints,loadProgress,saveProgress,awardBadge,starCount,LESSONS,recordWin,recordChallenge,rememberMistake,forgetMistake,lastLanding,kidMotionStep,AVATAR_IDS,BOARD_THEMES,STONE_THEMES,SHOP_ITEMS,ownedChoices,spendableStars,buyItem,winReward,canBuy,itemUnlocked,feedPet,growthStage,GROWTH_MAX,GROWTH_NAMES,GROWTH_THRESHOLDS,FAVORITE_FOOD,FREE_AVATARS,availableAvatars,conditionLabel,growPet,foodPoints,exportProgress,parseProgress,rewardPractice,COUNTING_QUESTIONS,sortedShopItems,appearanceStage,setAppearance,teacherUnlocked,roundCredit,claimRoundWin,latestWinningTurn,loadRound,saveRound,clearRound,documentedOpeningOutcome,bundledTableDescription,loadAlwaysHint,saveAlwaysHint} from './kids-core.mjs';
 import {openingSide,openingTwoProof,kidActions,kidChoose,hintAdvice,reviewEvidence,dayKey,dailyIndex,TIPS,tipQuestion,stonesLeft,chooseStartSide,openingMessage,positionOutcome,chanceHoles,moveComment,ruleRecap,notebookEvidence,reviewContinuation,openingLessonNode,openingLessonNext,exactRuleCue,tipCertifiedReply,OPENING_FACTS,teacherWarning,ruleHint} from './kids-coach.mjs';
@@ -168,10 +168,31 @@ function startGame(level,n,options){
  }
  function updateHintToggle(){hintToggle.textContent=`ヒント ずっと：${alwaysHint?'オン':'オフ'}`;hintToggle.setAttribute('aria-pressed',String(alwaysHint))}
  function toggleHint(){alwaysHint=!alwaysHint;saveAlwaysHint(storage,alwaysHint);updateHintToggle();if(!alwaysHint){g.hintWanted=false;g.marks=[];g.markKind='win';hintNote.textContent=''}show()}
- function show(){showFaces();const can=!g.busy&&!g.done&&(friend||g.turn===0);ui.board.render(fixedRing(g.board,g.turn,g.goals),{enabled:can?moves(g.board).map(x=>fixedSlot(x.hole,g.turn)):[],marks:can&&!challenge?g.marks:[],recommended:can&&!challenge&&g.hintWanted&&g.markKind==='win'?(g.hintResult?.advice.recommended??[]):[],last:g.last,source:g.lastSource,inspect:can});ui.board.node.classList.toggle('resist',g.markKind==='resist');ui.board.node.classList.toggle('rule-hint',g.markKind==='rule');ui.top.set(!g.done&&g.turn===1,g.done?'おしまい':`${g.turn===1?'いまの ばん・':''}あと ${stonesLeft(g.board,g.turn,1)}こ`);ui.bottom.set(!g.done&&g.turn===0,g.done?'おしまい':`${g.turn===0?'いまの ばん・':''}あと ${stonesLeft(g.board,g.turn,0)}こ`);hint.disabled=!can||g.hintPending;undo.disabled=undoIndex()<0;showPosition();if(assisted&&can&&alwaysHint&&!g.hintWanted)void getHint(true);}
+ function updateHintState(can){
+  const result=g.hintResult;
+  hint.disabled=!can||g.hintPending||!!(result?.comparing&&!result.retryable);
+  hintNote.dataset.hintRankState=!can||!g.hintWanted?'hidden':
+   g.hintPending||result?.comparing?'pending':result?.advice.recommended?.length?'ready':'unavailable';
+ }
+ function show(){showFaces();const can=!g.busy&&!g.done&&(friend||g.turn===0);ui.board.render(fixedRing(g.board,g.turn,g.goals),{enabled:can?moves(g.board).map(x=>fixedSlot(x.hole,g.turn)):[],marks:can&&!challenge?g.marks:[],recommended:can&&!challenge&&g.hintWanted&&g.markKind==='win'?(g.hintResult?.advice.recommended??[]):[],last:g.last,source:g.lastSource,inspect:can});ui.board.node.classList.toggle('resist',g.markKind==='resist');ui.board.node.classList.toggle('rule-hint',g.markKind==='rule');ui.top.set(!g.done&&g.turn===1,g.done?'おしまい':`${g.turn===1?'いまの ばん・':''}あと ${stonesLeft(g.board,g.turn,1)}こ`);ui.bottom.set(!g.done&&g.turn===0,g.done?'おしまい':`${g.turn===0?'いまの ばん・':''}あと ${stonesLeft(g.board,g.turn,0)}こ`);updateHintState(can);undo.disabled=undoIndex()<0;showPosition();if(assisted&&can&&alwaysHint&&!g.hintWanted)void getHint(true);}
  function resetHint(){g.rev++;g.marks=[];g.markKind='win';g.hintPending=false;g.hintWanted=false;g.hintResult=null;g.analysis=null;g.analysisBoard=null;g.outcome=null;g.statusBoard=null;g.statusPending=false;hintNote.textContent='';chance.textContent=''}
  function getAnalysis(){if(!g.analysis||g.analysisBoard!==g.board){const p=g.board;g.analysisBoard=p;g.analysis=Promise.resolve().then(()=>kidActions(p,table)).catch(()=>[])}return g.analysis}
  function renderHint(a){g.marks=a.holes;g.markKind=a.kind;hintNote.textContent=a.kind==='teacher-loss'?(teacherExact===true?'かてる ては ないよ。 せんせいは まちがえないよ。':teacherExact===false?'かてる ては ないよ。 '+TEACHER_OFFLINE:'かてる ては ないよ。'):a.kind==='win'?'みどりに ひかる ところは、かてる てだよ！'+(a.recommended?.length?recommendedCopy(a.recommended)+' つぎも かてる てを えらびやすいよ。':'')+(a.holes.some(h=>exactRuleCue(g.board,h).startsWith('この'))?' この ばんで ぜんぶ なくせる ても あるよ。':''):a.kind==='rule'?'かてる ては まだ わからないよ。 '+a.text:a.kind==='resist'?`むらさきは ねばる て。 すぐ あいての ばんに なる ての なかで、あいての かてる てが いちばん すくないよ。`:'いまは かてる てが ないよ。 あいての まちがいを まって、ねばろう！'}
+ async function compareHints(board,values,result,current){
+  const sameRequest=()=>current()&&g.hintResult===result;
+  result.comparing=true;
+  // Release only the retry button after 350 ms. Do not settle the comparison.
+  const unlock=setTimeout(()=>{
+   if(sameRequest()){result.retryable=true;hint.disabled=false}
+  },WIN_HINT_LIMITS.ms);
+  const ranks=await rankMatchHints(board,values,table);
+  clearTimeout(unlock);
+  if(!sameRequest())return;
+  result.comparing=false;result.retryable=!ranks;
+  if(ranks)result.advice={...result.advice,recommended:recommendedHoles(ranks)};
+  if(g.hintWanted)renderHint(result.advice);
+  show();
+ }
  // One request/result per turn for automatic hints; explicit manual retries
  // remain possible when the table could not supply a complete answer.
  async function getHint(automatic=false){
@@ -191,12 +212,7 @@ function startGame(level,n,options){
    g.outcome=resolvePosition(board,values);renderPosition();
    g.hintResult={advice:a,retryable:incomplete||a.kind==='loss'};
    if(g.hintWanted)renderHint(a);
-   if(a.kind==='win'&&a.holes.length>=2&&!incomplete){
-    // Show the existing green hint first; the optional star must never block it.
-    show();const ranks=await rankWinningHints(board,values,table);if(!current())return;
-    if(ranks){a={...a,recommended:recommendedHoles(ranks)};g.hintResult={advice:a,retryable:false};if(g.hintWanted)renderHint(a)}
-    else g.hintResult.retryable=true;
-   }
+   if(a.kind==='win'&&a.holes.length>=2&&!incomplete)void compareHints(board,values,g.hintResult,current);
   }catch{if(current()){const a=ruleHint(board);g.hintResult={advice:a,retryable:true};if(g.hintWanted)renderHint(a)}}
   finally{if(current()){g.hintPending=false;show()}}
  }
@@ -702,13 +718,13 @@ function parent(){
    para(`勝敗表を読めない時は${secretName()}も間違えることがあるので、知らせ方を切り替えます。その対局で勝った場合は、通常どおり星がもらえます。`)),
   section('ヒントの色',add(el('ul','parent-list parent-hints'),
    add(el('li'),el('span','hint-key green','みどり'),el('span','','勝てると確認できた手です。その後も正しく穴を選ぶ必要があります。★はおすすめ。次に自分が選ぶ時の勝てる手の割合を、相手の最も厳しい返し方、次に平均の順で比べます。必要な表を読めない時や読みの範囲を超える時は★を出しません。最短で勝つ手という意味ではありません。')),
-   add(el('li'),el('span','hint-key purple','むらさき'),el('span','','負けそうな時に粘る手。相手の勝てる手を少なくする目安で、勝ちを保証しません。隠れた相手との対局では紫を表示しません。')),
+   add(el('li'),el('span','hint-key purple','むらさき'),el('span','',`負けそうな時に粘る手。相手の勝てる手を少なくする目安で、勝ちを保証しません。${secretName()}との対局では紫を表示しません。`)),
    add(el('li'),el('span','hint-key blue','あお'),el('span','','勝敗の表が読めない時に、配り方などルールで確かめたこつを示します。勝てる手という意味ではありません。')))),
   section('星とショップ',list([
    '「あつめた ★」は、これまで獲得した星の合計です。買い物をしても減りません。',
    '「つかえる ★」は、獲得した星から実際に使った分を引いた数です。買い物はこちらの数を使います。',
    'お金はかかりません。星は対局や練習で獲得し、難しい相手や長い対局、ヒントなしの挑戦では勝った時の報酬が変わります。練習は初めて正解する問題ごとに星1個と成長1。解き直しでは増えません。',
-   '高価な品や、隠れた相手に4個ずつで勝つなどの条件がある品もあります。食べ物や対局・初めての練習で姿を育てられます。成長は6段階です。最後まで育つと、好きな段階の姿を選べます。時間が経っても星や成長が減ること、育成の罰はありません。'])),
+   `高価な品や、${secretName()}に4個ずつで勝つなどの条件がある品もあります。食べ物や対局・初めての練習で姿を育てられます。成長は6段階です。最後まで育つと、好きな段階の姿を選べます。時間が経っても星や成長が減ること、育成の罰はありません。`])),
   section('保存と通信',list([
    '星・シール・勝数・挑戦の記録・みなおしノート・購入品・食べ物・成長・思い出・確定したきせかえ・選んだ成長段階・音と速さは、この端末のブラウザーに保存します。端末やブラウザーを変える時は、下の書き出し・読み込みで引き継げます。',
    '記録はこの端末の中だけに保存し、どこにも送りません。広告やアクセス解析はなく、外部の画像やフォントも読み込みません。',

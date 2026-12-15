@@ -13,6 +13,7 @@ from kids_visual_support import visual_check
 from test_kids_r20_teacher_browser import patch_table
 from test_kids_r21_browser import setup, ready, ring, make_mistake, finish, stars
 from model import sow
+from hint_r33b_support import wait_ranks
 
 OUT=ROOT/'evidence/r29/screens'
 SIZES=[(320,568),(390,844),(412,839),(1366,657)]
@@ -28,6 +29,7 @@ def advice(p):
     expect(p.get_by_role('button',name='ヒント',exact=True)).to_be_enabled(timeout=30000)
     expect(p.locator('.hint-note')).not_to_be_empty(timeout=30000)
     expect(p.locator('.hint-note')).not_to_contain_text('さがしている',timeout=30000)
+    wait_ranks(p, 'kids', expected=None)  # Compare the full advice only after it settles.
     return (p.locator('.hint-note').inner_text(),p.locator('.kid-pit.marked').evaluate_all('xs=>xs.map(x=>Number(x.dataset.slot))'))
 
 def clear(p):
